@@ -61,6 +61,14 @@ import FlapSurgeryPage from '../pages/FlapSurgeryPage.jsx';
 import FibrePostCorePage from '../pages/FibrePostCorePage.jsx';
 import BoneGraftingPage from '../pages/BoneGraftingPage.jsx';
 import CrownLengtheningPage from '../pages/CrownLengtheningPage.jsx';
+import CystTumourSurgeryPage from '../pages/CystTumourSurgeryPage.jsx';
+import WisdomToothRemovalPage from '../pages/WisdomToothRemovalPage.jsx';
+import CleftLipPalateSurgeryPage from '../pages/CleftLipPalateSurgeryPage.jsx';
+import TmjDiagnosisTreatmentPage from '../pages/TmjDiagnosisTreatmentPage.jsx';
+import NightGuardsPage from '../pages/NightGuardsPage.jsx';
+import BotoxTmjDisordersPage from '../pages/BotoxTmjDisordersPage.jsx';
+import OralDiseaseManagementPage from '../pages/OralDiseaseManagementPage.jsx';
+import PrecancerousOralLesionsPage from '../pages/PrecancerousOralLesionsPage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -71,6 +79,10 @@ export default function AppRoutes() {
       <Route path="/about/clinical-excellence" element={<ClinicalExcellencePage />} />
       <Route path="/about/ethical-healthcare" element={<EthicalHealthcarePage />} />
       <Route path="/doctors" element={<DoctorsPage />} />
+      <Route path="/find-doctors" element={<DoctorsPage />} />
+      <Route path="/find-doctor" element={<Navigate to="/find-doctors" replace />} />
+      <Route path="/find-a-doctor" element={<Navigate to="/find-doctors" replace />} />
+      <Route path="/meet-our-doctors" element={<Navigate to="/find-doctors" replace />} />
       <Route path="/technologies" element={<TechnologiesPage />} />
       <Route path="/advanced-technologies" element={<Navigate to="/technologies" replace />} />
       <Route path="/about/technologies" element={<Navigate to="/technologies" replace />} />
@@ -432,8 +444,8 @@ export default function AppRoutes() {
 
       {/* Oral & Maxillofacial Care */}
       <Route path="/dental-care/oral-maxillofacial/wisdom-tooth-removal" element={<Navigate to="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal" replace />} />
-      <Route path="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal" element={<WisdomToothRemovalPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/" element={<WisdomToothRemovalPage />} />
       <Route path="/treatments/wisdom-tooth-removal" element={<Navigate to="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal" replace />} />
       <Route path="/treatments/wisdom-tooth" element={<Navigate to="/dental-care/oral-maxillofacial-care/wisdom-tooth-removal" replace />} />
 
@@ -444,26 +456,37 @@ export default function AppRoutes() {
       <Route path="/treatments/corrective-jaw-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/corrective-jaw-surgery" replace />} />
       <Route path="/treatments/jaw-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/corrective-jaw-surgery" replace />} />
 
-      <Route path="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" element={<CleftLipPalateSurgeryPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery/" element={<CleftLipPalateSurgeryPage />} />
       <Route path="/dental-care/oral-maxillofacial-care/cleft-lip-palate" element={<Navigate to="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" replace />} />
       <Route path="/dental-care/oral-maxillofacial/cleft-lip-palate" element={<Navigate to="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" replace />} />
       <Route path="/treatments/cleft-lip-palate-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" replace />} />
       <Route path="/treatments/cleft-lip-palate" element={<Navigate to="/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery" replace />} />
 
-      <Route path="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" element={<CystTumourSurgeryPage />} />
+      <Route path="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/" element={<CystTumourSurgeryPage />} />
       <Route path="/dental-care/oral-maxillofacial/cyst-tumour-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" replace />} />
+      <Route path="/dental-care/oral-maxillofacial-care/cyst-tumor-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" replace />} />
       <Route path="/treatments/cyst-tumour-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" replace />} />
+      <Route path="/treatments/cyst-tumor-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" replace />} />
+      <Route path="/oral-maxillofacial-care/cyst-tumour-surgery" element={<Navigate to="/dental-care/oral-maxillofacial-care/cyst-tumour-surgery" replace />} />
 
       {/* Oral Medicine */}
-      <Route path="/dental-care/oral-medicine/oral-disease-management" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/oral-medicine/oral-disease-management/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/oral-medicine/oral-disease-management" element={<OralDiseaseManagementPage />} />
+      <Route path="/dental-care/oral-medicine/oral-disease-management/" element={<OralDiseaseManagementPage />} />
       <Route path="/treatments/oral-disease-management" element={<Navigate to="/dental-care/oral-medicine/oral-disease-management" replace />} />
+      <Route path="/oral-medicine/oral-disease-management" element={<Navigate to="/dental-care/oral-medicine/oral-disease-management" replace />} />
 
-      <Route path="/dental-care/oral-medicine/precancerous-lesion-management" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/oral-medicine/precancerous-lesion-management/" element={<TreatmentDetailPage />} />
+      {/* Precancerous Lesions */}
+      <Route path="/dental-care/oral-medicine/precancerous-lesion-management" element={<PrecancerousOralLesionsPage />} />
+      <Route path="/dental-care/oral-medicine/precancerous-lesion-management/" element={<PrecancerousOralLesionsPage />} />
+      <Route path="/dental-care/oral-medicine/management-of-precancerous-oral-lesions" element={<PrecancerousOralLesionsPage />} />
+      <Route path="/dental-care/oral-medicine/management-of-precancerous-oral-lesions/" element={<PrecancerousOralLesionsPage />} />
+      <Route path="/dental-care/oral-medicine/management-of-precancerous-oral-lesions-conditions" element={<PrecancerousOralLesionsPage />} />
+      <Route path="/dental-care/oral-medicine/management-of-precancerous-oral-lesions-conditions/" element={<PrecancerousOralLesionsPage />} />
       <Route path="/treatments/precancerous-lesion-management" element={<Navigate to="/dental-care/oral-medicine/precancerous-lesion-management" replace />} />
+      <Route path="/treatments/management-of-precancerous-oral-lesions" element={<Navigate to="/dental-care/oral-medicine/precancerous-lesion-management" replace />} />
+      <Route path="/treatments/management-of-precancerous-oral-lesions-conditions" element={<Navigate to="/dental-care/oral-medicine/precancerous-lesion-management" replace />} />
       <Route path="/treatments/management-of-precancerous-cervical-lesions-conditions" element={<Navigate to="/dental-care/oral-medicine/precancerous-lesion-management" replace />} />
       <Route path="/dental-care/oral-medicine/management-of-precancerous-cervical-lesions-conditions" element={<Navigate to="/dental-care/oral-medicine/precancerous-lesion-management" replace />} />
 
@@ -482,16 +505,16 @@ export default function AppRoutes() {
       <Route path="/treatments/water-s-view" element={<Navigate to="/dental-care/radiology/water-s-view" replace />} />
 
       {/* TMJ Care */}
-      <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment" element={<TmjDiagnosisTreatmentPage />} />
+      <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment/" element={<TmjDiagnosisTreatmentPage />} />
       <Route path="/treatments/tmj-diagnosis-treatment" element={<Navigate to="/dental-care/tmj-care/tmj-diagnosis-treatment" replace />} />
 
-      <Route path="/dental-care/tmj-care/night-guards" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/tmj-care/night-guards/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/tmj-care/night-guards" element={<NightGuardsPage />} />
+      <Route path="/dental-care/tmj-care/night-guards/" element={<NightGuardsPage />} />
       <Route path="/treatments/night-guards" element={<Navigate to="/dental-care/tmj-care/night-guards" replace />} />
 
-      <Route path="/dental-care/tmj-care/botox-treatment" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/tmj-care/botox-treatment/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/tmj-care/botox-treatment" element={<BotoxTmjDisordersPage />} />
+      <Route path="/dental-care/tmj-care/botox-treatment/" element={<BotoxTmjDisordersPage />} />
       <Route path="/treatments/botox-treatment" element={<Navigate to="/dental-care/tmj-care/botox-treatment" replace />} />
 
       {/* Community Dentistry */}

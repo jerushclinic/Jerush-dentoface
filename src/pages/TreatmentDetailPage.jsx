@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useLocation, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Smile, ShieldCheck, Heart, Sparkles, Activity, TrendingUp, Scissors, 
@@ -158,8 +158,14 @@ const getSubcategoryLabel = (treatment) => {
 };
 
 export default function TreatmentDetailPage() {
-  const { id } = useParams();
+  const { id: paramId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  // Extract ID from route param or fallback to last segment of pathname
+  const pathSegments = location.pathname.split('/').filter(Boolean);
+  const id = paramId || (pathSegments.length > 0 ? pathSegments[pathSegments.length - 1] : null);
+
   const [treatment, setTreatment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -168,6 +174,11 @@ export default function TreatmentDetailPage() {
     const fetchTreatment = async () => {
       setLoading(true);
       setError(null);
+      if (!id) {
+        setError("Treatment not found");
+        setLoading(false);
+        return;
+      }
       try {
         const data = await treatmentService.getTreatmentById(id);
         if (data) {
@@ -196,9 +207,7 @@ export default function TreatmentDetailPage() {
       }
     };
 
-    if (id) {
-      fetchTreatment();
-    }
+    fetchTreatment();
   }, [id]);
 
   const handleBookClick = (e) => {

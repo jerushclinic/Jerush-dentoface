@@ -33,7 +33,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "pediatric-dental-care.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pediatric-dental-care/pediatric-dental.webp"
   },
   {
     "id": "dental-varnish",
@@ -49,7 +49,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pit-fissure-sealants/grooves-of-growing-teeth.webp"
   },
   {
     "id": "pit-fissure-sealants",
@@ -65,7 +65,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pit-fissure-sealants/grooves-of-growing-teeth.webp"
   },
   {
     "id": "pedo-extractions",
@@ -81,7 +81,7 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "wisdom-tooth.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pedo-extractions/Gentle-pediatric-tooth-extraction.webp"
   },
   {
     "id": "space-maintainers",
@@ -97,7 +97,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/habit-breaking-appliances/develop-healthier-oral-habits.webp"
   },
   {
     "id": "pulpotomy",
@@ -113,7 +113,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pediatric-dental-care/pediatric-dental.webp"
   },
   {
     "id": "pulpectomy",
@@ -129,7 +129,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pediatric-dental-care/pediatric-dental.webp"
   },
   {
     "id": "mouth-guards",
@@ -145,7 +145,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
   },
   {
     "id": "dental-trainers",
@@ -161,7 +161,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/habit-breaking-appliances/develop-healthier-oral-habits.webp"
   },
   {
     "id": "functional-appliances",
@@ -177,7 +177,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/habit-breaking-appliances/develop-healthier-oral-habits.webp"
   },
   {
     "id": "habit-breaking-appliances",
@@ -211,7 +211,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/kids-dentistry-pedodontics/pediatric-dental-care/pediatric-dental.webp"
   },
   {
     "id": "cleft-lip-palate-correction",
@@ -227,7 +227,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "cleft-lip-palate.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery/cleft-lip-and-palate.webp"
   },
   {
     "id": "proclination-malalignment-correction",
@@ -243,7 +243,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/orthodontic-care/ceramic-braces/straighten-your-smile.webp"
   },
   {
     "id": "smile-designing",
@@ -291,7 +291,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/cosmetic-dentistry/smile-designing/smile-design-around-you.webp"
   },
   {
     "id": "tooth-coloured-restorations",
@@ -307,7 +307,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "tooth-colored-fillings.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/cosmetic-dentistry/veneers-laminates/smile-with-dental-veneers.webp"
   },
   {
     "id": "tooth-jewellery",
@@ -331,7 +331,7 @@ export const treatments = [
     "category": "dental",
     "desc": "Custom-fitted acrylic and BPS flexible dentures for comfortable, natural-looking full or partial tooth replacement.",
     "iconName": "ShieldCheck",
-    "image": "/images/medical-services/fixed_partial_denture.png",
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/removable-partial-dentures/removable-partial-denture-dental-model.webp",
     "details": "Lightweight, bio-compatible prosthetics designed to match facial muscle contours and restore masticatory function.",
     "benefits": [
       "Comfortable custom fit",
@@ -355,7 +355,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "denture.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/removable-partial-dentures/removable-partial-denture-dental-model.webp"
   },
   {
     "id": "complete-dentures",
@@ -371,7 +371,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "denture.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/geriatric-dentistry/dentures/replacing-missing-teeth.webp"
   },
   {
     "id": "fixed-partial-dentures-crowns-bridges",
@@ -387,7 +387,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "dental-crown-bridge.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/fixed-partial-dentures-crowns-bridges/natural-look-crowns-and-bridges.webp"
   },
   {
     "id": "cantilever-bridges",
@@ -403,7 +403,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/crowns-bridges/dental-bridge.webp"
   },
   {
     "id": "dental-implants",
@@ -411,7 +411,7 @@ export const treatments = [
     "category": "dental",
     "desc": "CBCT-guided precision titanium implants for permanent tooth replacement with digital 3D planning for optimal results.",
     "iconName": "ShieldCheck",
-    "image": "/images/medical-services/dental_implants.png",
+    "image": "/images/medical-services/dental-care/dental-implants/anatomy-of-healthy-teeth-and-tooth-dental-implant.webp",
     "details": "Bio-compatible titanium anchors placed directly into the jawbone, acting as artificial roots. Provides permanent, robust foundations for crowns, bridges, or dentures.",
     "benefits": [
       "CBCT-guided precision planning",
@@ -437,7 +437,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "dental-implant.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/fixed-partial-dentures-crowns-bridges/natural-look-crowns-and-bridges.webp"
   },
   {
     "id": "implant-supported-complete-dentures",
@@ -453,7 +453,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "dental-implant.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/geriatric-dentistry/dentures/replacing-missing-teeth.webp"
   },
   {
     "id": "maxillofacial-prosthesis",
@@ -469,7 +469,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "dental-implant.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/fixed-partial-dentures-crowns-bridges/natural-look-crowns-and-bridges.webp"
   },
   {
     "id": "full-mouth-rehabilitation-1",
@@ -485,7 +485,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/crowns-bridges/dental-bridge.webp"
   },
   {
     "id": "implant-supported-prosthesis",
@@ -501,7 +501,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "dental-implant.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/dental-implants/anatomy-of-healthy-teeth-and-tooth-dental-implant.webp"
   },
   {
     "id": "post-and-core",
@@ -565,7 +565,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/fibre-post-core/restoring-damaged-teeth.webp"
   },
   {
     "id": "single-visit-root-canal-treatment",
@@ -583,7 +583,7 @@ export const treatments = [
     "backDesc": "Our advanced single-visit root canal procedure uses precision rotary instruments and apex locators to save infected teeth painlessly and efficiently.",
     "iconName": "ShieldCheck",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/root_canal.png"
+    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
   },
   {
     "id": "multiple-visit-root-canal-treatment",
@@ -599,7 +599,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
   },
   {
     "id": "surgical-extrusion",
@@ -615,7 +615,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
   },
   {
     "id": "apexification",
@@ -631,7 +631,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
   },
   {
     "id": "scaling-curettage",
@@ -681,7 +681,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "gum-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/periodontal-gum-care/bone-grafting/dental-foundation-at-jerush.webp"
   },
   {
     "id": "bone-tissue-grafting",
@@ -714,7 +714,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/periodontal-gum-care/flap-surgery/advanced-gum-treatment.webp"
   },
   {
     "id": "crown-lengthening",
@@ -747,7 +747,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/periodontal-gum-care/bone-grafting/dental-foundation-at-jerush.webp"
   },
   {
     "id": "jerushaligne-clear-aligners",
@@ -771,7 +771,7 @@ export const treatments = [
     "category": "dental",
     "desc": "Traditional high-grade stainless steel braces providing reliable, cost-effective tooth alignment for complex bite conditions.",
     "iconName": "Smile",
-    "image": "/images/medical-services/orthodontics_braces.png",
+    "image": "/images/medical-services/dental-care/metal-braces/modern-metal-upgrade.webp",
     "details": "Precision metal brackets and archwires systematically guiding teeth into optimal functional and aesthetic positions.",
     "benefits": [
       "Highly effective for complex cases",
@@ -819,7 +819,7 @@ export const treatments = [
     "category": "dental",
     "desc": "Advanced Damon-style self-ligating brackets requiring no elastic ties, resulting in faster movement and easier hygiene.",
     "iconName": "Smile",
-    "image": "/images/medical-services/orthodontics_braces.png",
+    "image": "/images/medical-services/dental-care/metal-braces/modern-metal-upgrade.webp",
     "details": "Specialized slide mechanism brackets reducing friction on archwires, leading to quicker appointment visits and gentler tooth movement.",
     "benefits": [
       "Faster overall treatment time",
@@ -844,7 +844,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "denture.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/geriatric-dentistry/geriatric-dental-care/dental-care-for-older-adults.webp"
   },
   {
     "id": "dentures-1",
@@ -877,7 +877,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "jaw-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/cryst-and-tumour-surgery.webp"
   },
   {
     "id": "oral-surgery",
@@ -893,7 +893,7 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "jaw-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/relief-from-wisdom-teeth.webp"
   },
   {
     "id": "cyst-tumour-surgery",
@@ -909,7 +909,8 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "oral-cancer-screen.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/cryst-and-tumour-surgery.webp",
+    "link": "/dental-care/oral-maxillofacial-care/cyst-tumour-surgery"
   },
   {
     "id": "cleft-lip-palate-surgery",
@@ -925,7 +926,8 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "cleft-lip-palate.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery/cleft-lip-and-palate.webp",
+    "link": "/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery"
   },
   {
     "id": "tooth-extraction",
@@ -941,7 +943,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": "wisdom-tooth.webp",
-    "image": "/images/medical-services/wisdom_tooth.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/relief-from-wisdom-teeth.webp"
   },
   {
     "id": "tooth-impaction",
@@ -957,7 +959,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": "wisdom-tooth.webp",
-    "image": "/images/medical-services/wisdom_tooth.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/relief-from-wisdom-teeth.webp"
   },
   {
     "id": "bone-grafting-maxillofacial",
@@ -1007,7 +1009,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
   },
   {
     "id": "tumour-cyst-surgery",
@@ -1023,7 +1025,8 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "jaw-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/cryst-and-tumour-surgery.webp",
+    "link": "/dental-care/oral-maxillofacial-care/cyst-tumour-surgery"
   },
   {
     "id": "incisional-biopsy",
@@ -1039,7 +1042,8 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "oral-cancer-screen.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/Identifying-the-lesion.webp",
+    "link": "/dental-care/oral-maxillofacial-care/cyst-tumour-surgery"
   },
   {
     "id": "excisional-biopsy",
@@ -1055,7 +1059,8 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "oral-cancer-screen.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/appropriate-procedure.webp",
+    "link": "/dental-care/oral-maxillofacial-care/cyst-tumour-surgery"
   },
   {
     "id": "intermaxillary-fixation-imf",
@@ -1071,23 +1076,24 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "jaw-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/cryst-and-tumour-surgery.webp"
   },
   {
     "id": "oral-disease-management",
     "title": "Oral Disease Management",
     "category": "dental",
     "subcategory": "Oral Medicine",
-    "desc": "Specialized Oral Disease Management procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Oral Disease Management with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Specialist oral medicine consultation, targeted medical relief, and ongoing clinical management for recurrent ulcers, red or white patches, burning sensations, and chronic oral mucosal conditions.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, our oral medicine specialists provide comprehensive mucosal examinations, gentle symptom relief, biopsy investigations when needed, and personalised long-term reviews across our 4 regional centres.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Expert mucosal tissue & ulcer evaluation",
+      "Gentle targeted topical & systemic relief",
+      "Specialist biopsy & lab investigations when needed",
+      "Structured long-term clinical monitoring & prevention"
     ],
-    "iconName": "Smile",
+    "iconName": "ShieldAlert",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-medicine/oral-disease-management/oral-disease-management.webp"
   },
   {
     "id": "oral-health-evaluation",
@@ -1103,23 +1109,24 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-medicine/oral-disease-management/oral-disease-management.webp"
   },
   {
     "id": "precancerous-lesion-management",
-    "title": "Precancerous Lesion Care",
+    "title": "Management of Precancerous Oral Lesions",
     "category": "dental",
     "subcategory": "Oral Medicine",
-    "desc": "Clinical evaluation, biopsy, and therapeutic monitoring of oral leukoplakia, erythroplakia, and potentially malignant oral mucosal disorders.",
-    "details": "Specialist oral medicine screening utilizing autofluorescence diagnostic protocols, vital staining, and precision scalpel biopsies to diagnose and manage mucosal abnormalities early.",
+    "desc": "Specialist clinical evaluation, risk-factor assessment, biopsy staging, and structured surveillance for oral leukoplakia, erythroplakia, and oral submucous fibrosis.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, management focuses on evaluating abnormal oral mucosal tissues, identifying potential risk factors, providing habit-cessation support, and arranging tissue biopsy or specialist referral across our 4 regional centres.",
     "benefits": [
-      "Early detection of potentially malignant oral changes",
-      "Specialist clinical staging & biopsy confirmation",
-      "Ongoing long-term surveillance protocols"
+      "Early identification & staging of oral potentially malignant disorders (OPMDs)",
+      "Minimally invasive diagnostic biopsy & histopathological evaluation",
+      "Specialist habit-cessation guidance for areca nut and tobacco use",
+      "Structured long-term clinical monitoring and scheduled surveillance"
     ],
     "iconName": "ShieldCheck",
     "iconFile": "oral-cancer-screen.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-medicine/management-of-precancerous-oral-lesions-conditions/precancerous-oral-lesions.webp"
   },
   {
     "id": "cbct-3d",
@@ -1135,7 +1142,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/panoramic-dental-X-Ray.webp"
   },
   {
     "id": "opg",
@@ -1151,7 +1158,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/panoramic-dental-X-Ray.webp"
   },
   {
     "id": "cephalo-frontal-view",
@@ -1167,7 +1174,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/cephalo-frontal-view-safe.webp"
   },
   {
     "id": "towen-s-view",
@@ -1183,7 +1190,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/frontal-view.webp"
   },
   {
     "id": "water-s-view",
@@ -1199,7 +1206,7 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/facial-growth.webp"
   },
   {
     "id": "submentovertex-view",
@@ -1215,23 +1222,23 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/jaw-alignment.webp"
   },
   {
     "id": "tmj-diagnosis-treatment",
     "title": "TMJ Diagnosis & Treatment",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized TMJ Diagnosis & Treatment providing clinical assessment, jaw joint pain relief, and lasting rehabilitation at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision TMJ Diagnosis & Treatment with state-of-the-art diagnostic protocols, personalized joint care, and strict international sterilization standards.",
+    "desc": "Comprehensive temporomandibular joint evaluation for jaw pain, clicking, stiffness, and restricted opening—starting with conservative, personalised non-surgical care.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, TMJ care focuses on understanding your symptom history, evaluating jaw joint and muscle function, ordering imaging only when clinically needed, and matching treatment to individual findings.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Targeted jaw pain & clicking evaluation",
+      "Conservative habit & physiotherapy guidance",
+      "Custom oral appliances when indicated"
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/tmj-diagnosis-treatment/jaw-function-examination.webp"
   },
   {
     "id": "tmj-appliances",
@@ -1247,7 +1254,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
   },
   {
     "id": "soft-splints",
@@ -1263,7 +1270,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
   },
   {
     "id": "hard-splints",
@@ -1279,39 +1286,39 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
   },
   {
     "id": "night-guards",
     "title": "Night Guards",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized Night Guards procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Night Guards with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Custom-fitted dental night guards designed to protect teeth from nocturnal grinding, reduce morning jaw soreness, and safeguard restorations.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, night guards are precisely tailored using digital intraoral scanning and durable biocompatible materials to provide balanced bite protection and lasting sleep comfort.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Nocturnal tooth wear & enamel defense",
+      "Custom digital fit & comfortable retention",
+      "Protection for crowns, fillings & restorations"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
   },
   {
     "id": "botox-treatment",
-    "title": "Botox Treatment",
+    "title": "Botox Treatment for TMJ Disorders",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized Botox Treatment procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Botox Treatment with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Specialist clinical evaluation and targeted Botox administration to temporarily relieve persistent masticatory muscle tension and clenching-related discomfort.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, Botox for TMJ disorders is evaluated through comprehensive muscle and jaw examination, discussing potential benefits, limitations, and conservative alternatives before treatment.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Targeted masticatory muscle relaxation",
+      "Specialist clinical evaluation of bite and joint",
+      "Conservative & habit modification review"
     ],
-    "iconName": "Smile",
+    "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/botox-treatment-for-tmj-disorders/botox.webp"
   },
   {
     "id": "dental-health-camps",
@@ -1327,7 +1334,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/events/medical-camp/free-community-medical-camp-group-photo.webp"
   },
   {
     "id": "oral-cancer-screening",
@@ -1360,7 +1367,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/community-dentistry/oral-cancer-screening/cancer-screening.webp"
   },
   {
     "id": "acne-treatment",
@@ -2356,7 +2363,7 @@ export const treatments = [
     ],
     "iconName": "Scissors",
     "iconFile": "jaw-surgery.webp",
-    "image": "/images/medical-services/dental_implants.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/cryst-and-tumour-surgery.webp"
   },
   {
     "id": "wisdom-tooth-removal",
@@ -2372,7 +2379,8 @@ export const treatments = [
     ],
     "iconName": "Activity",
     "iconFile": "wisdom-tooth.webp",
-    "image": "/images/medical-services/wisdom_tooth.png"
+    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/relief-from-wisdom-teeth.webp",
+    "link": "/dental-care/oral-maxillofacial-care/wisdom-tooth-removal"
   }
 ];
 

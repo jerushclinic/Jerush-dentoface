@@ -85,7 +85,7 @@ const CURATED_TREATMENTS = {
       id: 'clear-aligners',
       title: 'Jerushaligne Clear Aligners',
       subtitle: 'Custom 3D CAD/CAM invisible aligners',
-      image: '/images/medical-services/clear_aligners.png',
+      image: '/images/medical-services/dental-care/jerushaligne/girl.webp',
       path: '/dental-care/orthodontic-care/clear-aligners-jerushaligne',
       tag: 'Virtually Invisible'
     },
@@ -93,7 +93,7 @@ const CURATED_TREATMENTS = {
       id: 'dental-implants',
       title: 'Advanced Dental Implants',
       subtitle: 'CBCT-guided permanent titanium roots',
-      image: '/images/medical-services/dental_implants.png',
+      image: '/images/medical-services/dental-care/dental-implants/anatomy-of-healthy-teeth-and-tooth-dental-implant.webp',
       path: '/dental-care/prosthodontic-care/dental-implants',
       tag: 'Lifetime Durability'
     },
@@ -101,7 +101,7 @@ const CURATED_TREATMENTS = {
       id: 'smile-makeover',
       title: 'Cosmetic Smile Makeover',
       subtitle: 'Digital smile design & aesthetic veneers',
-      image: '/images/medical-services/teeth_whitening.png',
+      image: '/images/medical-services/dental-care/cosmetic-dentistry/smile-designing/smile-design-around-you.webp',
       path: '/treatments/smile-makeover',
       tag: 'Custom Aesthetics'
     },
@@ -109,7 +109,7 @@ const CURATED_TREATMENTS = {
       id: 'root-canal',
       title: 'Single-Visit Root Canal',
       subtitle: 'Painless rotary endodontics in 1 sitting',
-      image: '/images/medical-services/root_canal.png',
+      image: '/images/medical-services/dental-care/rct/root-canal-treatment.webp',
       path: '/dental-care/endodontic-care/single-visit-root-canal-treatment',
       tag: 'Save Natural Tooth'
     },
@@ -117,7 +117,7 @@ const CURATED_TREATMENTS = {
       id: 'metal-braces',
       title: 'Orthodontic Braces',
       subtitle: 'Tooth-coloured ceramic & precision braces',
-      image: '/images/medical-services/orthodontics_braces.png',
+      image: '/images/medical-services/dental-care/metal-braces/modern-metal-upgrade.webp',
       path: '/dental-care/orthodontic-care/metal-braces',
       tag: 'Precision Alignment'
     },
@@ -133,7 +133,7 @@ const CURATED_TREATMENTS = {
       id: 'fixed-partial-denture',
       title: 'Crowns & Bridges (FPD)',
       subtitle: 'Premium monolithic zirconia restoration',
-      image: '/images/medical-services/fixed_partial_denture.png',
+      image: '/images/medical-services/dental-care/prosthodontic-care-tooth-replacement/fixed-partial-dentures-crowns-bridges/natural-look-crowns-and-bridges.webp',
       path: '/dental-care/prosthodontic-care/dental-crowns-bridges',
       tag: 'Zirconia Strength'
     },
@@ -141,7 +141,7 @@ const CURATED_TREATMENTS = {
       id: 'wisdom-tooth',
       title: 'Wisdom Tooth Surgery',
       subtitle: 'Minimally invasive impacted extraction',
-      image: '/images/medical-services/wisdom_tooth.png',
+      image: '/images/medical-services/dental-care/oral-maxillofacial-care/wisdom-tooth-removal/relief-from-wisdom-teeth.webp',
       path: '/treatments/wisdom-tooth',
       tag: 'Painless Relief'
     }

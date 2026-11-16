@@ -1,12 +1,12 @@
 import { apiClient } from "./api";
 import { treatments } from "../data/treatments";
 
-const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v6';
+const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v7';
 
 function getLocalTreatments() {
   try {
     // Purge legacy storage keys to ensure clients get updated catalogue & subcategories
-    ['jerush_treatments_catalogue', 'jerush_treatments_catalogue_v1', 'jerush_treatments_catalogue_v2', 'jerush_treatments_catalogue_v3', 'jerush_treatments_catalogue_v4', 'jerush_treatments_catalogue_v5'].forEach(k => {
+    ['jerush_treatments_catalogue', 'jerush_treatments_catalogue_v1', 'jerush_treatments_catalogue_v2', 'jerush_treatments_catalogue_v3', 'jerush_treatments_catalogue_v4', 'jerush_treatments_catalogue_v5', 'jerush_treatments_catalogue_v6'].forEach(k => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
 
@@ -125,8 +125,10 @@ export const treatmentService = {
         (cleanId === 'jaw-surgery' && (tid === 'corrective-jaw-surgery' || tid === 'jaw-surgery')) ||
         (cleanId === 'cleft-lip-palate' && (tid === 'cleft-lip-palate-surgery' || tid === 'cleft-lip-palate')) ||
         (cleanId === 'cleft-lip-palate-surgery' && (tid === 'cleft-lip-palate-surgery' || tid === 'cleft-lip-palate')) ||
-        (cleanId === 'precancerous-lesion-management' && (tid === 'precancerous-lesion-management' || tid === 'management-of-precancerous-cervical-lesions-conditions')) ||
+        (cleanId === 'precancerous-lesion-management' && (tid === 'precancerous-lesion-management' || tid === 'management-of-precancerous-cervical-lesions-conditions' || tid === 'management-of-precancerous-oral-lesions' || tid === 'management-of-precancerous-oral-lesions-conditions')) ||
         (cleanId === 'management-of-precancerous-cervical-lesions-conditions' && (tid === 'precancerous-lesion-management' || tid === 'management-of-precancerous-cervical-lesions-conditions')) ||
+        (cleanId === 'management-of-precancerous-oral-lesions' && (tid === 'precancerous-lesion-management' || tid === 'management-of-precancerous-oral-lesions')) ||
+        (cleanId === 'management-of-precancerous-oral-lesions-conditions' && (tid === 'precancerous-lesion-management' || tid === 'management-of-precancerous-oral-lesions-conditions')) ||
         (cleanId === 'surgical-extrusion' && tid === 'surgical-extrusion') ||
         (cleanId === 'apexification' && tid === 'apexification') ||
         (cleanId === 'melasma-treatment' && tid === 'pigmentation-treatment') ||

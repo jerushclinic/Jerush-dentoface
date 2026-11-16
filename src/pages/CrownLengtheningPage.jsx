@@ -175,7 +175,7 @@ const RECOVERY_GUIDELINES = [
   }
 ];
 
-// 4 Regional Centres Data (British English Spelling Convention)
+// Section: Regional Centres (British English Spelling)
 const REGIONAL_CENTRES = [
   {
     city: 'Thuckalay (HQ)',
@@ -447,7 +447,7 @@ export default function CrownLengtheningPage() {
           {
             icon: MapPin,
             title: '4 Regional Centres',
-            desc: 'World-class hospital care available across Thuckalay, Chennai, Trichy, and UAE.'
+            desc: 'World-class hospital care available across Thuckalay, Nagercoil, Tirunelveli, and UAE.'
           }
         ]}
       />

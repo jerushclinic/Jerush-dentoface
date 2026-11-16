@@ -289,7 +289,10 @@ const renderMobileTreatmentItem = (to, label, iconFile, folder, handleLinkClick)
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
-  const hasHeroBanner = location.pathname === '/' || location.pathname === '/careers' || location.pathname === '/careers/';
+  const hasHeroBanner = location.pathname === '/' || 
+    location.pathname === '/careers' || location.pathname === '/careers/' ||
+    location.pathname === '/doctors' || location.pathname === '/doctors/' ||
+    location.pathname === '/find-doctors' || location.pathname === '/find-doctors/';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
   const currentScreen = mobileNavStack[mobileNavStack.length - 1] || 'root';
@@ -676,7 +679,7 @@ export default function Header() {
         </Link>
 
         {/* Our Specialists */}
-        <Link to="/doctors" onClick={handleLinkClick} className="jerush-ql-item ql-item-doctors">
+        <Link to="/find-doctors" onClick={handleLinkClick} className="jerush-ql-item ql-item-doctors">
           <div className="jerush-ql-item-icon">
             <svg className="jerush-ql-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -948,7 +951,7 @@ export default function Header() {
                               <div className="jerush-grid-column">
                                 <h5 className="font-headline font-bold text-sm text-primary mb-3 pb-2 border-b border-slate-200/80">Doctors & Team</h5>
                                 <ul className="space-y-2">
-                                  <li><Link to="/doctors" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Meet Our Doctors</Link></li>
+                                  <li><Link to="/find-doctors" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Find Doctors</Link></li>
                                   <li><Link to="/meet-our-team" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Clinical & Support Team</Link></li>
                                   <li><Link to="/careers" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Careers at Jerush</Link></li>
                                   <li><Link to="/events" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Events & Seminars</Link></li>
@@ -1172,7 +1175,7 @@ export default function Header() {
                                       <li>{renderDentalIconItem('/dental-care/oral-maxillofacial-care/wisdom-tooth-removal', 'Wisdom Tooth Removal', 'wisdom-tooth.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/oral-maxillofacial-care/corrective-jaw-surgery', 'Corrective Jaw Surgery', 'jaw-surgery.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery', 'Cleft Lip & Palate Surgery', 'cleft-lip-palate.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/oral-maxillofacial-care/cyst-tumour-surgery', 'Cyst & Tumour Surgery', 'cyst-tumour-surgery.webp', handleLinkClick)}</li>
+                                      <li>{renderDentalIconItem('/dental-care/oral-maxillofacial-care/cyst-tumour-surgery', 'Cyst & Tumour Surgery', 'oral-cancer-screen.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
@@ -1874,11 +1877,11 @@ export default function Header() {
               {/* Direct Action Links */}
               <div className="mt-3 space-y-0.5 border-t border-white/10 pt-3">
                 <Link
-                  to="/doctors"
+                  to="/find-doctors"
                   onClick={handleLinkClick}
                   className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
                 >
-                  Meet Our Doctors
+                  Find Doctors
                 </Link>
                 <Link
                   to="/meet-our-team"
@@ -2666,7 +2669,7 @@ export default function Header() {
                   {renderMobileTreatmentItem('/dental-care/oral-maxillofacial-care/wisdom-tooth-removal', 'Wisdom Tooth Removal', 'wisdom-tooth.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/oral-maxillofacial-care/corrective-jaw-surgery', 'Corrective Jaw Surgery', 'jaw-surgery.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery', 'Cleft Lip & Palate', 'cleft-lip-palate.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/oral-maxillofacial-care/cyst-tumour-surgery', 'Cyst & Tumour Surgery', 'cyst-tumour-surgery.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/oral-maxillofacial-care/cyst-tumour-surgery', 'Cyst & Tumour Surgery', 'oral-cancer-screen.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 

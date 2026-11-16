@@ -57,6 +57,23 @@ export default function TreatmentsPage() {
     }));
   };
 
+  const handleDepartmentToggle = (catId) => {
+    const willBeOpen = !openAccordions[catId];
+    setOpenAccordions(prev => ({
+      ...prev,
+      [catId]: willBeOpen
+    }));
+
+    if (willBeOpen) {
+      setActiveCategory(catId);
+      setActiveSubcategory('all');
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('category', catId);
+      nextParams.delete('sub');
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
+
   const handleCategorySelect = (catId) => {
     setActiveCategory(catId);
     setActiveSubcategory('all');
@@ -127,10 +144,10 @@ export default function TreatmentsPage() {
     if (id === 'crown-lengthening') return '/dental-care/periodontal-gum-care/crown-lengthening';
     if (id === 'wisdom-tooth-removal' || id === 'wisdom-tooth') return '/dental-care/oral-maxillofacial-care/wisdom-tooth-removal';
     if (id === 'corrective-jaw-surgery' || id === 'jaw-surgery') return '/dental-care/oral-maxillofacial-care/corrective-jaw-surgery';
-    if (id === 'cleft-lip-palate-surgery' || id === 'cleft-lip-palate') return '/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery';
-    if (id === 'cyst-tumour-surgery') return '/dental-care/oral-maxillofacial-care/cyst-tumour-surgery';
+    if (id === 'cleft-lip-palate-surgery' || id === 'cleft-lip-palate' || id === 'cleft-lip-palate-correction') return '/dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery';
+    if (id === 'cyst-tumour-surgery' || id === 'tumour-cyst-surgery' || id === 'cyst-tumor-surgery' || id === 'tumor-cyst-surgery') return '/dental-care/oral-maxillofacial-care/cyst-tumour-surgery';
     if (id === 'oral-disease-management') return '/dental-care/oral-medicine/oral-disease-management';
-    if (id === 'precancerous-lesion-management' || id === 'management-of-precancerous-cervical-lesions-conditions') return '/dental-care/oral-medicine/precancerous-lesion-management';
+    if (id === 'precancerous-lesion-management' || id === 'management-of-precancerous-cervical-lesions-conditions' || id === 'management-of-precancerous-oral-lesions' || id === 'management-of-precancerous-oral-lesions-conditions') return '/dental-care/oral-medicine/precancerous-lesion-management';
     if (id === 'cbct-3d') return '/dental-care/radiology/cbct-3d';
     if (id === 'opg') return '/dental-care/radiology/opg';
     if (id === 'cephalo-frontal-view') return '/dental-care/radiology/cephalo-frontal-view';
@@ -372,15 +389,16 @@ export default function TreatmentsPage() {
                   return (
                     <div key={catId} className="border border-slate-100 rounded-xl overflow-hidden">
                       <button
-                        onClick={() => toggleAccordion(catId)}
-                        className={`w-full flex items-center justify-between p-2.5 px-3 text-xs font-headline font-bold uppercase tracking-wider transition-colors ${activeCategory === catId ? 'bg-brandBlue/10 text-brandBlue' : 'bg-slate-50 text-slate-700'
+                        type="button"
+                        onClick={() => handleDepartmentToggle(catId)}
+                        className={`w-full flex items-center justify-between p-2.5 px-3 text-xs font-headline font-bold uppercase tracking-wider transition-colors outline-none focus:outline-none focus:ring-0 ${activeCategory === catId ? 'bg-brandBlue/10 text-brandBlue' : 'bg-slate-50 text-slate-700'
                           }`}
+                        aria-expanded={isOpen}
                       >
-                        <span className="font-headline font-bold text-xs uppercase tracking-wide">
-                          <span>{cat?.name}</span>
-                          <span className="text-[10px] text-slate-400 font-semibold ml-1.5">({cat?.count})</span>
+                        <span className="font-headline font-bold text-xs uppercase tracking-wide truncate text-left">
+                          {cat?.name}
                         </span>
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brandBlue' : 'text-slate-400'}`} />
                       </button>
                       {isOpen && (
                         <div className="p-2 space-y-1 bg-white border-t border-slate-100">
@@ -391,22 +409,20 @@ export default function TreatmentsPage() {
                                 : 'text-slate-600 hover:bg-slate-50'
                               }`}
                           >
-                            All {cat?.name} ({cat?.count})
+                            All {cat?.name}
                           </button>
                           {subs.map(sub => {
-                            const subCount = treatments.filter(t => t.category === catId && t.subcategory === sub).length;
                             const isSubActive = activeCategory === catId && activeSubcategory === sub;
                             return (
                               <button
                                 key={sub}
                                 onClick={() => handleSubcategorySelect(catId, sub)}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${isSubActive
+                                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs truncate ${isSubActive
                                     ? 'bg-brandBlue text-white font-bold'
                                     : 'text-slate-600 hover:bg-slate-50'
                                   }`}
                               >
-                                <span className="truncate pr-2">{sub}</span>
-                                <span className="text-[10px] opacity-75 shrink-0">{subCount}</span>
+                                {sub}
                               </button>
                             );
                           })}
@@ -421,41 +437,36 @@ export default function TreatmentsPage() {
         </div>
 
         {/* ─── Main Two-Column Layout: Left Side Accordion Sidebar + Right Compact Cards Grid ─── */}
-        <div className="grid grid-cols-1 lg:grid-cols-[285px_1fr] xl:grid-cols-[300px_1fr] gap-6 lg:gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,285px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-6 lg:gap-7 items-start">
 
           {/* ══════════════════════════════════════════════════════════════════
               LEFT SIDE ACCORDION NAVIGATION SIDEBAR (Desktop & Tablet)
               ══════════════════════════════════════════════════════════════════ */}
-          <aside className="hidden lg:block w-full jerush-treatments-sidebar self-start space-y-3">
+          <aside className="hidden lg:block w-[285px] xl:w-[300px] min-w-[285px] xl:min-w-[300px] max-w-[285px] xl:max-w-[300px] shrink-0 jerush-treatments-sidebar self-start space-y-3">
 
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-sm p-3.5 space-y-2">
+            <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-sm p-3.5 space-y-2 w-full box-border overflow-hidden">
 
               {/* 1. All Treatments Top-Level Pill */}
               <div>
                 <button
                   onClick={() => handleCategorySelect('all')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-headline font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${activeCategory === 'all'
-                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-sm shadow-brandBlue/20 scale-[1.01]'
+                  className={`w-full flex items-center justify-center px-3.5 py-2.5 rounded-xl font-headline font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${activeCategory === 'all'
+                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-sm shadow-brandBlue/20'
                       : 'bg-slate-50/80 hover:bg-slate-100/90 text-slate-700 border border-slate-200/70 hover:border-slate-300'
                     }`}
                 >
                   <span>All Procedures</span>
-                  <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${activeCategory === 'all' ? 'bg-white/25 text-white' : 'bg-white text-slate-600 border border-slate-200/80'
-                    }`}>
-                    {treatments.length}
-                  </span>
                 </button>
               </div>
 
               {/* 2. Department Accordion Panels */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 w-full">
                 {[
                   { id: 'dental', name: 'Dental Care' },
                   { id: 'cosmetic', name: 'Laser & Cosmetic' },
                   { id: 'hair', name: 'Hair Restoration' },
                   { id: 'body', name: 'Body Contouring' }
                 ].map((dept) => {
-                  const count = treatments.filter(t => t.category === dept.id).length;
                   const subs = subcategoriesByCategory[dept.id] || [];
                   const isDeptActive = activeCategory === dept.id;
                   const isOpen = !!openAccordions[dept.id];
@@ -463,37 +474,30 @@ export default function TreatmentsPage() {
                   return (
                     <div
                       key={dept.id}
-                      className={`rounded-xl border transition-all overflow-hidden ${isDeptActive
+                      className={`rounded-xl border transition-colors overflow-hidden w-full ${isDeptActive
                           ? 'border-brandBlue/40 bg-slate-50/40 shadow-xs'
                           : 'border-slate-200/70 bg-white hover:border-slate-300'
                         }`}
                     >
-                      {/* Accordion Trigger Header */}
-                      <div
-                        onClick={() => handleCategorySelect(dept.id)}
-                        className={`w-full flex items-center justify-between p-2.5 px-3.5 cursor-pointer select-none transition-colors ${isDeptActive && activeSubcategory === 'all'
+                      {/* Accordion Trigger Header: Whole line toggles show/hide */}
+                      <button
+                        type="button"
+                        onClick={() => handleDepartmentToggle(dept.id)}
+                        className={`w-full flex items-center justify-between p-2.5 px-3.5 cursor-pointer select-none transition-colors min-w-0 outline-none focus:outline-none focus:ring-0 ${isDeptActive && activeSubcategory === 'all'
                             ? 'bg-brandBlue/10 text-brandBlue font-bold'
                             : 'hover:bg-slate-50 text-slate-800'
                           }`}
+                        aria-expanded={isOpen}
+                        aria-label={`Toggle ${dept.name} specialty options`}
                       >
-                        <span className="font-headline font-bold text-xs uppercase tracking-wide truncate">
+                        <span className="font-headline font-bold text-xs uppercase tracking-wide truncate min-w-0 flex-1 text-left">
                           {dept.name}
                         </span>
 
-                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
-                            {count}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => toggleAccordion(dept.id, e)}
-                            className="p-1 hover:bg-slate-200/60 rounded-md text-slate-400 hover:text-slate-700 transition-colors"
-                            aria-label={`Toggle ${dept.name} accordion`}
-                          >
-                            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brandBlue' : ''}`} />
-                          </button>
+                        <div className="flex items-center shrink-0 ml-2 pointer-events-none">
+                          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brandBlue' : 'text-slate-400'}`} />
                         </div>
-                      </div>
+                      </button>
 
                       {/* Accordion Content: Sub-Specialties List */}
                       <AnimatePresence initial={false}>
@@ -503,43 +507,34 @@ export default function TreatmentsPage() {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.2, ease: 'easeInOut' }}
-                            className="overflow-hidden"
+                            className="overflow-hidden w-full"
                           >
-                            <div className="p-2 pt-1 pb-2.5 bg-slate-50/60 border-t border-slate-100 space-y-0.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
+                            <div className="p-2 pt-1 pb-2.5 bg-slate-50/60 border-t border-slate-100 space-y-0.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin min-w-0 w-full">
                               {/* "All in this department" option */}
                               <button
                                 onClick={() => handleSubcategorySelect(dept.id, 'all')}
-                                className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-headline transition-all cursor-pointer ${isDeptActive && activeSubcategory === 'all'
+                                className={`w-full text-left flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-headline transition-colors cursor-pointer min-w-0 ${isDeptActive && activeSubcategory === 'all'
                                     ? 'bg-brandBlue text-white font-bold shadow-xs'
                                     : 'text-slate-600 hover:text-brandBlue hover:bg-white font-medium'
                                   }`}
                               >
-                                <span className="truncate">All {dept.name}</span>
-                                <span className={`text-[9px] px-1 rounded-full font-bold ${isDeptActive && activeSubcategory === 'all' ? 'bg-white/20 text-white' : 'text-slate-400'
-                                  }`}>
-                                  {count}
-                                </span>
+                                <span className="truncate min-w-0 flex-1">All {dept.name}</span>
                               </button>
 
                               {/* Individual Subcategories */}
                               {subs.map(sub => {
-                                const subCount = treatments.filter(t => t.category === dept.id && t.subcategory === sub).length;
                                 const isSubActive = isDeptActive && activeSubcategory === sub;
 
                                 return (
                                   <button
                                     key={sub}
                                     onClick={() => handleSubcategorySelect(dept.id, sub)}
-                                    className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] transition-all cursor-pointer ${isSubActive
+                                    className={`w-full text-left flex items-center px-2.5 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer min-w-0 ${isSubActive
                                         ? 'bg-brandBlue text-white font-bold shadow-xs'
                                         : 'text-slate-600 hover:text-brandBlue hover:bg-white font-medium'
                                       }`}
                                   >
-                                    <span className="truncate pr-1.5">{sub}</span>
-                                    <span className={`text-[9px] px-1 rounded-full font-bold shrink-0 ${isSubActive ? 'bg-white/20 text-white' : 'text-slate-400 bg-slate-200/50'
-                                      }`}>
-                                      {subCount}
-                                    </span>
+                                    <span className="truncate min-w-0 flex-1">{sub}</span>
                                   </button>
                                 );
                               })}
@@ -567,7 +562,7 @@ export default function TreatmentsPage() {
             </div>
 
             {/* Quick Doctor Assistance Box */}
-            <div className="bg-gradient-to-br from-[#071324] via-[#0E2752] to-[#071324] text-white rounded-2xl p-4 shadow-md border border-white/10 relative overflow-hidden group">
+            <div className="bg-gradient-to-br from-[#071324] via-[#0E2752] to-[#071324] text-white rounded-2xl p-4 shadow-md border border-white/10 relative overflow-hidden group w-full box-border">
               {/* Atmospheric Glow Blurs */}
               <div className="absolute -top-10 -right-10 w-36 h-36 bg-brandSky/20 rounded-full blur-2xl pointer-events-none"></div>
               <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-brandBlue/30 rounded-full blur-2xl pointer-events-none"></div>
