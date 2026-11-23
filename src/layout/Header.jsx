@@ -1135,6 +1135,7 @@ export default function Header() {
                                       <li>{renderDentalIconItem('/dental-care/endodontic-care/single-visit-root-canal-treatment', 'Single-Visit Root Canal Treatment', 'root-canal.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/endodontic-care/multiple-visit-root-canal-treatment', 'Multiple-Visit Root Canal Treatment', 'root-canal.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/endodontic-care/surgical-extrusion', 'Surgical Extrusion', 'root-canal.webp', handleLinkClick)}</li>
+                                      <li>{renderDentalIconItem('/dental-care/endodontic-care/apexification', 'Apexification', 'root-canal.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">

@@ -5,7 +5,7 @@ import {
   Search, X, Star, Calendar, Phone, Award, ShieldCheck,
   CheckCircle2, MapPin, Clock, Sparkles, ArrowRight, ChevronDown,
   Activity, HeartPulse, Building2, Users, Check, Stethoscope,
-  Smile, UserCheck, Zap, Compass, Heart
+  Smile, UserCheck, Zap, Compass, Heart, RotateCcw
 } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
 import { doctors as mockDoctors } from '../data/doctors';
@@ -67,44 +67,44 @@ const FLOATING_GLASS_CARDS = [
 
 // 4 Regional Hospital Centres for Location Filtering
 const REGIONAL_CENTRES = [
-  { id: 'all', label: 'All Centres', shortLabel: 'All Centres' },
-  { id: 'thuckalay', label: 'Thuckalay - Kanyakumari (HQ)', shortLabel: 'Thuckalay (HQ)', city: 'Thuckalay' },
-  { id: 'trichy', label: 'Trichy Centre', shortLabel: 'Trichy', city: 'Trichy' },
-  { id: 'chennai', label: 'Chennai Centre', shortLabel: 'Chennai', city: 'Chennai' },
-  { id: 'dubai', label: 'Dubai (UAE)', shortLabel: 'Dubai', city: 'Dubai' }
+  { id: 'all', label: 'All Locations', shortLabel: 'All Locations' },
+  { id: 'thuckalay', label: 'Thuckalay - Kanyakumari', shortLabel: 'Thuckalay - Kanyakumari', city: 'Thuckalay - Kanyakumari' },
+  { id: 'chennai', label: 'Chennai', shortLabel: 'Chennai', city: 'Chennai' },
+  { id: 'trichy', label: 'Trichy', shortLabel: 'Trichy', city: 'Trichy' },
+  { id: 'dubai', label: 'Dubai', shortLabel: 'Dubai', city: 'Dubai' }
 ];
 
 // Doctor to Regional Hospital Centres Mapping
 const DOCTOR_CENTRES = {
-  // Dr. A. Bladbin (Chairman & Chief Maxillofacial Surgeon - All Centres, HQ Thuckalay)
-  1: ['thuckalay', 'trichy', 'chennai', 'dubai'],
-  // Dr. C. Binila Bladbin (Director & Oral Surgeon - Thuckalay HQ, Chennai, Dubai)
+  // Dr. A. Bladbin (Chairman & Chief Maxillofacial Surgeon - All Centres, HQ Thuckalay - Kanyakumari)
+  1: ['thuckalay', 'chennai', 'trichy', 'dubai'],
+  // Dr. C. Binila Bladbin (Director & Oral Surgeon - Thuckalay - Kanyakumari HQ, Chennai, Dubai)
   2: ['thuckalay', 'chennai', 'dubai'],
-  // Dr. Sherine Ponraj (Prosthodontist - Thuckalay)
-  3: ['thuckalay'],
-  // Dr. S. Brindha (Prosthodontist & Implantologist - Thuckalay & Trichy)
+  // Dr. Sherine Ponraj (Prosthodontist - Thuckalay - Kanyakumari & Trichy)
+  3: ['thuckalay', 'trichy'],
+  // Dr. S. Brindha (Prosthodontist & Implantologist - Thuckalay - Kanyakumari & Trichy)
   4: ['thuckalay', 'trichy'],
-  // Dr. U. Nivedan (Dental Surgeon & Cosmetologist - Thuckalay & Chennai)
+  // Dr. U. Nivedan (Dental Surgeon & Cosmetologist - Thuckalay - Kanyakumari & Chennai)
   5: ['thuckalay', 'chennai'],
-  // Dr. V. Jasmin Shamili (Endodontist - Thuckalay & Chennai)
+  // Dr. V. Jasmin Shamili (Endodontist - Thuckalay - Kanyakumari & Chennai)
   6: ['thuckalay', 'chennai'],
-  // Dr. C. J. Aishwarya (Dental Surgeon - Thuckalay HQ)
+  // Dr. C. J. Aishwarya (Dental Surgeon - Thuckalay - Kanyakumari HQ)
   7: ['thuckalay'],
-  // Dr. L. V. Saru Padma (Aesthetic Medicine Specialist - Chennai & Thuckalay)
+  // Dr. L. V. Saru Padma (Aesthetic Medicine Specialist - Chennai & Thuckalay - Kanyakumari)
   8: ['thuckalay', 'chennai'],
-  // Dr. S. Geetha Priya (Dental Surgeon & Regenerative Cosmetologist - Thuckalay & Trichy)
+  // Dr. S. Geetha Priya (Dental Surgeon & Regenerative Cosmetologist - Thuckalay - Kanyakumari & Trichy)
   9: ['thuckalay', 'trichy'],
-  // Dr. T. Ameega Jolly (Cosmetologist - Thuckalay HQ)
+  // Dr. T. Ameega Jolly (Cosmetologist - Thuckalay - Kanyakumari HQ)
   10: ['thuckalay'],
-  // Dr. S. Abiram Prasaanth (Dental Surgeon & Implantologist - Thuckalay & Trichy)
+  // Dr. S. Abiram Prasaanth (Dental Surgeon & Implantologist - Thuckalay - Kanyakumari & Trichy)
   11: ['thuckalay', 'trichy'],
-  // Dr. A. Vijayalakshmi (Cosmetologist - Thuckalay HQ)
+  // Dr. A. Vijayalakshmi (Cosmetologist - Thuckalay - Kanyakumari HQ)
   12: ['thuckalay'],
-  // Dr. R. Ranisha (Cosmetologist - Thuckalay HQ)
+  // Dr. R. Ranisha (Cosmetologist - Thuckalay - Kanyakumari HQ)
   13: ['thuckalay'],
-  // Dr. Priyadharshini (Dental Surgeon - Thuckalay HQ)
+  // Dr. Priyadharshini (Dental Surgeon - Thuckalay - Kanyakumari HQ)
   14: ['thuckalay'],
-  // Dr. P. G. Suryambika (Dental Surgeon - Thuckalay HQ)
+  // Dr. P. G. Suryambika (Dental Surgeon - Thuckalay - Kanyakumari HQ)
   15: ['thuckalay'],
   // Dr. C. Monicka (Radiologist & Implantologist - Chennai Clinic Lead)
   16: ['chennai'],
@@ -112,19 +112,63 @@ const DOCTOR_CENTRES = {
   17: ['dubai']
 };
 
+const getDoctorCentres = (doc) => {
+  if (!doc) return ['thuckalay'];
+  
+  // Explicit branch string from backend if present
+  const branchStr = (doc.branch || doc.centre || doc.location || '').toLowerCase();
+  const res = new Set();
+  
+  if (branchStr) {
+    if (branchStr.includes('thuckalay') || branchStr.includes('kanyakumari')) res.add('thuckalay');
+    if (branchStr.includes('chennai')) res.add('chennai');
+    if (branchStr.includes('trichy')) res.add('trichy');
+    if (branchStr.includes('dubai') || branchStr.includes('uae')) res.add('dubai');
+  }
+
+  // Pre-configured mappings by ID
+  if (DOCTOR_CENTRES[doc.id]) {
+    DOCTOR_CENTRES[doc.id].forEach(c => res.add(c));
+  }
+
+  // Name based heuristics fallback
+  const name = (doc.name || '').toUpperCase();
+  if (name.includes('BLADBIN') && !name.includes('BINILA')) {
+    return ['thuckalay', 'chennai', 'trichy', 'dubai'];
+  }
+  if (name.includes('BINILA')) {
+    return ['thuckalay', 'chennai', 'dubai'];
+  }
+  if (name.includes('MONICKA')) {
+    return ['chennai'];
+  }
+  if (name.includes('JINCY')) {
+    return ['dubai'];
+  }
+  if (name.includes('SHERINE') || name.includes('BRINDHA') || name.includes('GEETHA') || name.includes('ABIRAM')) {
+    return ['thuckalay', 'trichy'];
+  }
+  if (name.includes('NIVEDAN') || name.includes('NIVETHAN') || name.includes('JASMIN') || name.includes('SARU')) {
+    return ['thuckalay', 'chennai'];
+  }
+
+  if (res.size > 0) return Array.from(res);
+  return ['thuckalay'];
+};
+
 const getDoctorCentreBadge = (doc, currentActiveCentre) => {
   if (currentActiveCentre === 'trichy') return 'Trichy Centre';
   if (currentActiveCentre === 'chennai') return 'Chennai Centre';
   if (currentActiveCentre === 'dubai') return 'Dubai Centre';
-  if (currentActiveCentre === 'thuckalay') return 'Thuckalay - Kanyakumari (HQ)';
+  if (currentActiveCentre === 'thuckalay') return 'Thuckalay (HQ)';
 
-  if (doc.id === 1) return 'All Centres (HQ Thuckalay)';
-  if (doc.id === 2) return 'HQ Thuckalay & Chennai';
+  if (doc.id === 1) return 'All 4 Regional Centres';
+  if (doc.id === 2) return 'Thuckalay, Chennai & Dubai';
   if (doc.id === 17) return 'Dubai Centre';
   if (doc.id === 16) return 'Chennai Centre';
-  if (doc.id === 8 || doc.id === 5) return 'Chennai & Thuckalay';
+  if (doc.id === 8 || doc.id === 5 || doc.id === 6) return 'Chennai & Thuckalay';
   if (doc.id === 3 || doc.id === 4 || doc.id === 9 || doc.id === 11) return 'Thuckalay & Trichy';
-  return 'Thuckalay - Kanyakumari';
+  return 'Thuckalay (HQ)';
 };
 
 // Specialty Categories for Filtering (Dental / Hair / Skin / Body focus)
@@ -200,6 +244,13 @@ export default function DoctorsPage() {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [bookingDoctor, setBookingDoctor] = useState(null);
 
+  // Helper to get active specialist count for each regional centre
+  const getCentreCount = (centreId) => {
+    const list = doctorsList.length > 0 ? doctorsList : mockDoctors;
+    if (centreId === 'all') return list.length;
+    return list.filter(d => getDoctorCentres(d).includes(centreId)).length;
+  };
+
   // Load doctors from service with fallback
   useEffect(() => {
     const fetchDoctors = async () => {
@@ -235,7 +286,7 @@ export default function DoctorsPage() {
       // 1. Regional Hospital Centre match
       let matchesCentre = true;
       if (activeCentre !== 'all') {
-        const docCentres = DOCTOR_CENTRES[doc.id] || ['thuckalay'];
+        const docCentres = getDoctorCentres(doc);
         matchesCentre = docCentres.includes(activeCentre);
       }
 
@@ -404,7 +455,7 @@ export default function DoctorsPage() {
                     </p>
 
                     <div className="mt-2.5 pt-2 border-t border-slate-100/80 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-brandSky shrink-0" />
                       <span className="text-[10px] font-bold text-brandBlue tracking-tight truncate">
                         {card.badge}
                       </span>
@@ -467,7 +518,7 @@ export default function DoctorsPage() {
           >
             South India's Foremost{' '}
             <span className="text-sky-200 underline decoration-sky-300 decoration-2 underline-offset-4">
-              Multi-Specialty Board
+              Dental, Hair, Skin &amp; Body Specialists
             </span>
           </h1>
 
@@ -611,70 +662,171 @@ export default function DoctorsPage() {
           </p>
         </div>
 
-        {/* Filter & Search Bar Container (Clean, no negative margins, no viewport clipping) */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs mb-8 sm:mb-10 space-y-3 sm:space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-
-            {/* Left: Category Badges */}
-            <div className="flex flex-col gap-2 w-full lg:w-auto overflow-hidden">
-              <span className="text-xs font-headline font-bold text-slate-700 whitespace-nowrap">
-                Doctors Category:
-              </span>
-              <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap scrollbar-none pb-1 touch-pan-x w-full">
-                {SPECIALTY_CATEGORIES.map((cat) => {
-                  const isActive = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-headline font-bold transition-all cursor-pointer ${isActive
-                        ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-xs shadow-brandBlue/30 scale-102'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60'
-                        }`}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right: Search Box */}
-            <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search doctors..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-full text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-brandSky text-xs transition-colors shadow-xs"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]"
-                >
-                  <X className="w-2.5 h-2.5" />
-                </button>
-              )}
-            </div>
-
+        {/* ══════════════════════════════════════════════════════════════════
+            DOCTORS FILTER & SEARCH HUB (Clean, No Dropdown, Zero Truncation)
+            ══════════════════════════════════════════════════════════════════ */}
+        <div className="bg-white rounded-3xl p-4 sm:p-6 lg:p-7 border border-slate-200/90 shadow-[0_8px_30px_rgba(26,75,140,0.06)] mb-8 sm:mb-12 space-y-5">
+          
+          {/* Top Search Bar (Spacious, prominent, 100% clean) */}
+          <div className="relative w-full">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 sm:w-5 h-4 sm:h-5 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search specialists by name, role, qualification, or procedure..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 sm:pl-12 pr-10 py-3 sm:py-3.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200/90 focus:border-brandSky rounded-2xl text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brandSky/20 shadow-xs"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs transition-colors cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
-          {/* Active Filter Tags Status */}
-          {(activeCategory !== 'all' || searchQuery) && (
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
-              <span>
-                Showing <strong>{filteredDoctors.length}</strong> matching specialists
+          {/* Section 1: 4 Regional Hospital Locations (Zero Truncation, Natural Fit) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between px-0.5">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-lg bg-brandBlue/10 flex items-center justify-center text-brandBlue shrink-0">
+                  <Building2 className="w-3.5 h-3.5 text-brandBlue" />
+                </div>
+                <span className="text-xs sm:text-sm font-headline font-bold text-slate-900 tracking-tight">
+                  Hospital Location / Centre:
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400 font-medium hidden sm:inline-block">
+                Select your nearest regional branch
               </span>
+            </div>
+
+            {/* Location Pills: Flex wrap with whitespace-nowrap - NO truncation! */}
+            <div className="flex items-center gap-2 flex-wrap p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/70">
+              {REGIONAL_CENTRES.map((centre) => {
+                const isActive = activeCentre === centre.id;
+                const count = getCentreCount(centre.id);
+                return (
+                  <button
+                    key={centre.id}
+                    onClick={() => setActiveCentre(centre.id)}
+                    className={`flex items-center gap-2 py-2 px-3.5 sm:px-4 rounded-xl text-xs sm:text-[13px] font-headline font-bold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-gradient-to-r from-brandBlue via-[#1A5AA0] to-brandSky text-white shadow-md shadow-brandBlue/25 scale-[1.02]'
+                        : 'bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 border border-slate-200/60'
+                    }`}
+                  >
+                    <MapPin className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-brandSky'}`} />
+                    <span className="whitespace-nowrap">{centre.label}</span>
+                    <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full font-bold shrink-0 ${
+                      isActive
+                        ? 'bg-white/25 text-white'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 2: Medical Specialties / Disciplines */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center justify-between px-0.5">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-lg bg-brandBlue/10 flex items-center justify-center text-brandBlue shrink-0">
+                  <Stethoscope className="w-3.5 h-3.5 text-brandBlue" />
+                </div>
+                <span className="text-xs sm:text-sm font-headline font-bold text-slate-900 tracking-tight">
+                  Medical Specialty / Department:
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-500 font-semibold">
+                Showing <strong className="text-brandBlue">{filteredDoctors.length}</strong> {filteredDoctors.length === 1 ? 'Specialist' : 'Specialists'}
+              </span>
+            </div>
+
+            {/* Specialty Pills */}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              {SPECIALTY_CATEGORIES.map((cat) => {
+                const isActive = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-full text-xs font-headline font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-slate-900 text-white shadow-sm ring-1 ring-slate-800 scale-[1.02]'
+                        : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/70 hover:border-slate-300'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 3: Active Filter Status & Reset */}
+          {(activeCentre !== 'all' || activeCategory !== 'all' || searchQuery) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-2 flex-wrap text-slate-600">
+                <span className="font-semibold text-slate-500 text-[11px]">Applied Filters:</span>
+                {activeCentre !== 'all' && (
+                  <span className="inline-flex items-center gap-1.5 bg-brandSky/10 text-brandBlue px-3 py-1 rounded-full text-xs font-bold border border-brandSky/25">
+                    <MapPin className="w-3 h-3 text-brandSky" />
+                    <span>{REGIONAL_CENTRES.find(c => c.id === activeCentre)?.label}</span>
+                    <button
+                      onClick={() => setActiveCentre('all')}
+                      className="ml-1 hover:text-red-500 cursor-pointer font-bold"
+                      title="Clear location filter"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {activeCategory !== 'all' && (
+                  <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 px-3 py-1 rounded-full text-xs font-bold border border-slate-200">
+                    <Stethoscope className="w-3 h-3 text-slate-500" />
+                    <span>{SPECIALTY_CATEGORIES.find(c => c.id === activeCategory)?.label}</span>
+                    <button
+                      onClick={() => setActiveCategory('all')}
+                      className="ml-1 hover:text-red-500 cursor-pointer font-bold"
+                      title="Clear specialty filter"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 px-3 py-1 rounded-full text-xs font-bold border border-slate-200">
+                    <Search className="w-3 h-3 text-slate-500" />
+                    <span>"{searchQuery}"</span>
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="ml-1 hover:text-red-500 cursor-pointer font-bold"
+                      title="Clear search query"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+              </div>
+
               <button
                 onClick={() => { setActiveCentre('all'); setActiveCategory('all'); setSearchQuery(''); }}
-                className="text-brandBlue hover:text-brandSky font-bold text-xs cursor-pointer"
+                className="text-brandBlue hover:text-brandSky font-headline font-bold text-xs cursor-pointer flex items-center gap-1.5 transition-colors ml-auto py-1 px-2.5 rounded-lg hover:bg-brandSky/10"
               >
-                Reset Filters
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset All Filters</span>
               </button>
             </div>
           )}
+
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════
@@ -687,14 +839,6 @@ export default function DoctorsPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
             {filteredDoctors.map((doc, idx) => {
-              // Harmonic Jerush soft medical gradients across cards
-              const cardGradients = [
-                'from-[#DDEEFD] via-[#EEF6FE] to-[#FBFDFF]',
-                'from-[#E2F0FD] via-[#F0F7FE] to-[#FBFDFF]',
-                'from-[#DEF0FB] via-[#EFF6FC] to-[#FBFDFF]'
-              ];
-              const cardGradient = cardGradients[idx % cardGradients.length];
-
               return (
                 <motion.div
                   key={doc.id}
@@ -702,10 +846,10 @@ export default function DoctorsPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.35, delay: (idx % 3) * 0.08 }}
-                  className={`bg-gradient-to-b ${cardGradient} rounded-[28px] p-5 sm:p-6 border border-[#CFE4F6] hover:border-brandSky/60 shadow-[0_6px_24px_rgba(26,75,140,0.07)] hover:shadow-[0_18px_40px_rgba(26,75,140,0.13)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden`}
+                  className="bg-white rounded-[28px] p-5 sm:p-6 border border-slate-200/90 hover:border-brandSky/60 shadow-[0_4px_20px_rgba(26,75,140,0.06)] hover:shadow-[0_16px_36px_rgba(26,75,140,0.12)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
                 >
                   {/* Atmospheric subtle corner glow */}
-                  <div className="absolute top-0 right-0 w-44 h-44 bg-brandSky/15 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute top-0 right-0 w-44 h-44 bg-brandSky/10 rounded-full blur-3xl pointer-events-none" />
 
                   <div className="relative z-10 flex flex-col">
                     {/* Top Header: Doctor Name & Specialty */}
@@ -721,19 +865,27 @@ export default function DoctorsPage() {
                       </p>
                     </div>
 
-                    {/* Photo Stage: Full seamless canvas integration (NO inner white box/border) */}
+                    {/* Photo Stage: Clinical Hospital Suite Background with Doctor Cutout (Clean, unobstructed frame) */}
                     <div
                       onClick={() => setSelectedDoctor(doc)}
-                      className="relative w-full h-72 sm:h-80 flex items-end justify-center cursor-pointer my-2"
+                      className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden flex items-end justify-center cursor-pointer my-2 border border-slate-200/70 shadow-inner group-hover:border-brandSky/50 transition-all bg-slate-100"
                     >
-                      {/* Soft ambient back-glow behind doctor */}
-                      <div className="absolute top-6 w-48 h-48 bg-brandSky/25 rounded-full blur-2xl pointer-events-none" />
+                      {/* Clinical Hospital Room Backdrop (background.webp) */}
+                      <img
+                        src="/images/doctors/background.webp"
+                        alt="Clinical Suite"
+                        className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                        loading="lazy"
+                      />
+
+                      {/* Ambient gradient vignette for depth */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent pointer-events-none" />
 
                       {/* Transparent Doctor Cutout Image */}
                       <img
                         src={getDoctorCutout(doc)}
                         alt={doc.name}
-                        className="relative z-10 h-full w-auto max-w-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out filter drop-shadow-[0_12px_24px_rgba(14,39,82,0.16)]"
+                        className="relative z-10 h-[92%] sm:h-[95%] w-auto max-w-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out filter drop-shadow-[0_12px_24px_rgba(14,39,82,0.20)]"
                         loading="lazy"
                         onError={(e) => {
                           if (doc.image && e.target.src !== doc.image) {
@@ -741,21 +893,28 @@ export default function DoctorsPage() {
                           }
                         }}
                       />
+                    </div>
 
-                      {/* Experience Pill on bottom left */}
-                      <div className="absolute bottom-2 left-1.5 z-20 bg-white/95 backdrop-blur-md text-slate-700 font-headline font-bold text-[10px] px-2.5 py-1 rounded-full border border-slate-200/90 shadow-xs">
-                        {doc.experience || '20+ Yrs Exp'}
+                    {/* Clean Metadata Info Row: Experience & Available Centres (Outside the image) */}
+                    <div className="flex items-center justify-between gap-2 pt-2 pb-0.5 text-xs">
+                      {/* Experience Tag */}
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-headline font-bold text-[11px] border border-slate-200/80 shrink-0">
+                        <Award className="w-3.5 h-3.5 text-brandSky shrink-0" />
+                        <span>{doc.experience ? doc.experience.replace(' Experience', ' Exp') : '20+ Yrs Exp'}</span>
                       </div>
 
-                      {/* Regional Centre Tag on bottom right */}
-                      <div className="absolute bottom-2 right-1.5 z-20 bg-slate-900/85 backdrop-blur-md text-white font-semibold text-[10px] px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1">
-                        <MapPin className="w-2.5 h-2.5 text-brandSky shrink-0" />
-                        <span>{getDoctorCentreBadge(doc, activeCentre)}</span>
+                      {/* Location / Centre Tag */}
+                      <div
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brandSky/10 text-brandBlue font-headline font-semibold text-[11px] border border-brandSky/25 truncate max-w-[62%]"
+                        title={getDoctorCentreBadge(doc, activeCentre)}
+                      >
+                        <MapPin className="w-3 h-3 text-brandBlue shrink-0" />
+                        <span className="truncate">{getDoctorCentreBadge(doc, activeCentre)}</span>
                       </div>
                     </div>
 
                     {/* Bio / Clinical Expertise summary */}
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 my-3">
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 my-2.5">
                       <strong className="text-slate-800 font-bold">Bio: </strong>
                       {doc.bio || `${doc.name} is an experienced medical specialist dedicated to providing advanced clinical care and personalised treatments with precision.`}
                     </p>
@@ -826,19 +985,11 @@ export default function DoctorsPage() {
             {[
               {
                 id: 'thuckalay',
-                name: 'Thuckalay Centre',
+                name: 'Thuckalay - Kanyakumari Centre',
                 tag: 'Main Hospital & Surgical HQ',
                 address: 'Near Old Bus Stand, Thuckalay, Kanyakumari Dist',
                 phone: '+91 94891 60000',
                 doctor: 'Dr. A. Bladbin & Senior Team'
-              },
-              {
-                id: 'trichy',
-                name: 'Trichy Centre',
-                tag: 'Advanced Dental & Facial Wing',
-                address: 'Thillai Nagar Main Road, Tiruchirappalli',
-                phone: '+91 94891 60000',
-                doctor: 'Senior Implantologists & Surgeons'
               },
               {
                 id: 'chennai',
@@ -847,6 +998,14 @@ export default function DoctorsPage() {
                 address: 'Anna Nagar West, Chennai',
                 phone: '+91 94891 60000',
                 doctor: 'Aesthetic & Laser Surgeons'
+              },
+              {
+                id: 'trichy',
+                name: 'Trichy Centre',
+                tag: 'Advanced Dental & Facial Wing',
+                address: 'Thillai Nagar Main Road, Tiruchirappalli',
+                phone: '+91 94891 60000',
+                doctor: 'Senior Implantologists & Surgeons'
               },
               {
                 id: 'dubai',

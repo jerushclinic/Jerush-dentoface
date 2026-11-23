@@ -590,16 +590,16 @@ export const treatments = [
     "title": "Multiple-Visit Root Canal Treatment",
     "category": "dental",
     "subcategory": "Endodontic Care",
-    "desc": "Specialized Multiple-Visit Root Canal Treatment procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Multiple-Visit Root Canal Treatment with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Specialised Multiple-Visit Root Canal Treatment procedure providing staged canal disinfection, intracanal medication, and lasting results at Jerush Dentoface.",
+    "details": "Our specialist clinicians provide high-precision Multiple-Visit Root Canal Treatment with state-of-the-art diagnostic protocols, personalised treatment planning, and strict international sterilisation standards.",
     "benefits": [
       "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Staged antimicrobial disinfection",
+      "Personalised treatment plan"
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
+    "image": "/images/medical-services/dental-care/endodontic-care/multiple-visit-root-canal-treatment/multiple-visit-root-canal.webp"
   },
   {
     "id": "surgical-extrusion",
@@ -615,7 +615,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
+    "image": "/images/medical-services/dental-care/endodontic-care/surgical-extrusion/surgical-extrusion.webp"
   },
   {
     "id": "apexification",
@@ -631,7 +631,7 @@ export const treatments = [
     ],
     "iconName": "Smile",
     "iconFile": "root-canal.webp",
-    "image": "/images/medical-services/dental-care/rct/root-canal-treatment.webp"
+    "image": "/images/medical-services/dental-care/endodontic-care/apexification/apexification.webp"
   },
   {
     "id": "scaling-curettage",
@@ -1325,16 +1325,16 @@ export const treatments = [
     "title": "Dental Health Camps",
     "category": "dental",
     "subcategory": "Community Dentistry",
-    "desc": "Specialized Dental Health Camps procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Dental Health Camps with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Specialised Dental Health Camps bringing community oral health awareness, basic dental screening, and preventive guidance closer to communities.",
+    "details": "Our specialist clinicians conduct community dental camps in schools, workplaces, and community centres with oral examinations, preventive advice, and treatment referrals.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Basic visual oral screening",
+      "Preventive oral hygiene education",
+      "Professional referrals & personalised guidance"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/events/medical-camp/free-community-medical-camp-group-photo.webp"
+    "image": "/images/medical-services/dental-care/community-dentistry/dental-health-camps/free-community-medical-camp-group.webp"
   },
   {
     "id": "oral-cancer-screening",

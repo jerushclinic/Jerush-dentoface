@@ -56,10 +56,12 @@ export default function TreatmentAppointmentForm({
   title = 'Book a Consultation',
   highlightWord = 'Near You',
   subtitle = "Get personalised advice from Jerush Dentofacial & Cosmetic Laser Centre's leading specialists.",
-  features = DEFAULT_FEATURES,
+  features,
+  customFeatures,
   className = '',
   id = 'treatment-appointment-section'
 }) {
+  const activeFeatures = customFeatures || features || DEFAULT_FEATURES;
   const [formData, setFormData] = useState({
     name: '',
     centre: 'thuckalay',
@@ -156,7 +158,7 @@ export default function TreatmentAppointmentForm({
 
             {/* 4 Feature Cards in 2x2 Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              {features.map((item, idx) => {
+              {activeFeatures.map((item, idx) => {
                 const isString = typeof item === 'string';
                 const title = isString ? item : item?.title || '';
                 const desc = isString ? '' : item?.desc || '';

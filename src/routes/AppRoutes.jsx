@@ -69,6 +69,10 @@ import NightGuardsPage from '../pages/NightGuardsPage.jsx';
 import BotoxTmjDisordersPage from '../pages/BotoxTmjDisordersPage.jsx';
 import OralDiseaseManagementPage from '../pages/OralDiseaseManagementPage.jsx';
 import PrecancerousOralLesionsPage from '../pages/PrecancerousOralLesionsPage.jsx';
+import SurgicalExtrusionPage from '../pages/SurgicalExtrusionPage.jsx';
+import ApexificationPage from '../pages/ApexificationPage.jsx';
+import MultipleVisitRootCanalPage from '../pages/MultipleVisitRootCanalPage.jsx';
+import DentalHealthCampsPage from '../pages/DentalHealthCampsPage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -224,20 +228,20 @@ export default function AppRoutes() {
       <Route path="/root-canal-treatment-in-tamilnadu" element={<Navigate to="/dental-care/endodontic-care/single-visit-root-canal-treatment" replace />} />
 
       {/* Endodontic Care Specialized Routes */}
-      <Route path="/dental-care/endodontic-care/surgical-extrusion" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/endodontic-care/surgical-extrusion/" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/surgical-extrusion" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/surgical-extrusion/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/endodontic-care/surgical-extrusion" element={<SurgicalExtrusionPage />} />
+      <Route path="/dental-care/endodontic-care/surgical-extrusion/" element={<SurgicalExtrusionPage />} />
+      <Route path="/treatments/surgical-extrusion" element={<SurgicalExtrusionPage />} />
+      <Route path="/treatments/surgical-extrusion/" element={<SurgicalExtrusionPage />} />
 
-      <Route path="/dental-care/endodontic-care/apexification" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/endodontic-care/apexification/" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/apexification" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/apexification/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/endodontic-care/apexification" element={<ApexificationPage />} />
+      <Route path="/dental-care/endodontic-care/apexification/" element={<ApexificationPage />} />
+      <Route path="/treatments/apexification" element={<ApexificationPage />} />
+      <Route path="/treatments/apexification/" element={<ApexificationPage />} />
 
-      <Route path="/dental-care/endodontic-care/multiple-visit-root-canal-treatment" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/endodontic-care/multiple-visit-root-canal-treatment/" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/multiple-visit-root-canal-treatment" element={<TreatmentDetailPage />} />
-      <Route path="/treatments/multiple-visit-root-canal-treatment/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/endodontic-care/multiple-visit-root-canal-treatment" element={<MultipleVisitRootCanalPage />} />
+      <Route path="/dental-care/endodontic-care/multiple-visit-root-canal-treatment/" element={<MultipleVisitRootCanalPage />} />
+      <Route path="/treatments/multiple-visit-root-canal-treatment" element={<MultipleVisitRootCanalPage />} />
+      <Route path="/treatments/multiple-visit-root-canal-treatment/" element={<MultipleVisitRootCanalPage />} />
       <Route path="/treatments/multiple-visit-root-canal" element={<Navigate to="/treatments/multiple-visit-root-canal-treatment" replace />} />
 
       {/* Metal Braces */}
@@ -518,9 +522,12 @@ export default function AppRoutes() {
       <Route path="/treatments/botox-treatment" element={<Navigate to="/dental-care/tmj-care/botox-treatment" replace />} />
 
       {/* Community Dentistry */}
-      <Route path="/dental-care/community-dentistry/dental-health-camps" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/community-dentistry/dental-health-camps/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/community-dentistry/dental-health-camps" element={<DentalHealthCampsPage />} />
+      <Route path="/dental-care/community-dentistry/dental-health-camps/" element={<DentalHealthCampsPage />} />
       <Route path="/treatments/dental-health-camps" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
+      <Route path="/treatments/dental-health-camps/" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
+      <Route path="/community-dentistry/dental-health-camps" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
+      <Route path="/dental-health-camps" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
 
       <Route path="/dental-care/community-dentistry/oral-health-care" element={<TreatmentDetailPage />} />
       <Route path="/dental-care/community-dentistry/oral-health-care/" element={<TreatmentDetailPage />} />
