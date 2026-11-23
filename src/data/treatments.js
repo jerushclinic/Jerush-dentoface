@@ -1358,16 +1358,16 @@ export const treatments = [
     "title": "Oral Health Care",
     "category": "dental",
     "subcategory": "Community Dentistry",
-    "desc": "Specialized Oral Health Care procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Oral Health Care with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Comprehensive oral health care focusing on everyday preventive habits, life-stage dental guidance, and professional clinical evaluations.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, our dental specialists provide personalised preventive oral care, risk assessment, professional cleaning, and treatment planning for patients of all ages.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Life-stage preventive oral care",
+      "Comprehensive examination & risk detection",
+      "Personalised oral hygiene guidance"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/community-dentistry/oral-cancer-screening/cancer-screening.webp"
+    "image": "/images/medical-services/dental-care/community-dentistry/oral-health-care/community-oral-health-care.webp"
   },
   {
     "id": "acne-treatment",

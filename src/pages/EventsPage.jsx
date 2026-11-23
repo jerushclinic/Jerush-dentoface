@@ -3,9 +3,127 @@ import { useSearchParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar, Camera, Maximize2, ArrowRight, ChevronLeft, ChevronRight,
-  Image as ImageIcon, Search, Layers, Sparkles, Filter, CheckCircle2
+  ChevronDown, Image as ImageIcon, Search, Layers, Sparkles, Filter,
+  CheckCircle2, Award, Eye, X, Star
 } from 'lucide-react';
 import { galleryService } from '../services/galleryService';
+
+// Small Floating Celebration Cards (Organic Constellation around Hero)
+const FLOATING_HERO_CARDS = [
+  {
+    id: 8,
+    title: 'Jerushaligne Opening',
+    fullTitle: 'Jerushaligne & Advanced Tech Units',
+    date: 'May 30, 2026',
+    photoCount: 37,
+    image: '/images/events/jerushaligne-opening-event/jerushaligne-opening-banner.webp',
+    pos: 'top-24 sm:top-28 left-3 sm:left-6 lg:left-8 xl:left-14',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: -7,
+    duration: 6.2,
+    delay: 0,
+    category: 'Inauguration'
+  },
+  {
+    id: 7,
+    title: "Chairman's Milestone",
+    fullTitle: "Founder & Chairman's Milestone Day",
+    date: 'Feb 28, 2026',
+    photoCount: 47,
+    image: '/images/events/dr-bladbin-birthday/bladbin-birthday-cover.webp',
+    pos: 'top-1/2 -translate-y-24 left-2 sm:left-4 lg:left-6 xl:left-10',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: 5,
+    duration: 7.1,
+    delay: 0.6,
+    category: 'Milestone'
+  },
+  {
+    id: 'f-team',
+    eventId: 7,
+    title: 'Hospital Clinical Team',
+    fullTitle: 'Jerush Clinical Team Celebration',
+    date: 'Feb 28, 2026',
+    photoCount: 47,
+    image: '/images/events/dr-bladbin-birthday/jerush-all-team-thuckalay.webp',
+    pos: 'bottom-16 sm:bottom-20 left-3 sm:left-6 lg:left-10 xl:left-16',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: -4,
+    duration: 6.8,
+    delay: 1.2,
+    category: 'Team'
+  },
+  {
+    id: 11,
+    title: 'Onam Grand Pookalam',
+    fullTitle: 'Onam Festive Joy & Grand Pookalam',
+    date: 'Sept 05, 2025',
+    photoCount: 22,
+    image: '/images/events/onam-2025/pookolam-by-doctors.webp',
+    pos: 'top-24 sm:top-28 right-3 sm:right-6 lg:right-8 xl:left-auto xl:right-14',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: 8,
+    duration: 6.5,
+    delay: 0.3,
+    category: 'Festival'
+  },
+  {
+    id: 12,
+    title: 'Community Health Camp',
+    fullTitle: 'Community Health & Medical Camp',
+    date: 'Aug 18, 2025',
+    photoCount: 14,
+    image: '/images/events/medical-camp/jerush-medical-camp-group-photo.webp',
+    pos: 'top-1/2 -translate-y-24 right-2 sm:right-4 lg:right-6 xl:left-auto xl:right-10',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: -6,
+    duration: 7.4,
+    delay: 0.9,
+    category: 'Outreach'
+  },
+  {
+    id: 'f-cake',
+    eventId: 7,
+    title: 'Milestone Cake Cutting',
+    fullTitle: 'Chairman Cake Cutting Celebration',
+    date: 'Feb 28, 2026',
+    photoCount: 47,
+    image: '/images/events/dr-bladbin-birthday/cake-cutting-bladbin.webp',
+    pos: 'bottom-16 sm:bottom-20 right-3 sm:right-6 lg:right-10 xl:left-auto xl:right-16',
+    size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
+    rotate: 5,
+    duration: 6.0,
+    delay: 1.5,
+    category: 'Celebration'
+  }
+];
+
+// Category Definitions for Filter Pills
+const CATEGORIES = [
+  { id: 'all', label: 'All Celebrations' },
+  { id: 'inauguration', label: 'Inaugurations & Tech' },
+  { id: 'milestones', label: 'Milestones & Leadership' },
+  { id: 'cultural', label: 'Cultural & Festivals' },
+  { id: 'outreach', label: 'Community Outreach' }
+];
+
+// Helper to categorize events dynamically
+const getEventCategory = (ev) => {
+  const t = ((ev.title || '') + ' ' + (ev.description || '')).toLowerCase();
+  if (t.includes('opening') || t.includes('inaugur') || t.includes('unit') || t.includes('technology') || t.includes('jerushaligne')) {
+    return { id: 'inauguration', label: 'Inauguration & Tech', badge: 'Flagship Inauguration' };
+  }
+  if (t.includes('birthday') || t.includes('bladbin') || t.includes('founder') || t.includes('chairman') || t.includes('crescita') || t.includes('anniversary')) {
+    return { id: 'milestones', label: 'Milestones & Leadership', badge: 'Leadership Milestone' };
+  }
+  if (t.includes('onam') || t.includes('christmas') || t.includes('estrella') || t.includes('festival') || t.includes('pookolam') || t.includes('pookalam')) {
+    return { id: 'cultural', label: 'Cultural & Festivals', badge: 'Cultural Festival' };
+  }
+  if (t.includes('camp') || t.includes('screening') || t.includes('community') || t.includes('health')) {
+    return { id: 'outreach', label: 'Community Outreach', badge: 'Medical Camp' };
+  }
+  return { id: 'celebration', label: 'Celebrations', badge: 'Hospital Celebration' };
+};
 
 // Helper function for SEO-friendly image alt tags derived from descriptive filenames or title
 const getSeoAltText = (imageUrl, eventTitle, index = 0) => {
@@ -73,12 +191,12 @@ function EventImage({ src, alt, className, aspect: initialAspect, ...props }) {
 
   if (error || isMissingSrc) {
     return (
-      <div className={`relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-slate-800/60 flex flex-col items-center justify-center p-8 text-center min-h-[220px] group ${className || ''}`}>
+      <div className={`relative overflow-hidden bg-slate-100 border border-slate-200/80 flex flex-col items-center justify-center p-8 text-center min-h-[220px] group ${className || ''}`}>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brandSky/10 via-transparent to-transparent pointer-events-none" />
-        <div className="w-14 h-14 rounded-2xl bg-slate-850/90 border border-slate-700/60 flex items-center justify-center text-brandSky shadow-xl mb-3 relative z-10 group-hover:scale-105 group-hover:border-brandSky/50 transition-all duration-300">
+        <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-brandBlue shadow-sm mb-3 relative z-10 group-hover:scale-105 group-hover:border-brandSky/50 transition-all duration-300">
           <Camera className="w-7 h-7" />
         </div>
-        <span className="text-[11px] font-extrabold text-slate-400 font-headline uppercase tracking-widest relative z-10">
+        <span className="text-[11px] font-extrabold text-slate-500 font-headline uppercase tracking-widest relative z-10">
           Jerush Event
         </span>
       </div>
@@ -86,10 +204,10 @@ function EventImage({ src, alt, className, aspect: initialAspect, ...props }) {
   }
 
   return (
-    <div className={`relative overflow-hidden bg-slate-900/80 ${className || ''}`}>
+    <div className={`relative overflow-hidden bg-slate-100 ${className || ''}`}>
       {!loaded && (
-        <div className={`absolute inset-0 bg-slate-900 animate-pulse flex items-center justify-center ${aspect === 'portrait' ? 'min-h-[340px]' : 'min-h-[220px]'}`}>
-          <ImageIcon className="w-6 h-6 text-slate-800" />
+        <div className={`absolute inset-0 bg-slate-100 animate-pulse flex items-center justify-center ${aspect === 'portrait' ? 'min-h-[340px]' : 'min-h-[220px]'}`}>
+          <ImageIcon className="w-6 h-6 text-slate-300" />
         </div>
       )}
       <img
@@ -140,6 +258,7 @@ export default function EventsPage() {
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [selectedYear, setSelectedYear] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Load published events list on mount
@@ -257,15 +376,31 @@ export default function EventsPage() {
     return Array.from(yearsSet).sort((a, b) => b - a);
   }, [events]);
 
+  // Total high-resolution photo count across all events
+  const totalPhotosCount = useMemo(() => {
+    return events.reduce((sum, e) => sum + (e.photo_count || (e.photos ? e.photos.length : 0)), 0);
+  }, [events]);
+
+  // Spotlight flagship event (Jerushaligne 2026 Opening or the top event)
+  const spotlightEvent = useMemo(() => {
+    if (!events || events.length === 0) return null;
+    return events.find(e => {
+      const t = (e.title || '').toLowerCase();
+      return t.includes('jerushaligne') || t.includes('advanced technology');
+    }) || events[0];
+  }, [events]);
+
   // Filtered Events
   const filteredEvents = useMemo(() => {
     return events.filter(ev => {
       const matchYear = selectedYear === 'all' || (ev.event_date || ev.title || '').includes(selectedYear);
+      const cat = getEventCategory(ev);
+      const matchCat = selectedCategory === 'all' || cat.id === selectedCategory;
       const q = searchQuery.toLowerCase();
       const matchSearch = !q || ev.title.toLowerCase().includes(q) || ev.description.toLowerCase().includes(q);
-      return matchYear && matchSearch;
+      return matchYear && matchCat && matchSearch;
     });
-  }, [events, selectedYear, searchQuery]);
+  }, [events, selectedYear, selectedCategory, searchQuery]);
 
   // Photos inside selected event
   const displayedPhotos = useMemo(() => {
@@ -273,106 +408,383 @@ export default function EventsPage() {
   }, [selectedEvent]);
 
   return (
-    <div className="bg-slate-950 text-white min-h-screen pt-0 font-body relative overflow-hidden text-left">
+    <div className="bg-slate-50 text-slate-800 min-h-screen pt-0 font-body relative overflow-hidden text-left">
 
-      {/* Background Lights */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-brandBlue/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-[500px] h-[500px] bg-brandSky/10 rounded-full blur-[140px] pointer-events-none" />
+      {/* Atmospheric Background Lights for main content */}
+      <div className="absolute top-[600px] left-1/4 w-[600px] h-[600px] bg-brandBlue/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-[900px] right-10 w-[500px] h-[500px] bg-brandSky/5 rounded-full blur-[140px] pointer-events-none" />
 
-      {/* Hero Banner Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 pt-[85px] lg:pt-14 pb-8 sm:pb-12 px-4 sm:px-8 lg:px-12 border-b border-slate-850/70 text-center">
-        <div className="w-full max-w-[1920px] mx-auto relative z-10 flex flex-col items-center justify-center">
+      {/* ─── 1. GRAND CELEBRATION EXHIBITION PAVILION & SHOWCASE FAN HERO ─── */}
+      {/* ─── 1A. GRAND CELEBRATION EXHIBITION PAVILION HERO (ALL EVENTS VIEW) ─── */}
+      {!selectedEvent && (
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0F294D] via-[#1B4B82] to-[#2563A6] text-white min-h-screen min-h-[100dvh] flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10 select-none">
 
-          {/* Top Floating Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-brandSky/30 shadow-[0_0_15px_rgba(30,151,212,0.2)] mb-5 backdrop-blur-md"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-brandSky animate-pulse" />
-            <span className="text-[11px] font-extrabold text-brandSky uppercase tracking-widest font-headline">
-              Official Media &amp; Celebrations Hub
+          {/* Ambient atmospheric sunburst & celebratory flares */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/15 rounded-full blur-[140px]" />
+            <div className="absolute top-1/4 -left-48 w-[500px] h-[500px] bg-brandSky/25 rounded-full blur-[120px]" />
+            <div className="absolute top-1/3 -right-48 w-[500px] h-[500px] bg-amber-300/15 rounded-full blur-[120px]" />
+            <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent" />
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════════════
+              GIANT ARCHITECTURAL BACKDROP TYPOGRAPHY: "JERUSH CELEBRATIONS"
+              ══════════════════════════════════════════════════════════════════ */}
+          <div className="flex absolute top-20 sm:top-24 md:top-28 lg:top-32 xl:top-36 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-2 sm:px-4">
+            <span className="font-headline font-black text-3xl sm:text-5xl md:text-7xl lg:text-[88px] xl:text-[115px] 2xl:text-[145px] uppercase tracking-wider text-white/20 sm:text-white/25 leading-none drop-shadow-sm whitespace-nowrap text-center">
+              JERUSH CELEBRATIONS
             </span>
-          </motion.div>
+          </div>
 
-          {/* Headline */}
-          <h1 className="font-headline font-black text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-brandSky tracking-tight leading-tight mb-4 pt-1">
-            Jerush <span className="font-cursive font-normal text-transparent bg-clip-text bg-gradient-to-r from-brandSky via-cyan-300 to-sky-200 text-4xl sm:text-6xl md:text-7xl capitalize px-2 tracking-normal inline-block overflow-visible drop-shadow-[0_2px_20px_rgba(30,151,212,0.4)]">Events Gallery</span>
-          </h1>
-
-          <p className="text-slate-300 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed font-light mb-2">
-            Immerse yourself in our grand inaugurations, surgical milestones, clinical achievements and vibrant team celebrations.
-          </p>
-
-        </div>
-      </section>
-
-      {/* Main Content Area */}
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 2xl:px-16 relative z-10 py-8 sm:py-12">
-
-        {/* Controls & Filter Bar (Apple Theme Finish - Segmented Glass Pill Controls) */}
-        {!selectedEvent && (
-          <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-2xl p-2.5 sm:p-3 rounded-2xl border border-white/5 shadow-2xl">
-
-            {/* Year Filters (Apple Segmented Control) */}
-            <div className="flex flex-wrap items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-xl border border-white/5 shadow-inner w-full md:w-auto">
-              <span className="text-[11px] font-semibold text-slate-400 px-2.5 hidden sm:inline-block">Filter Year:</span>
-              <button
-                onClick={() => setSelectedYear('all')}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${selectedYear === 'all'
-                    ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-cyan-500/20 scale-[1.02]'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
-                  }`}
+          {/* ══════════════════════════════════════════════════════════════════
+              SMALL FLOATING CELEBRATION CARDS (Organic Constellation Around Hero)
+              ══════════════════════════════════════════════════════════════════ */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden z-10 hidden md:block">
+            {FLOATING_HERO_CARDS.map((card) => (
+              <motion.div
+                key={card.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{
+                  opacity: 1,
+                  y: [-8, 8, -8],
+                  rotate: [card.rotate, card.rotate + 2.5, card.rotate]
+                }}
+                transition={{
+                  duration: card.duration,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: card.delay
+                }}
+                whileHover={{ scale: 1.12, rotate: 0, zIndex: 40 }}
+                onClick={() => {
+                  const targetId = card.eventId || card.id;
+                  const ev = events.find(e => e.id === targetId) || {
+                    id: targetId,
+                    title: card.fullTitle,
+                    event_date: card.date,
+                    cover_image: card.image,
+                    photo_count: card.photoCount
+                  };
+                  handleEventClick(ev);
+                }}
+                className={`absolute ${card.pos} ${card.size} pointer-events-auto select-none transition-all duration-300 cursor-pointer group`}
               >
-                All Years ({events.length})
-              </button>
-              {availableYears.map(year => {
-                const count = events.filter(e => (e.event_date || e.title || '').includes(year)).length;
-                return (
-                  <button
-                    key={year}
-                    onClick={() => setSelectedYear(year)}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${selectedYear === year
-                        ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-cyan-500/20 scale-[1.02]'
-                        : 'text-slate-400 hover:text-white hover:bg-white/5'
-                      }`}
-                  >
-                    {year} ({count})
-                  </button>
-                );
-              })}
-            </div>
+                {/* Frosted Apple Glassmorphic Floating Card */}
+                <div className="relative p-2 sm:p-2.5 rounded-2xl bg-white/20 hover:bg-white/35 backdrop-blur-xl border border-white/40 hover:border-white/70 shadow-[0_14px_36px_rgba(7,20,45,0.35)] hover:shadow-[0_20px_50px_rgba(30,151,212,0.5)] transform-gpu transition-all">
+                  {/* Top specular shine */}
+                  <div className="absolute top-0 inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
 
-            {/* Search Input (Apple Style Search Box) */}
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search event albums..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-slate-950/70 border border-white/10 text-slate-100 text-xs font-medium rounded-xl placeholder-slate-500 focus:outline-none focus:border-brandSky/60 focus:bg-slate-900/90 transition-all shadow-inner"
-              />
+                  {/* Thumbnail Image */}
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 shadow-inner">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md text-white text-[9px] font-bold border border-white/20 shadow-xs flex items-center gap-1">
+                      <Layers className="w-2.5 h-2.5 text-brandSky" />
+                      <span>{card.photoCount}</span>
+                    </div>
+                  </div>
+
+                  {/* Title and Action Link */}
+                  <div className="mt-2 px-0.5 text-left">
+                    <p className="text-[11px] sm:text-xs font-headline font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                      {card.title}
+                    </p>
+                    <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-sky-200/90 mt-0.5 font-semibold">
+                      <span className="truncate">{card.date}</span>
+                      <span className="text-white group-hover:text-brandSky font-bold flex items-center gap-0.5 transition-colors">
+                        <span>View</span>
+                        <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════════════
+              FOREGROUND HERO STAGE (Center-Focused Typography & Quick CTAs)
+              ══════════════════════════════════════════════════════════════════ */}
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex-1 flex flex-col justify-center items-center w-full my-auto py-8">
+
+            {/* Two-Color Title with Cursive Accent Font, conforming to 1.40 Line Height */}
+            <motion.h1
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              style={{ lineHeight: 1.4 }}
+              className="text-3xl sm:text-5xl md:text-6xl font-headline font-black text-white leading-[1.4] tracking-tight drop-shadow-sm max-w-4xl mx-auto"
+            >
+              Moments of Joy, Milestones &amp;{' '}
+              <span className="font-cursive font-normal text-transparent bg-clip-text bg-gradient-to-r from-brandSky via-cyan-300 to-sky-200 text-4xl sm:text-6xl md:text-7xl lg:text-[76px] capitalize px-2 tracking-normal inline-block overflow-visible drop-shadow-[0_2px_20px_rgba(30,151,212,0.4)]">
+                Grand Celebrations
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="text-sm sm:text-base text-slate-100 font-normal leading-relaxed max-w-2xl mx-auto mt-4 px-2"
+            >
+              Immerse yourself in our clinical inaugurations, surgical milestones, hospital anniversaries, and vibrant team celebrations across Jerush Centre of Excellence.
+            </motion.p>
+
+            {/* Scroll Action Button */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="mt-8 flex items-center justify-center gap-3"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('exhibition-gallery');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="py-3 px-8 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md text-white border border-white/50 font-headline font-bold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2 group"
+              >
+                <span>Browse All Albums</span>
+                <ChevronDown className="w-4 h-4 text-sky-200 group-hover:translate-y-0.5 transition-transform" />
+              </button>
+            </motion.div>
+
+            {/* Mobile Floating Cards Mini Strip (Only visible on small screens < md) */}
+            <div className="md:hidden mt-6 w-full overflow-x-auto pb-2 scrollbar-none flex items-center gap-3 px-2">
+              {FLOATING_HERO_CARDS.slice(0, 4).map((card) => (
+                <div
+                  key={card.id}
+                  onClick={() => {
+                    const targetId = card.eventId || card.id;
+                    const ev = events.find(e => e.id === targetId) || {
+                      id: targetId,
+                      title: card.fullTitle,
+                      event_date: card.date,
+                      cover_image: card.image,
+                      photo_count: card.photoCount
+                    };
+                    handleEventClick(ev);
+                  }}
+                  className="shrink-0 w-36 rounded-2xl p-2 bg-white/15 backdrop-blur-xl border border-white/30 text-left shadow-lg cursor-pointer active:scale-95 transition-all"
+                >
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 mb-1.5">
+                    <img src={card.image} alt={card.title} className="w-full h-full object-cover" loading="lazy" />
+                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-950/80 text-white text-[9px] font-bold">
+                      {card.photoCount}
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-headline font-bold text-white truncate">{card.title}</p>
+                  <span className="text-[8px] text-sky-200 font-semibold">{card.date}</span>
+                </div>
+              ))}
             </div>
 
           </div>
+        </section>
+      )}
+
+      {/* ─── 1B. DETAILED EVENT EXHIBITION HERO BANNER (Full-width Dark Navy) ─── */}
+      {selectedEvent && (
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0F294D] via-[#1B4B82] to-[#2563A6] text-white pt-28 sm:pt-32 lg:pt-36 pb-12 sm:pb-16 select-none shadow-lg">
+          {/* Cover image ambient background */}
+          {selectedEvent.cover_image && (
+            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+              <img
+                src={selectedEvent.cover_image}
+                alt=""
+                className="w-full h-full object-cover object-center opacity-25 scale-110 filter blur-sm"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0F294D]/90 via-[#1B4B82]/85 to-[#0F294D]" />
+            </div>
+          )}
+
+          {/* Atmospheric Lights */}
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/10 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute top-1/4 -right-48 w-[500px] h-[500px] bg-brandSky/20 rounded-full blur-[120px] pointer-events-none" />
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
+            {/* Top Navigation & Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/20">
+              <button
+                onClick={() => setSelectedEvent(null)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md text-white border border-white/30 text-xs sm:text-sm font-headline font-bold shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+              >
+                <ChevronLeft className="w-4 h-4 text-sky-200 group-hover:-translate-x-0.5 transition-transform" />
+                <span>Back to All Exhibitions</span>
+              </button>
+
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md text-sky-200 border border-white/25 text-xs font-bold shadow-sm">
+                <Layers className="w-4 h-4 text-brandSky" />
+                <span className="text-white font-extrabold">{displayedPhotos.length}</span>
+                <span>Photographs in Exhibition</span>
+              </div>
+            </div>
+
+            {/* Badges: Date + Category */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200 uppercase tracking-wider bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/25 shadow-xs">
+                <Calendar className="w-3.5 h-3.5 text-brandSky" />
+                <span>{selectedEvent.event_date}</span>
+              </span>
+              <span className="text-xs font-bold text-white uppercase tracking-wider bg-brandSky/30 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-brandSky/50 shadow-xs">
+                {getEventCategory(selectedEvent).badge}
+              </span>
+              <span className="text-xs font-semibold text-slate-300 bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
+                Jerush Regional Centre
+              </span>
+            </div>
+
+            {/* Event Headline conforming to 1.40 Line Height */}
+            <h1
+              style={{ lineHeight: 1.4 }}
+              className="font-headline font-black text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-[1.4] max-w-4xl"
+            >
+              {selectedEvent.title}
+            </h1>
+
+            {/* Description */}
+            {selectedEvent.description && (
+              <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed font-normal max-w-3xl">
+                {selectedEvent.description}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ─── 2. MAIN CONTENT AREA: EXHIBITIONS GALLERY ─── */}
+      <div id="exhibition-gallery" className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 2xl:px-16 relative z-10 py-8 sm:py-12">
+
+        {/* Section Heading above controls (When viewing all events) */}
+        {!selectedEvent && (
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-6">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-brandBlue font-headline">
+                Photographic Archives
+              </span>
+              <h2
+                style={{ lineHeight: 1.4 }}
+                className="text-2xl sm:text-3xl font-headline font-black text-slate-900 tracking-tight leading-[1.4] mt-1"
+              >
+                Explore Every{' '}
+                <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+                  Milestone &amp; Album
+                </span>
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md font-normal">
+              Filter by celebration category or select by year to explore our complete photographic history across all regional centres.
+            </p>
+          </div>
         )}
 
-        {/* Content Container */}
+        {/* ─── 4. CONTROLS & FILTER BAR ─── */}
+        {!selectedEvent && (
+          <div className="mb-10 space-y-4">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-sm">
+
+              {/* Category Pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                {CATEGORIES.map(cat => {
+                  const isActive = selectedCategory === cat.id;
+                  const count = cat.id === 'all'
+                    ? events.length
+                    : events.filter(e => getEventCategory(e).id === cat.id).length;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-headline font-bold uppercase tracking-wider transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        isActive
+                          ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-brandBlue/20 scale-[1.02]'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/70 hover:border-slate-300'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                        isActive ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-600'
+                      }`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Year Switcher & Search */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                {/* Year segmented toggle */}
+                <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shadow-inner">
+                  <button
+                    onClick={() => setSelectedYear('all')}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      selectedYear === 'all'
+                        ? 'bg-white text-slate-900 shadow-xs font-bold'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    All Years
+                  </button>
+                  {availableYears.map(year => (
+                    <button
+                      key={year}
+                      onClick={() => setSelectedYear(year)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        selectedYear === year
+                          ? 'bg-white text-slate-900 shadow-xs font-bold'
+                          : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Search Box */}
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search celebration albums..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl placeholder-slate-400 focus:outline-none focus:border-brandSky focus:bg-white transition-all shadow-xs"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* ─── 5. EVENTS LIST / ALBUM DECK GRID ─── */}
         <div className="min-h-[450px]">
 
-          {/* MAIN EVENTS GRID VIEW */}
           {!selectedEvent && (
             <div>
               {loadingEvents ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-4 3xl:grid-cols-5 gap-6 sm:gap-8">
-                  {[1, 2, 3, 4].map((n) => (
-                    <div key={n} className="bg-slate-900/40 border border-slate-800/60 rounded-3xl overflow-hidden h-[380px] animate-pulse">
-                      <div className="aspect-[16/10] bg-slate-850" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden h-[420px] shadow-sm animate-pulse">
+                      <div className="aspect-[16/10] bg-slate-100" />
                       <div className="p-6 space-y-3">
-                        <div className="h-3 bg-slate-800 rounded w-1/3" />
-                        <div className="h-5 bg-slate-800 rounded w-2/3" />
-                        <div className="h-4 bg-slate-800/60 rounded w-full" />
+                        <div className="h-3 bg-slate-200 rounded w-1/3" />
+                        <div className="h-5 bg-slate-200 rounded w-2/3" />
+                        <div className="h-4 bg-slate-100 rounded w-full" />
                       </div>
                     </div>
                   ))}
@@ -382,78 +794,132 @@ export default function EventsPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-4 3xl:grid-cols-5 gap-6 sm:gap-8"
                 >
-                  {filteredEvents.map((ev) => (
-                    <motion.div
-                      key={ev.id}
-                      onClick={() => handleEventClick(ev)}
-                      whileHover={{ y: -6 }}
-                      transition={{ duration: 0.3 }}
-                      className="group relative bg-gradient-to-b from-slate-900/90 via-slate-900/60 to-slate-950/90 border border-slate-800/80 rounded-3xl overflow-hidden shadow-2xl hover:shadow-[0_0_40px_rgba(30,151,212,0.25)] hover:border-brandSky/50 transition-all duration-500 cursor-pointer flex flex-col justify-between text-left"
-                    >
-                      {/* Accent glow corner */}
-                      <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-brandSky/5 group-hover:bg-gradient-to-br group-hover:from-brandBlue/30 group-hover:to-brandSky/40 group-hover:scale-125 transition-all duration-500 pointer-events-none -translate-y-10 translate-x-10 z-0" />
+                  {/* 3-Column Layered Photo Deck Album Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+                    {filteredEvents.map((ev) => {
+                      const categoryInfo = getEventCategory(ev);
+                      const photoCount = ev.photo_count || (ev.photos ? ev.photos.length : 0);
+                      return (
+                        <motion.div
+                          key={ev.id}
+                          onClick={() => handleEventClick(ev)}
+                          whileHover={{ y: -6 }}
+                          transition={{ duration: 0.3 }}
+                          className="relative group cursor-pointer text-left flex flex-col"
+                        >
+                          {/* Physical Photo Deck Effect: Layer 2 */}
+                          <div className="absolute inset-0 rounded-3xl bg-slate-200/50 transform rotate-1 group-hover:rotate-2.5 group-hover:scale-[1.01] transition-transform duration-500 pointer-events-none" />
 
-                      <div className="relative z-10">
-                        {/* Cover Image Wrap with Stacked Cards visual effect */}
-                        <div className="relative aspect-[16/10] overflow-hidden bg-slate-955 shrink-0 p-2">
-                          <div className="w-full h-full rounded-2xl overflow-hidden relative">
-                            <EventImage
-                              src={ev.cover_image}
-                              alt={ev.title}
-                              className="w-full h-full group-hover:scale-108 transition-transform duration-700 object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80 pointer-events-none" />
+                          {/* Physical Photo Deck Effect: Layer 1 */}
+                          <div className="absolute inset-0 rounded-3xl bg-slate-100 transform -rotate-1 group-hover:-rotate-2 group-hover:scale-[1.01] transition-transform duration-500 pointer-events-none" />
 
-                            {/* Layered Album Stack Badge */}
-                            <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-slate-950/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 shadow-lg">
-                              <Layers className="w-3.5 h-3.5 text-brandSky" />
-                              <span className="text-[10px] font-black uppercase tracking-wider text-slate-200">
-                                {ev.photo_count || (ev.photos ? ev.photos.length : 0)} Photos
-                              </span>
+                          {/* Main Card Surface */}
+                          <div className="relative bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:border-brandSky/60 transition-all duration-500 flex flex-col justify-between h-full">
+
+                            <div>
+                              {/* Cover Image Frame */}
+                              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 p-2.5">
+                                <div className="w-full h-full rounded-2xl overflow-hidden relative shadow-inner">
+                                  <EventImage
+                                    src={ev.cover_image}
+                                    alt={ev.title}
+                                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
+
+                                  {/* Top Left: Category Badge */}
+                                  <div className="absolute top-3 left-3 flex items-center gap-1 bg-white/90 backdrop-blur-md px-3 py-1 rounded-xl border border-white/40 shadow-sm">
+                                    <span className="text-[10px] font-headline font-extrabold uppercase tracking-wider text-slate-800">
+                                      {categoryInfo.badge}
+                                    </span>
+                                  </div>
+
+                                  {/* Top Right: Photo Counter Badge */}
+                                  <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-xl border border-white/20 shadow-md">
+                                    <Layers className="w-3.5 h-3.5 text-brandSky" />
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-white">
+                                      {photoCount} Photos
+                                    </span>
+                                  </div>
+
+                                  {/* Bottom Left on Image: Event Date */}
+                                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950/60 backdrop-blur-md border border-white/10">
+                                    <Calendar className="w-3 h-3 text-brandSky" />
+                                    <span>{ev.event_date}</span>
+                                  </div>
+
+                                  {/* Hover overlay hint */}
+                                  <div className="absolute inset-0 bg-brandBlue/20 backdrop-blur-2xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                    <span className="px-4 py-2 rounded-xl bg-white text-slate-900 font-headline font-bold text-xs uppercase tracking-wider shadow-xl border border-slate-200 flex items-center gap-2 transform group-hover:scale-105 transition-transform">
+                                      <Maximize2 className="w-3.5 h-3.5 text-brandBlue" /> Open Exhibition Album
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Card Content */}
+                              <div className="p-6 pb-4">
+                                <h3 className="font-headline font-black text-xl leading-snug text-slate-900 group-hover:text-brandBlue transition-colors line-clamp-2">
+                                  {ev.title}
+                                </h3>
+                                <p className="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed line-clamp-2 font-normal">
+                                  {ev.description}
+                                </p>
+                              </div>
                             </div>
 
-                            {/* Hover overlay hint */}
-                            <div className="absolute inset-0 bg-brandBlue/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                              <span className="px-4 py-2 rounded-xl bg-slate-950/90 text-white font-headline font-bold text-xs uppercase tracking-wider shadow-xl border border-brandSky/40 flex items-center gap-2">
-                                <Maximize2 className="w-3.5 h-3.5 text-brandSky" /> Open Exhibition Album
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+                            {/* Card Footer: Photo Stack Preview Strip & Explore Button */}
+                            <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              {/* Mini Photo Strip */}
+                              {ev.photos && ev.photos.length > 0 ? (
+                                <div className="flex items-center -space-x-2">
+                                  {ev.photos.slice(0, 3).map((p, idx) => (
+                                    <img
+                                      key={idx}
+                                      src={p.image_url}
+                                      alt=""
+                                      className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-xs"
+                                      loading="lazy"
+                                    />
+                                  ))}
+                                  {photoCount > 3 && (
+                                    <span className="flex items-center justify-center w-8 h-8 rounded-full ring-2 ring-white bg-slate-100 text-[10px] font-bold text-slate-600 shadow-xs">
+                                      +{photoCount - 3}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                  Exhibition Album
+                                </span>
+                              )}
 
-                        {/* Content details */}
-                        <div className="p-6 flex-1 flex flex-col justify-between">
-                          <div>
-                            <span className="inline-flex items-center gap-1.5 text-[10px] text-brandSky font-bold uppercase tracking-wider mb-2.5 px-2.5 py-1 rounded-md bg-brandSky/10 border border-brandSky/20">
-                              <Calendar className="w-3 h-3" />
-                              {ev.event_date}
-                            </span>
-                            <h3 className="font-headline font-extrabold text-lg leading-snug text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-brandSky group-hover:from-brandSky group-hover:to-cyan-300 transition-all">
-                              {ev.title}
-                            </h3>
-                            <p className="text-slate-400 text-xs sm:text-sm mt-2.5 leading-relaxed line-clamp-2">
-                              {ev.description}
-                            </p>
-                          </div>
-
-                          {/* Action footer */}
-                          <div className="mt-6 pt-4 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-extrabold uppercase tracking-widest text-slate-400 group-hover:text-brandSky transition-colors">
-                            <span>Explore Event Album</span>
-                            <div className="w-8 h-8 rounded-full bg-slate-800/80 group-hover:bg-gradient-to-r group-hover:from-brandBlue group-hover:to-brandSky text-slate-400 group-hover:text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-all duration-300 border border-slate-700/50">
-                              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                              {/* Action Link */}
+                              <div className="flex items-center gap-1.5 text-xs font-bold text-brandBlue group-hover:text-brandSky transition-colors">
+                                <span>Explore</span>
+                                <div className="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-brandBlue group-hover:to-brandSky text-slate-500 group-hover:text-white flex items-center justify-center shadow-xs group-hover:scale-110 transition-all duration-300">
+                                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                </div>
+                              </div>
                             </div>
+
                           </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                        </motion.div>
+                      );
+                    })}
+                  </div>
 
                   {filteredEvents.length === 0 && (
-                    <div className="col-span-full py-20 text-center bg-slate-900/40 border border-slate-800/60 rounded-3xl">
-                      <Camera className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-                      <p className="text-sm text-slate-400 font-medium">No published event albums found matching criteria.</p>
+                    <div className="col-span-full py-20 text-center bg-white border border-slate-200/90 rounded-3xl shadow-sm">
+                      <Camera className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+                      <p className="text-sm text-slate-600 font-medium">No published event albums found matching criteria.</p>
+                      <button
+                        onClick={() => { setSelectedCategory('all'); setSelectedYear('all'); setSearchQuery(''); }}
+                        className="mt-4 px-5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-brandBlue hover:text-white text-xs font-bold transition-all"
+                      >
+                        Reset Filters
+                      </button>
                     </div>
                   )}
                 </motion.div>
@@ -461,7 +927,7 @@ export default function EventsPage() {
             </div>
           )}
 
-          {/* DETAILED EVENT ALBUM PHOTOS VIEW */}
+          {/* ─── 6. DETAILED EVENT ALBUM PHOTOS VIEW ─── */}
           {selectedEvent && (
             <motion.div
               initial={{ opacity: 0, y: 15 }}
@@ -469,55 +935,33 @@ export default function EventsPage() {
               transition={{ duration: 0.35 }}
               className="space-y-8"
             >
-              {/* Event Album Top Navigation Bar (Interchanged: Left = Photo Count, Right = All Events) */}
-              <div className="pb-4 border-b border-slate-800/60 flex flex-row items-center justify-between gap-3">
-
-                {/* Left Side: Compact Photo Count Badge */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-medium text-slate-400 backdrop-blur-md shrink-0">
-                  <Layers className="w-3.5 h-3.5 text-brandSky" />
-                  <span className="text-slate-200 font-bold">{selectedEvent.photos ? selectedEvent.photos.length : 0}</span>
-                  <span>Photos</span>
-                </div>
-
-                {/* Right Side: Return to All Events Button */}
-                <button
-                  onClick={() => setSelectedEvent(null)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-slate-900/90 border border-white/10 text-slate-300 hover:text-white hover:border-brandSky/40 text-xs font-semibold backdrop-blur-md shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
-                >
-                  &larr; All Events
-                </button>
-
-              </div>
-
-              {/* Event Title & Metadata Banner with Ambient Cover Image Background */}
-              <div className="bg-slate-900/80 border border-slate-800/80 rounded-3xl p-6 sm:p-8 backdrop-blur-xl relative overflow-hidden shadow-2xl">
-                {/* Event Cover Image Ambient Background */}
-                {selectedEvent.cover_image && (
-                  <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                    <img
-                      src={selectedEvent.cover_image}
-                      alt=""
-                      className="w-full h-full object-cover object-center opacity-30 scale-105 filter blur-[2px]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/65" />
-                    <div className="absolute inset-0 bg-slate-950/30 backdrop-blur-xs" />
+              {/* Exhibition Gallery Subheader */}
+              <div className="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-brandBlue/10 flex items-center justify-center text-brandBlue">
+                    <Camera className="w-5 h-5" />
                   </div>
-                )}
-
-                <div className="absolute top-0 right-0 w-64 h-64 bg-brandSky/10 rounded-full blur-3xl pointer-events-none z-10" />
-
-                <div className="max-w-5xl relative z-10 space-y-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-brandSky font-bold uppercase tracking-wider bg-brandSky/10 px-3 py-1 rounded-md border border-brandSky/20">
-                    <Calendar className="w-4 h-4" />
-                    {selectedEvent.event_date}
-                  </span>
-                  <h2 className="font-headline font-black text-2xl sm:text-3xl lg:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-white via-brandSky to-cyan-300 leading-snug tracking-tight">
-                    {selectedEvent.title}
-                  </h2>
-                  <p className="text-slate-200 text-sm leading-relaxed font-light">
-                    {selectedEvent.description}
-                  </p>
+                  <div>
+                    <h3 className="font-headline font-bold text-slate-900 text-lg sm:text-xl">
+                      Exhibition Gallery
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Click any photograph to view in high-resolution full-screen mode.
+                    </p>
+                  </div>
                 </div>
+
+                {/* Return button shortcut */}
+                <button
+                  onClick={() => {
+                    setSelectedEvent(null);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-brandBlue hover:text-white text-slate-700 text-xs font-headline font-bold transition-all shadow-xs cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>All Events</span>
+                </button>
               </div>
 
               {/* Photos Masonry Column Grid */}
@@ -527,7 +971,7 @@ export default function EventsPage() {
                     <div
                       key={i}
                       style={{ height: `${h}px` }}
-                      className="break-inside-avoid rounded-3xl bg-slate-900/60 border border-slate-800/60 animate-pulse mb-8"
+                      className="break-inside-avoid rounded-3xl bg-slate-200/60 border border-slate-200 animate-pulse mb-8"
                     />
                   ))}
                 </div>
@@ -543,7 +987,7 @@ export default function EventsPage() {
                         onClick={() => openLightbox(photo, photoIdx)}
                         whileHover={{ scale: 1.02, y: -4 }}
                         transition={{ duration: 0.25 }}
-                        className="break-inside-avoid group relative rounded-3xl overflow-hidden border border-slate-800/80 bg-slate-900 cursor-pointer shadow-xl hover:shadow-[0_0_30px_rgba(30,151,212,0.3)] hover:border-brandSky/60 transition-all duration-300 mb-8"
+                        className="break-inside-avoid group relative rounded-3xl overflow-hidden border border-slate-200/90 bg-white cursor-pointer shadow-sm hover:shadow-xl hover:border-brandSky/60 transition-all duration-300 mb-8"
                       >
                         <EventImage
                           src={photo.image_url}
@@ -552,8 +996,8 @@ export default function EventsPage() {
                           className="w-full h-auto"
                         />
 
-                        {/* Hover Dark Gradient Overlay & Expand Button */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-955/90 via-slate-955/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+                        {/* Hover Overlay & Expand Button */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
                           <div className="flex justify-end">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-r from-brandBlue to-brandSky text-white flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
                               <Maximize2 className="w-5 h-5" />
@@ -561,7 +1005,7 @@ export default function EventsPage() {
                           </div>
 
                           {displayName && (
-                            <div className="bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-white/10 shadow-lg">
+                            <div className="bg-slate-900/85 backdrop-blur-md p-3 rounded-xl border border-white/10 shadow-lg">
                               <p className="text-xs font-headline font-bold text-white tracking-wide truncate">
                                 {displayName}
                               </p>
@@ -573,14 +1017,14 @@ export default function EventsPage() {
                   })}
                 </div>
               ) : (
-                <div className="max-w-xl mx-auto py-14 px-8 text-center bg-slate-900/50 border border-slate-800/80 rounded-3xl shadow-2xl relative overflow-hidden backdrop-blur-md">
-                  <div className="w-20 h-20 rounded-3xl bg-slate-850/90 border border-brandSky/30 shadow-xl flex items-center justify-center mx-auto mb-6">
-                    <Camera className="w-10 h-10 text-brandSky" />
+                <div className="max-w-xl mx-auto py-14 px-8 text-center bg-white border border-slate-200/90 rounded-3xl shadow-sm relative overflow-hidden">
+                  <div className="w-20 h-20 rounded-3xl bg-brandSky/10 border border-brandSky/30 shadow-xs flex items-center justify-center mx-auto mb-6">
+                    <Camera className="w-10 h-10 text-brandBlue" />
                   </div>
-                  <h3 className="text-xl font-headline font-extrabold text-white mb-2">
+                  <h3 className="text-xl font-headline font-extrabold text-slate-900 mb-2">
                     Album Photos Coming Soon
                   </h3>
-                  <p className="text-slate-400 text-xs sm:text-sm mb-6">
+                  <p className="text-slate-600 text-xs sm:text-sm mb-6">
                     We are currently curating and publishing official photos for this celebration album. Please check back soon!
                   </p>
                   <button
@@ -598,7 +1042,7 @@ export default function EventsPage() {
 
       </div>
 
-      {/* ULTRA-PREMIUM LIGHTBOX MODAL WITH FILMSTRIP CAROUSEL */}
+      {/* ─── 7. ULTRA-PREMIUM LIGHTBOX MODAL WITH FILMSTRIP CAROUSEL ─── */}
       <AnimatePresence>
         {lightboxPhoto && (
           <div className="fixed inset-0 z-[2000] flex flex-col items-center justify-between p-2 sm:p-6 overflow-hidden">
@@ -608,17 +1052,17 @@ export default function EventsPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setLightboxPhoto(null)}
-              className="absolute inset-0 bg-slate-950/95 backdrop-blur-xl"
+              className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl"
             />
 
             {/* Lightbox Top Header Controls */}
-            <div className="relative z-20 w-full max-w-[1800px] flex items-center justify-between py-3 px-4 bg-slate-900/80 border border-slate-800/80 rounded-2xl backdrop-blur-md shadow-2xl">
+            <div className="relative z-20 w-full max-w-[1800px] flex items-center justify-between py-3 px-4 bg-white/90 border border-white/40 rounded-2xl backdrop-blur-md shadow-2xl">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-bold font-headline uppercase tracking-widest text-brandSky bg-brandSky/10 px-3 py-1 rounded-lg border border-brandSky/20">
+                <span className="text-xs font-bold font-headline uppercase tracking-widest text-brandBlue bg-brandSky/10 px-3 py-1 rounded-lg border border-brandSky/20">
                   Photo {lightboxIndex + 1} of {selectedEvent?.photos?.length || 0}
                 </span>
                 {getImageDisplayName(lightboxPhoto, lightboxIndex, selectedEvent?.title) && (
-                  <span className="text-xs font-medium text-slate-300 hidden sm:inline-block truncate max-w-md">
+                  <span className="text-xs font-medium text-slate-800 hidden sm:inline-block truncate max-w-md">
                     {getImageDisplayName(lightboxPhoto, lightboxIndex, selectedEvent?.title)}
                   </span>
                 )}
@@ -627,7 +1071,7 @@ export default function EventsPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setLightboxPhoto(null)}
-                  className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold text-lg cursor-pointer transition-all border border-slate-700"
+                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-lg cursor-pointer transition-all border border-slate-200"
                   title="Close (Esc)"
                 >
                   &times;
@@ -646,7 +1090,7 @@ export default function EventsPage() {
                 <img
                   src={lightboxPhoto.image_url}
                   alt={getSeoAltText(lightboxPhoto.image_url, selectedEvent?.title, lightboxIndex)}
-                  className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-slate-800/80 bg-slate-900"
+                  className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/20 bg-black/60"
                 />
 
                 {/* Glowing Circular Nav Buttons */}
@@ -654,14 +1098,14 @@ export default function EventsPage() {
                   <>
                     <button
                       onClick={(e) => { e.stopPropagation(); handlePrevPhoto(); }}
-                      className="absolute left-1 sm:left-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-slate-900/90 hover:bg-brandBlue border border-brandSky/40 text-white flex items-center justify-center transition-all shadow-2xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
+                      className="absolute left-1 sm:left-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
                       title="Previous photo (←)"
                     >
                       <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-translate-x-0.5 transition-transform" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleNextPhoto(); }}
-                      className="absolute right-1 sm:right-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-slate-900/90 hover:bg-brandBlue border border-brandSky/40 text-white flex items-center justify-center transition-all shadow-2xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
+                      className="absolute right-1 sm:right-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
                       title="Next photo (→)"
                     >
                       <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -673,14 +1117,14 @@ export default function EventsPage() {
 
             {/* Lightbox Bottom Thumbnail Filmstrip Carousel */}
             {selectedEvent && selectedEvent.photos && selectedEvent.photos.length > 1 && (
-              <div className="relative z-20 w-full max-w-5xl py-2 px-3 bg-slate-900/80 border border-slate-800/80 rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-2 overflow-x-auto scrollbar-hide">
+              <div className="relative z-20 w-full max-w-5xl py-2 px-3 bg-slate-900/80 border border-white/10 rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-2 overflow-x-auto scrollbar-hide">
                 {selectedEvent.photos.map((thumb, idx) => (
                   <button
                     key={thumb.id || idx}
                     onClick={() => { setLightboxPhoto(thumb); setLightboxIndex(idx); }}
                     className={`w-14 h-14 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer relative ${idx === lightboxIndex
                         ? 'border-brandSky scale-105 shadow-[0_0_12px_#1E97D4]'
-                        : 'border-slate-800 opacity-60 hover:opacity-100 hover:border-slate-600'
+                        : 'border-slate-700 opacity-60 hover:opacity-100 hover:border-slate-500'
                       }`}
                   >
                     <img

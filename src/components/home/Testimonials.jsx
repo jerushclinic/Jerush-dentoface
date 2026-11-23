@@ -378,18 +378,18 @@ export default function Testimonials({ reviews = [] }) {
 
     if (card.type === 'photo') {
       return (
-        <div key={uniqueKey} className="w-[230px] h-[400px] bg-slate-950 border border-slate-900 rounded-2xl overflow-hidden shrink-0 flex flex-col justify-between shadow-sm transition-all group p-1.5">
-          <div className="flex-grow w-full overflow-hidden relative rounded-xl shrink-0">
+        <div key={uniqueKey} className="w-[230px] h-[400px] bg-white border border-slate-200/90 rounded-2xl overflow-hidden shrink-0 flex flex-col justify-between shadow-sm hover:shadow-md transition-all group p-1.5">
+          <div className="flex-grow w-full overflow-hidden relative rounded-xl shrink-0 bg-slate-100">
             <img src={card.image} alt={card.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent z-10"></div>
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent z-10"></div>
             <div className="absolute bottom-2.5 inset-x-3 z-20 text-left">
               <span className="text-[8px] text-brandSky font-extrabold uppercase tracking-widest block">{card.treatment}</span>
               <h4 className="font-headline font-extrabold text-[11px] text-white leading-snug mt-0.5 line-clamp-2">{card.title}</h4>
             </div>
           </div>
           <div className="p-2.5 text-left">
-            <p className="text-slate-400 text-[10px] leading-relaxed line-clamp-3 italic">"{card.text}"</p>
-            <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider border-t border-slate-900 pt-1.5 mt-1.5">&mdash; {card.name}</p>
+            <p className="text-slate-600 text-[10px] leading-relaxed line-clamp-3 italic">"{card.text}"</p>
+            <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider border-t border-slate-100 pt-1.5 mt-1.5">&mdash; {card.name}</p>
           </div>
         </div>
       );

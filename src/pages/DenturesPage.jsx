@@ -580,7 +580,7 @@ export default function DenturesPage() {
                 className="bg-slate-50 rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-brandSky/60 transition-all duration-300 flex flex-col group"
               >
                 {/* Visual Header with Tier Tag & Image */}
-                <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+                <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
                   <img
                     src={type.img}
                     alt={type.alt}

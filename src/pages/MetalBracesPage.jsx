@@ -813,7 +813,7 @@ export default function MetalBracesPage() {
       </section>
 
       {/* ─── 6. SECTION 4: ADVANCED HARDWARE OPTIONS ─── */}
-      <section id="hardware" className="w-full py-16 lg:py-24 bg-slate-900 text-white text-left relative overflow-hidden">
+      <section id="hardware" className="w-full py-16 lg:py-24 bg-white text-slate-800 text-left relative overflow-hidden border-t border-slate-200/80">
         {/* Ambient Dark Mode Glows */}
         <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-brandSky/10 rounded-full blur-[120px] pointer-events-none transform-gpu" />
         <div className="absolute bottom-1/4 left-0 w-[500px] h-[500px] bg-brandBlue/15 rounded-full blur-[120px] pointer-events-none transform-gpu" />
@@ -826,14 +826,14 @@ export default function MetalBracesPage() {
             </div>
             <h2
               style={{ lineHeight: 1.4 }}
-              className="font-headline font-black text-3xl sm:text-4xl lg:text-5xl text-white leading-[1.4]"
+              className="font-headline font-black text-3xl sm:text-4xl lg:text-5xl text-slate-900 leading-[1.4]"
             >
               Advanced Hardware{' '}
               <span className="bg-gradient-to-r from-brandSky to-[#198BC8] bg-clip-text text-transparent">
                 Options
               </span>
             </h2>
-            <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
+            <p className="text-slate-600 text-base sm:text-lg mt-4 leading-relaxed font-normal">
               At Jerush Dentofacial, we utilize modern orthodontic components engineered for maximum comfort, hygiene and efficiency:
             </p>
           </div>
@@ -842,10 +842,10 @@ export default function MetalBracesPage() {
             {HARDWARE_OPTIONS.map((hw, idx) => (
               <div
                 key={idx}
-                className="rounded-3xl bg-slate-800/80 border border-slate-700/80 overflow-hidden flex flex-col justify-between hover:border-brandSky/60 hover:shadow-[0_12px_40px_rgba(14,165,233,0.18)] transition-all duration-300 group"
+                className="rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden flex flex-col justify-between hover:border-brandSky/60 hover:shadow-xl transition-all duration-300 group"
               >
                 <div>
-                  <div className="relative h-56 overflow-hidden bg-slate-950">
+                  <div className="relative h-56 overflow-hidden bg-slate-100">
                     <img
                       src={hw.img}
                       alt={hw.title}
@@ -855,23 +855,23 @@ export default function MetalBracesPage() {
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 transform-gpu"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent" />
                     <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-[10px] font-bold font-headline uppercase tracking-wider text-brandSky border border-white/10">
                       {hw.subtitle}
                     </span>
                   </div>
 
                   <div className="p-6">
-                    <h3 className="font-headline font-bold text-xl text-white group-hover:text-brandSky transition-colors">
+                    <h3 className="font-headline font-bold text-xl text-slate-900 group-hover:text-brandBlue transition-colors">
                       {hw.title}
                     </h3>
-                    <p className="text-slate-300 text-sm mt-2 leading-relaxed">
+                    <p className="text-slate-600 text-sm mt-2 leading-relaxed">
                       {hw.desc}
                     </p>
 
-                    <div className="mt-5 space-y-2.5 pt-4 border-t border-slate-700/60">
+                    <div className="mt-5 space-y-2.5 pt-4 border-t border-slate-100">
                       {hw.features.map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-center gap-2.5 text-xs text-slate-300">
+                        <div key={fIdx} className="flex items-center gap-2.5 text-xs text-slate-600">
                           <CheckCircle2 className="w-4 h-4 text-brandSky shrink-0" />
                           <span>{feat}</span>
                         </div>
@@ -884,7 +884,7 @@ export default function MetalBracesPage() {
                   <button
                     type="button"
                     onClick={handleBookClick}
-                    className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-brandSky hover:text-slate-900 text-white text-xs font-bold font-headline uppercase tracking-wider transition-all duration-300 text-center cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-brandBlue hover:text-white text-slate-700 border border-slate-200 text-xs font-bold font-headline uppercase tracking-wider transition-all duration-300 text-center cursor-pointer"
                   >
                     Consult Orthodontist
                   </button>
@@ -992,7 +992,7 @@ export default function MetalBracesPage() {
                 className="rounded-3xl bg-slate-50 border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:border-brandSky/50 transition-all duration-300 flex flex-col justify-between group"
               >
                 <div>
-                  <div className="relative aspect-square w-full overflow-hidden bg-slate-900 border-b border-slate-100">
+                  <div className="relative aspect-square w-full overflow-hidden bg-slate-100 border-b border-slate-100">
                     <img
                       src={step.img}
                       alt={step.title}

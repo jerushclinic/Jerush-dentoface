@@ -292,7 +292,8 @@ export default function Header() {
   const hasHeroBanner = location.pathname === '/' || 
     location.pathname === '/careers' || location.pathname === '/careers/' ||
     location.pathname === '/doctors' || location.pathname === '/doctors/' ||
-    location.pathname === '/find-doctors' || location.pathname === '/find-doctors/';
+    location.pathname === '/find-doctors' || location.pathname === '/find-doctors/' ||
+    location.pathname === '/events' || location.pathname === '/events/';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
   const currentScreen = mobileNavStack[mobileNavStack.length - 1] || 'root';

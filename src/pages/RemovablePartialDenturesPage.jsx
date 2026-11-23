@@ -647,24 +647,24 @@ export default function RemovablePartialDenturesPage() {
       </section>
 
       {/* ─── Section 4: How Are Removable Partial Dentures Made? ─── */}
-      <section id="procedure" className="bg-slate-900 text-white py-16 lg:py-20 relative overflow-hidden scroll-mt-28">
+      <section id="procedure" className="bg-slate-50 text-slate-800 py-16 lg:py-20 relative overflow-hidden scroll-mt-28 border-y border-slate-200/80">
         {/* Ambient Glows */}
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-brandSky/10 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-brandBlue/15 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
-            <span className="text-xs font-bold text-brandSky uppercase tracking-widest font-headline">
+            <span className="text-xs font-bold text-brandBlue uppercase tracking-widest font-headline">
               The Clinical Pathway
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-headline text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-headline text-slate-900 tracking-tight leading-[1.4]" style={{ lineHeight: 1.4 }}>
               How Are Removable Partial Dentures{' '}
               <span className="bg-gradient-to-r from-brandSky via-sky-300 to-white bg-clip-text text-transparent">
                 Made?
               </span>
             </h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              At <strong className="text-white">Jerush Dentofacial & Cosmetic Laser Centre</strong>, treatment begins with a detailed examination of your teeth, gums and bite. Depending on your needs, the process includes four structured clinical stages:
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              At <strong className="text-slate-900">Jerush Dentofacial & Cosmetic Laser Centre</strong>, treatment begins with a detailed examination of your teeth, gums and bite. Depending on your needs, the process includes four structured clinical stages:
             </p>
           </div>
 
@@ -673,10 +673,10 @@ export default function RemovablePartialDenturesPage() {
             {PROCEDURE_STEPS.map((step, index) => (
               <div
                 key={index}
-                className="rounded-3xl bg-slate-800/80 border border-white/10 overflow-hidden flex flex-col hover:border-brandSky/50 hover:bg-slate-800 transition-all duration-300 group"
+                className="rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden flex flex-col hover:border-brandSky/50 hover:shadow-xl transition-all duration-300 group"
               >
                 {/* Step Image */}
-                <div className="relative aspect-square w-full p-3 sm:p-4 flex items-center justify-center bg-gradient-to-b from-slate-950/90 via-slate-900/80 to-slate-800/50 overflow-hidden">
+                <div className="relative aspect-square w-full p-3 sm:p-4 flex items-center justify-center bg-slate-50 overflow-hidden">
                   <img
                     src={step.img}
                     alt={`${step.title} - Jerush Dentofacial`}
@@ -687,18 +687,18 @@ export default function RemovablePartialDenturesPage() {
                 {/* Step Content */}
                 <div className="p-5 flex-1 flex flex-col justify-between text-left space-y-3">
                   <div>
-                    <h3 className="font-headline font-bold text-base text-white group-hover:text-brandSky transition-colors">
+                    <h3 className="font-headline font-bold text-base text-slate-900 group-hover:text-brandBlue transition-colors">
                       {step.title}
                     </h3>
-                    <p className="text-xs text-slate-300 font-semibold mt-1">
+                    <p className="text-xs text-brandBlue font-semibold mt-1">
                       {step.lead}
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-2">
+                    <p className="text-xs text-slate-600 leading-relaxed mt-2">
                       {step.details}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                     <span>Clinical Stage {index + 1} of 4</span>
                     <CheckCircle2 className="w-3.5 h-3.5 text-brandSky" />
                   </div>
@@ -708,9 +708,9 @@ export default function RemovablePartialDenturesPage() {
           </div>
 
           {/* Post-Fitting Explanatory Banner from PDF */}
-          <div className="mt-10 p-5 rounded-2xl bg-white/5 border border-white/10 max-w-3xl mx-auto text-center backdrop-blur-sm">
-            <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
-              <strong className="text-brandSky font-semibold">Doctor Guidance:</strong> Your dentist will also explain how to insert, remove and care for your new denture, ensuring you feel completely confident from day one.
+          <div className="mt-10 p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm max-w-3xl mx-auto text-center">
+            <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+              <strong className="text-brandBlue font-semibold">Doctor Guidance:</strong> Your dentist will also explain how to insert, remove and care for your new denture, ensuring you feel completely confident from day one.
             </p>
           </div>
         </div>

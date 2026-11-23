@@ -73,6 +73,7 @@ import SurgicalExtrusionPage from '../pages/SurgicalExtrusionPage.jsx';
 import ApexificationPage from '../pages/ApexificationPage.jsx';
 import MultipleVisitRootCanalPage from '../pages/MultipleVisitRootCanalPage.jsx';
 import DentalHealthCampsPage from '../pages/DentalHealthCampsPage.jsx';
+import OralHealthCarePage from '../pages/OralHealthCarePage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -529,9 +530,12 @@ export default function AppRoutes() {
       <Route path="/community-dentistry/dental-health-camps" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
       <Route path="/dental-health-camps" element={<Navigate to="/dental-care/community-dentistry/dental-health-camps" replace />} />
 
-      <Route path="/dental-care/community-dentistry/oral-health-care" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/community-dentistry/oral-health-care/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/community-dentistry/oral-health-care" element={<OralHealthCarePage />} />
+      <Route path="/dental-care/community-dentistry/oral-health-care/" element={<OralHealthCarePage />} />
       <Route path="/treatments/oral-health-care" element={<Navigate to="/dental-care/community-dentistry/oral-health-care" replace />} />
+      <Route path="/treatments/oral-health-care/" element={<Navigate to="/dental-care/community-dentistry/oral-health-care" replace />} />
+      <Route path="/community-dentistry/oral-health-care" element={<Navigate to="/dental-care/community-dentistry/oral-health-care" replace />} />
+      <Route path="/oral-health-care" element={<Navigate to="/dental-care/community-dentistry/oral-health-care" replace />} />
 
       {/* ─── SKIN CARE HIERARCHICAL ROUTES ─── */}
       <Route path="/skin-care/laser-treatments/fractional-co2-laser" element={<FractionalCo2LaserPage />} />

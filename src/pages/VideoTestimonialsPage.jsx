@@ -337,45 +337,45 @@ export default function VideoTestimonialsPage() {
   };
 
   return (
-    <div className="w-full bg-slate-950 text-white font-body text-left relative pt-0 pb-24 min-h-screen overflow-hidden">
+    <div className="w-full bg-slate-50 text-slate-800 font-body text-left relative pt-0 pb-24 min-h-screen overflow-hidden">
       {/* Ambient background glows */}
-      <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-brandBlue/10 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute top-1/3 right-10 w-[600px] h-[600px] bg-brandSky/10 rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-brandBlue/5 rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute top-1/3 right-10 w-[600px] h-[600px] bg-brandSky/5 rounded-full blur-[140px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
 
         {/* ─── 2. HERO INTRO & STATS ─── */}
         <section className="text-center space-y-6 pt-16 pb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-900/90 border border-brandSky/30 rounded-full text-xs font-bold font-headline uppercase tracking-widest text-brandSky shadow-lg shadow-brandSky/5">
-            <Sparkles className="w-4 h-4 text-brandSky" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-brandSky/10 border border-brandSky/25 rounded-full text-xs font-bold font-headline uppercase tracking-widest text-brandBlue shadow-xs">
+            <Sparkles className="w-4 h-4 text-brandBlue" />
             Unfiltered Patient Experience
           </div>
 
-          <h1 className="font-headline font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight max-w-4xl mx-auto">
-            Hear Real Stories from <span className="bg-gradient-to-r from-brandSky via-sky-300 to-white bg-clip-text text-transparent">Real Patients</span>
+          <h1 className="font-headline font-black text-3xl sm:text-5xl lg:text-6xl text-slate-900 tracking-tight leading-[1.4] max-w-4xl mx-auto" style={{ lineHeight: 1.4 }}>
+            Hear Real Stories from <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">Real Patients</span>
           </h1>
 
-          <p className="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
+          <p className="text-slate-600 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
             Watch candid recorded reviews from patients who experienced transformative treatments across Dental Implants, Root Canals, Laser Dermatology and Hair Restoration at Jerush.
           </p>
 
           {/* Social Proof Strip */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-2">
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-center backdrop-blur-md">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-brandSky block">80K+ Happy Patients</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mt-1">In Video Stories</span>
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
+              <span className="font-headline font-black text-2xl sm:text-3xl text-brandBlue block">80K+ Happy Patients</span>
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">In Video Stories</span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-center backdrop-blur-md">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-amber-400 block">4.9 Google Reviews</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mt-1">Patient Ratings</span>
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
+              <span className="font-headline font-black text-2xl sm:text-3xl text-amber-500 block">4.9 Google Reviews</span>
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Patient Ratings</span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-center backdrop-blur-md">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-emerald-400 block">100% Feedbacks</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mt-1">Genuine Reviews</span>
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
+              <span className="font-headline font-black text-2xl sm:text-3xl text-emerald-600 block">100% Feedbacks</span>
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Genuine Reviews</span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-center backdrop-blur-md">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-brandSky block">4+ Branches</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mt-1">Tamil Nadu & Global</span>
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
+              <span className="font-headline font-black text-2xl sm:text-3xl text-brandBlue block">4+ Centres</span>
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Tamil Nadu & Global</span>
             </div>
           </div>
         </section>
@@ -387,13 +387,16 @@ export default function VideoTestimonialsPage() {
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
-            <div className="bg-gradient-to-r from-brandBlue/30 via-slate-900/90 to-brandSky/20 border border-brandSky/30 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+
+              {/* Ambient Glows */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-brandSky/5 rounded-full blur-3xl pointer-events-none" />
 
               {/* Top Bar with Slide Counter, Timer Badge, and Prev/Next Navigation */}
-              <div className="flex items-center justify-between gap-4 mb-6 border-b border-slate-800/80 pb-4">
+              <div className="flex items-center justify-between gap-4 mb-6 border-b border-slate-100 pb-4 relative z-10">
                 <div className="flex items-center gap-3">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-brandSky/10 border border-brandSky/20 rounded-full text-[10px] sm:text-xs font-bold font-headline uppercase tracking-wider text-brandSky">
-                    <Sparkles className="w-3.5 h-3.5 text-brandSky" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-brandSky/10 border border-brandSky/20 rounded-full text-[10px] sm:text-xs font-bold font-headline uppercase tracking-wider text-brandBlue">
+                    <Sparkles className="w-3.5 h-3.5 text-brandBlue" />
                     Featured Spotlight ({currentFeaturedIdx + 1} of {featuredVideos.length})
                   </div>
                 </div>
@@ -402,7 +405,7 @@ export default function VideoTestimonialsPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handlePrevSlide}
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:text-white hover:border-brandSky hover:bg-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-md"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-white hover:bg-brandBlue hover:border-brandBlue flex items-center justify-center transition-all cursor-pointer shadow-xs"
                     title="Previous Featured Story"
                     aria-label="Previous Featured Story"
                   >
@@ -410,7 +413,7 @@ export default function VideoTestimonialsPage() {
                   </button>
                   <button
                     onClick={handleNextSlide}
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:text-white hover:border-brandSky hover:bg-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-md"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-white hover:bg-brandBlue hover:border-brandBlue flex items-center justify-center transition-all cursor-pointer shadow-xs"
                     title="Next Featured Story"
                     aria-label="Next Featured Story"
                   >
@@ -420,7 +423,7 @@ export default function VideoTestimonialsPage() {
               </div>
 
               {/* Slide Content with Framer Motion AnimatePresence */}
-              <div className="relative min-h-[320px] sm:min-h-[280px]">
+              <div className="relative min-h-[320px] sm:min-h-[280px] z-10">
                 <AnimatePresence mode="wait" custom={slideDirection}>
                   <motion.div
                     key={currentFeatured.id}
@@ -434,14 +437,14 @@ export default function VideoTestimonialsPage() {
                     {/* Video Player Card */}
                     <div
                       onClick={() => openPlayer(currentFeatured)}
-                      className="lg:col-span-5 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-slate-700/80 group cursor-pointer bg-slate-950"
+                      className="lg:col-span-5 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border border-slate-200 group cursor-pointer bg-slate-900"
                     >
                       <img
                         src={currentFeatured.video_thumbnail}
                         alt={currentFeatured.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                      <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                         <span className="w-16 h-16 rounded-full bg-white text-brandBlue flex items-center justify-center shadow-2xl group-hover:scale-115 transition-transform duration-300">
                           <Play className="w-7 h-7 fill-current ml-1" />
                         </span>
@@ -452,7 +455,7 @@ export default function VideoTestimonialsPage() {
                     {/* Video Description */}
                     <div className="lg:col-span-7 space-y-4 text-left">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="px-3 py-1 rounded-full bg-brandSky/20 text-brandSky border border-brandSky/30 text-xs font-headline font-bold uppercase tracking-wider">
+                        <span className="px-3 py-1 rounded-full bg-brandSky/10 text-brandBlue border border-brandSky/20 text-xs font-headline font-bold uppercase tracking-wider">
                           {currentFeatured.treatment}
                         </span>
                         <div className="flex text-amber-400">
@@ -462,25 +465,25 @@ export default function VideoTestimonialsPage() {
                         </div>
                       </div>
 
-                      <h2 className="font-headline font-black text-xl sm:text-3xl text-white leading-snug">
+                      <h2 className="font-headline font-black text-xl sm:text-3xl text-slate-900 leading-snug">
                         "{currentFeatured.text}"
                       </h2>
 
-                      <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                        Patient: <strong className="text-white">{currentFeatured.name}</strong> • Location: <strong className="text-white">{currentFeatured.location}</strong> • Procedure: <strong className="text-brandSky">{currentFeatured.procedure}</strong>
+                      <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                        Patient: <strong className="text-slate-900">{currentFeatured.name}</strong> • Location: <strong className="text-slate-900">{currentFeatured.location}</strong> • Procedure: <strong className="text-brandBlue">{currentFeatured.procedure}</strong>
                       </p>
 
                       <div className="pt-2 flex flex-wrap items-center gap-4">
                         <button
                           onClick={() => openPlayer(currentFeatured)}
-                          className="px-6 py-3 bg-gradient-to-r from-brandBlue to-brandSky hover:brightness-110 text-white rounded-2xl font-headline font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-brandBlue/30 transition-all cursor-pointer"
+                          className="px-6 py-3 bg-gradient-to-r from-brandBlue to-brandSky hover:brightness-110 text-white rounded-2xl font-headline font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-brandBlue/20 transition-all cursor-pointer"
                         >
                           <Play className="w-4 h-4 fill-current" />
                           Watch Full Story
                         </button>
                         <button
                           onClick={handleBookClick}
-                          className="px-6 py-3 bg-slate-800/80 hover:bg-slate-700 text-slate-200 rounded-2xl font-headline font-bold text-xs uppercase tracking-wider border border-slate-700 transition-all cursor-pointer"
+                          className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-headline font-bold text-xs uppercase tracking-wider border border-slate-200 transition-all cursor-pointer"
                         >
                           Consult This Doctor
                         </button>
@@ -491,7 +494,7 @@ export default function VideoTestimonialsPage() {
               </div>
 
               {/* Interactive Pagination Progress Bar and Dots */}
-              <div className="mt-8 pt-4 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10">
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   {featuredVideos.map((item, idx) => {
                     const isActive = currentFeaturedIdx === idx;
@@ -500,8 +503,8 @@ export default function VideoTestimonialsPage() {
                         key={item.id}
                         onClick={() => handleSelectSlide(idx)}
                         className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer relative overflow-hidden ${isActive
-                          ? 'w-10 sm:w-14 bg-slate-800'
-                          : 'w-2.5 sm:w-3 bg-slate-800 hover:bg-slate-700'
+                          ? 'w-10 sm:w-14 bg-slate-200'
+                          : 'w-2.5 sm:w-3 bg-slate-200 hover:bg-slate-300'
                           }`}
                         title={`Go to ${item.name} (${item.treatment})`}
                       >
@@ -519,7 +522,7 @@ export default function VideoTestimonialsPage() {
                   })}
                 </div>
 
-                <div className="text-[11px] text-slate-400 font-headline font-semibold flex items-center gap-2">
+                <div className="text-[11px] text-slate-500 font-headline font-semibold flex items-center gap-2">
                   <span>Showing story {currentFeaturedIdx + 1} of {featuredVideos.length}</span>
                 </div>
               </div>
@@ -530,16 +533,16 @@ export default function VideoTestimonialsPage() {
 
         {/* ─── 4. SECTION HEADER & SEARCH ─── */}
         <section className="mb-8 pt-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
             {/* Left: Clean Heading & Live Review Count */}
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-brandSky/10 border border-brandSky/20 rounded-full text-[10px] sm:text-xs font-bold font-headline uppercase tracking-wider text-brandSky">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-brandSky/10 border border-brandSky/20 rounded-full text-[10px] sm:text-xs font-bold font-headline uppercase tracking-wider text-brandBlue">
                 <span className="w-1.5 h-1.5 rounded-full bg-brandSky animate-pulse" />
                 Verified Patient Stories
               </div>
-              <h2 className="font-headline font-black text-2xl sm:text-3xl text-white tracking-tight flex items-baseline gap-2.5">
+              <h2 className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight flex items-baseline gap-2.5">
                 <span>All Patient Video Stories</span>
-                <span className="text-xs font-semibold text-slate-400 font-body">
+                <span className="text-xs font-semibold text-slate-500 font-body">
                   ({filteredVideos.length} {filteredVideos.length === 1 ? 'review' : 'reviews'})
                 </span>
               </h2>
@@ -553,12 +556,12 @@ export default function VideoTestimonialsPage() {
                 placeholder="Search patient, treatment, town..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 py-2.5 bg-slate-900/90 border border-slate-800 hover:border-slate-700 focus:border-brandSky/60 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brandSky/30 transition-all shadow-inner"
+                className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 hover:border-slate-300 focus:border-brandSky rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brandSky/30 transition-all shadow-xs"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                   aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -575,10 +578,10 @@ export default function VideoTestimonialsPage() {
               <div className="w-10 h-10 border-4 border-brandBlue border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : filteredVideos.length === 0 ? (
-            <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-12 text-center space-y-4">
-              <Smile className="w-12 h-12 text-slate-600 mx-auto" />
-              <h3 className="font-headline font-bold text-lg text-white">No video testimonials found</h3>
-              <p className="text-slate-400 text-xs">Try searching with a different name, procedure, or town.</p>
+            <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-4 shadow-sm">
+              <Smile className="w-12 h-12 text-slate-400 mx-auto" />
+              <h3 className="font-headline font-bold text-lg text-slate-900">No video testimonials found</h3>
+              <p className="text-slate-600 text-xs">Try searching with a different name, procedure, or town.</p>
               <button
                 onClick={() => setSearchQuery('')}
                 className="px-5 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white text-xs font-bold rounded-xl font-headline shadow-md hover:brightness-105 transition-all cursor-pointer"
@@ -598,10 +601,10 @@ export default function VideoTestimonialsPage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.35, delay: idx * 0.04 }}
                     onClick={() => openPlayer(video)}
-                    className="bg-slate-900/70 border border-slate-800/90 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:border-brandSky/60 transition-all duration-300 flex flex-col p-3 group cursor-pointer backdrop-blur-sm"
+                    className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brandSky/60 transition-all duration-300 flex flex-col p-3 group cursor-pointer"
                   >
                     {/* Video Thumbnail (Reels 9:16 Aspect Ratio) */}
-                    <div className="relative aspect-[9/16] w-full overflow-hidden bg-slate-950 rounded-2xl border border-slate-800">
+                    <div className="relative aspect-[9/16] w-full overflow-hidden bg-slate-900 rounded-2xl border border-slate-100">
                       <img
                         src={video.video_thumbnail}
                         alt={video.name}
@@ -655,7 +658,7 @@ export default function VideoTestimonialsPage() {
                             ))}
                           </div>
                         </div>
-                        <p className="text-[10px] text-slate-300 font-semibold flex items-center gap-1">
+                        <p className="text-[10px] text-slate-200 font-semibold flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-brandSky" />
                           {video.location}
                         </p>
@@ -664,17 +667,17 @@ export default function VideoTestimonialsPage() {
 
                     {/* Card Body Snippet */}
                     <div className="p-3 text-left space-y-2 flex-grow flex flex-col justify-between">
-                      <p className="text-slate-400 text-xs leading-relaxed italic line-clamp-2">
+                      <p className="text-slate-600 text-xs leading-relaxed italic line-clamp-2">
                         "{video.text}"
                       </p>
 
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
-                        <span className="text-brandSky flex items-center gap-1">
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                        <span className="text-brandBlue flex items-center gap-1">
                           <Play className="w-2.5 h-2.5 fill-current" />
                           Watch Video
                         </span>
-                        <span className="text-slate-500 font-semibold flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <span className="text-slate-400 font-semibold flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                           Verified Story
                         </span>
                       </div>

@@ -748,7 +748,7 @@ export default function GeriatricDentalCarePage() {
                 className="rounded-3xl bg-slate-800/80 border border-slate-700/80 overflow-hidden shadow-xl hover:border-brandSky/60 transition-all duration-300 flex flex-col group"
               >
                 {/* Step Image */}
-                <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+                <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
                   <img
                     src={pillar.img}
                     alt={pillar.title}

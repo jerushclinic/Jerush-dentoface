@@ -709,33 +709,33 @@ export default function DentalImplantsPage() {
       </section>
 
       {/* ─── SECTION 4: STEP-BY-STEP PROCEDURE TIMELINE ─── */}
-      <section id="procedure" className="bg-slate-950 text-white py-20 px-6 border-y border-slate-900 relative overflow-hidden">
+      <section id="procedure" className="bg-slate-50 text-slate-800 py-20 px-6 border-y border-slate-200/80 relative overflow-hidden">
         {/* Glow backdrop */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-brandSky/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-80 h-80 bg-brandBlue/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-12 space-y-2">
-            <span className="text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/10 px-3.5 py-1.5 rounded-full border border-brandSky/20">
+            <span className="text-[10px] font-bold text-brandBlue uppercase tracking-widest bg-brandSky/10 px-3.5 py-1.5 rounded-full border border-brandSky/20">
               Surgical Roadmap
             </span>
             <h2
               style={{ lineHeight: 1.4 }}
-              className="font-headline font-black text-2xl sm:text-3xl text-white leading-[1.4]"
+              className="font-headline font-black text-2xl sm:text-3xl text-slate-900 leading-[1.4]"
             >
               Step-by-Step{' '}
               <span className="bg-gradient-to-r from-brandSky via-sky-300 to-white bg-clip-text text-transparent">
                 Dental Implants Procedure
               </span>
             </h2>
-            <p className="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
+            <p className="text-slate-600 text-xs sm:text-sm max-w-xl mx-auto">
               Our 5-phase guided implant workflow guarantees comfort, predictable bone integration, and rapid healing.
             </p>
           </div>
 
           {/* Stepper Wizard Bar */}
           <div className="relative mb-12 max-w-4xl mx-auto">
-            <div className="absolute top-1/2 left-6 right-6 h-1 bg-slate-800 -translate-y-1/2 rounded-full z-0 hidden sm:block">
+            <div className="absolute top-1/2 left-6 right-6 h-1 bg-slate-200 -translate-y-1/2 rounded-full z-0 hidden sm:block">
               <div
                 className="h-full bg-gradient-to-r from-brandSky to-brandBlue transition-all duration-500 rounded-full"
                 style={{ width: `${(activeStep / (PROCEDURE_STEPS.length - 1)) * 100}%` }}
@@ -755,10 +755,10 @@ export default function DentalImplantsPage() {
                     <div
                       className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-headline font-black text-xs sm:text-sm border-4 transition-all duration-300 ${
                         isSelected
-                          ? 'bg-gradient-to-r from-brandSky to-brandBlue text-white border-slate-950 ring-4 ring-brandSky/30 scale-110 shadow-lg shadow-brandSky/20'
+                          ? 'bg-gradient-to-r from-brandSky to-brandBlue text-white border-white ring-4 ring-brandSky/30 scale-110 shadow-lg shadow-brandSky/20'
                           : isCompleted
-                          ? 'bg-brandBlue text-white border-slate-900 shadow-sm'
-                          : 'bg-slate-900 text-slate-500 border-slate-800 hover:border-brandSky'
+                          ? 'bg-brandBlue text-white border-white shadow-sm'
+                          : 'bg-white text-slate-400 border-slate-200 hover:border-brandSky'
                       }`}
                     >
                       {step.step}
@@ -783,7 +783,7 @@ export default function DentalImplantsPage() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4 }}
-              className="rounded-3xl overflow-hidden border border-slate-800 bg-slate-900/90 p-4 shadow-2xl flex items-center justify-center min-h-[300px] sm:min-h-[360px]"
+              className="rounded-3xl overflow-hidden border border-slate-200/90 bg-white p-4 shadow-sm flex items-center justify-center min-h-[300px] sm:min-h-[360px]"
             >
               <AnimatePresence mode="wait">
                 <motion.img
@@ -807,39 +807,39 @@ export default function DentalImplantsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -15 }}
                   transition={{ duration: 0.3 }}
-                  className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between gap-6"
+                  className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-headline font-black text-brandSky bg-brandSky/10 px-3.5 py-1 rounded-full border border-brandSky/20">
+                      <span className="text-xs font-headline font-black text-brandBlue bg-brandSky/10 px-3.5 py-1 rounded-full border border-brandSky/20">
                         Step {PROCEDURE_STEPS[activeStep].step}
                       </span>
-                      <span className="text-[10px] sm:text-[11px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded border border-emerald-500/20">
+                      <span className="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded border border-emerald-200">
                         {PROCEDURE_STEPS[activeStep].highlight}
                       </span>
                     </div>
 
-                    <h3 className="font-headline font-black text-xl sm:text-2xl text-white leading-tight">
+                    <h3 className="font-headline font-black text-xl sm:text-2xl text-slate-900 leading-tight">
                       {PROCEDURE_STEPS[activeStep].title}
                     </h3>
 
-                    <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
                       {PROCEDURE_STEPS[activeStep].desc}
                     </p>
 
-                    <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 text-xs text-brandSky font-medium">
+                    <div className="bg-brandSky/10 p-3.5 rounded-xl border border-brandSky/20 text-xs text-brandBlue font-medium">
                       ✓ {PROCEDURE_STEPS[activeStep].details}
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center border-t border-slate-800 pt-5">
+                  <div className="flex justify-between items-center border-t border-slate-100 pt-5">
                     <button
                       disabled={activeStep === 0}
                       onClick={() => setActiveStep(prev => prev - 1)}
                       className={`px-4 py-2 rounded-xl font-headline font-bold text-xs uppercase tracking-wider transition-all border cursor-pointer ${
                         activeStep === 0
-                          ? 'text-slate-600 border-slate-800 cursor-not-allowed bg-slate-900/20'
-                          : 'text-slate-300 border-slate-700 bg-slate-800 hover:bg-slate-750'
+                          ? 'text-slate-300 border-slate-200 cursor-not-allowed bg-slate-50'
+                          : 'text-slate-700 border-slate-200 bg-slate-100 hover:bg-slate-200'
                       }`}
                     >
                       ← Previous

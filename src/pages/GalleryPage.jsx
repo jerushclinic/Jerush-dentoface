@@ -156,7 +156,7 @@ export default function GalleryPage({ setCurrentPage }) {
   };
 
   return (
-    <div className="bg-slate-950 text-white min-h-screen pt-0 font-body relative overflow-hidden">
+    <div className="bg-slate-50 text-slate-800 min-h-screen pt-0 font-body relative overflow-hidden">
       <PageBreadcrumbHero 
         title="Smile Stories & Gallery" 
         breadcrumbs={[{ label: 'Gallery', active: true }]} 
@@ -170,7 +170,7 @@ export default function GalleryPage({ setCurrentPage }) {
 
         {/* Navigation Tabs */}
         <div className="flex justify-center mb-12">
-          <div className="bg-slate-900/60 border border-slate-800/80 p-1.5 rounded-2xl flex gap-1.5 backdrop-blur-xl">
+          <div className="bg-white border border-slate-200/90 shadow-sm p-1.5 rounded-2xl flex gap-1.5">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -179,14 +179,14 @@ export default function GalleryPage({ setCurrentPage }) {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-5 py-3 rounded-xl font-headline font-bold text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-lg shadow-brandBlue/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-brandBlue/20'
+                      : 'text-slate-600 hover:text-brandBlue hover:bg-slate-100'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                   <span>{tab.name}</span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-md ${
-                    activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-500'
+                    activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                   }`}>
                     {tab.count}
                   </span>
@@ -205,7 +205,7 @@ export default function GalleryPage({ setCurrentPage }) {
               
               {/* Left selector col */}
               <div className="lg:col-span-4 space-y-4">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest font-headline mb-4 text-left">Select Transformation case</h3>
+                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest font-headline mb-4 text-left">Select Transformation case</h3>
                 <div className="space-y-3">
                   {filteredItems.map((item, idx) => (
                     <button
@@ -213,18 +213,18 @@ export default function GalleryPage({ setCurrentPage }) {
                       onClick={() => setActiveCaseIndex(idx)}
                       className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 flex items-center justify-between cursor-pointer ${
                         activeCaseIndex === idx
-                          ? 'bg-slate-900 border-sky-500/50 shadow-md shadow-brandSky/5'
-                          : 'bg-slate-900/40 border-slate-800/60 hover:border-slate-700/80 hover:bg-slate-900/60'
+                          ? 'bg-white border-brandBlue shadow-md shadow-brandBlue/5'
+                          : 'bg-white/70 border-slate-200/80 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
                       <div>
-                        <h4 className="font-headline font-bold text-sm text-white">{item.title}</h4>
-                        <p className="text-[10px] text-brandSky font-bold uppercase tracking-wider mt-1">
+                        <h4 className="font-headline font-bold text-sm text-slate-900">{item.title}</h4>
+                        <p className="text-[10px] text-brandBlue font-bold uppercase tracking-wider mt-1">
                           Timeframe: {item.timeframe}
                         </p>
                       </div>
-                      <ArrowRight className={`w-4 h-4 text-slate-500 transition-transform ${
-                        activeCaseIndex === idx ? 'translate-x-1 text-brandSky' : ''
+                      <ArrowRight className={`w-4 h-4 text-slate-400 transition-transform ${
+                        activeCaseIndex === idx ? 'translate-x-1 text-brandBlue' : ''
                       }`} />
                     </button>
                   ))}
@@ -232,7 +232,7 @@ export default function GalleryPage({ setCurrentPage }) {
               </div>
 
               {/* Right interactive before-after preview col */}
-              <div className="lg:col-span-8 bg-slate-900/50 border border-slate-800/80 rounded-3xl p-6 sm:p-8 backdrop-blur-xl">
+              <div className="lg:col-span-8 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
                 {filteredItems[activeCaseIndex] && (
                   <motion.div
                     key={filteredItems[activeCaseIndex].id}
@@ -244,16 +244,16 @@ export default function GalleryPage({ setCurrentPage }) {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h3 className="font-headline font-extrabold text-2xl text-white">
+                        <h3 className="font-headline font-extrabold text-2xl text-slate-900">
                           {filteredItems[activeCaseIndex].title}
                         </h3>
-                        <p className="text-slate-400 text-xs sm:text-sm mt-1">
+                        <p className="text-slate-600 text-xs sm:text-sm mt-1">
                           {filteredItems[activeCaseIndex].desc}
                         </p>
                       </div>
-                      <div className="bg-slate-950/60 border border-slate-850 px-3 py-1.5 rounded-xl text-left">
+                      <div className="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-left">
                         <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest block leading-none">Consultant Doctor</span>
-                        <span className="text-xs font-headline font-bold text-slate-200 mt-1 block">
+                        <span className="text-xs font-headline font-bold text-slate-900 mt-1 block">
                           {filteredItems[activeCaseIndex].doctor}
                         </span>
                       </div>
@@ -262,37 +262,37 @@ export default function GalleryPage({ setCurrentPage }) {
                     {/* Double Mock Case Display */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
                       {/* Before Box */}
-                      <div className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 flex flex-col justify-center items-center p-4">
-                        <div className="absolute inset-0 bg-gradient-to-tr from-rose-950/25 to-slate-955 pointer-events-none z-10"></div>
-                        <Camera className="w-10 h-10 text-rose-500/40 mb-3 group-hover:scale-110 transition-transform z-20" />
-                        <span className="text-xs text-rose-400 font-bold font-headline uppercase tracking-wider z-20">
+                      <div className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col justify-center items-center p-4">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-rose-50 to-transparent pointer-events-none z-10"></div>
+                        <Camera className="w-10 h-10 text-rose-500/60 mb-3 group-hover:scale-110 transition-transform z-20" />
+                        <span className="text-xs text-rose-600 font-bold font-headline uppercase tracking-wider z-20">
                           {filteredItems[activeCaseIndex].beforeLabel}
                         </span>
-                        <span className="text-[10px] text-slate-505 mt-1 uppercase font-bold tracking-widest z-20">Prior Treatment</span>
-                        <div className="absolute bottom-4 left-4 z-20 px-2 py-0.5 bg-rose-500/20 text-rose-300 border border-rose-500/25 text-[9px] uppercase font-bold rounded">Before</div>
+                        <span className="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-widest z-20">Prior Treatment</span>
+                        <div className="absolute bottom-4 left-4 z-20 px-2 py-0.5 bg-rose-100 text-rose-700 border border-rose-200 text-[9px] uppercase font-bold rounded">Before</div>
                       </div>
 
                       {/* After Box */}
-                      <div className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 flex flex-col justify-center items-center p-4">
-                        <div className="absolute inset-0 bg-gradient-to-tr from-sky-950/25 to-slate-955 pointer-events-none z-10"></div>
-                        <Sparkles className="w-10 h-10 text-brandSky/60 mb-3 group-hover:scale-110 group-hover:rotate-12 transition-transform z-20" />
-                        <span className="text-xs text-brandSky font-bold font-headline uppercase tracking-wider z-20">
+                      <div className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-sky-200 bg-sky-50/50 flex flex-col justify-center items-center p-4">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-sky-100/50 to-transparent pointer-events-none z-10"></div>
+                        <Sparkles className="w-10 h-10 text-brandBlue mb-3 group-hover:scale-110 group-hover:rotate-12 transition-transform z-20" />
+                        <span className="text-xs text-brandBlue font-bold font-headline uppercase tracking-wider z-20">
                           {filteredItems[activeCaseIndex].afterLabel}
                         </span>
-                        <span className="text-[10px] text-slate-350 mt-1 uppercase font-bold tracking-widest z-20">Clinical Outcome</span>
-                        <div className="absolute bottom-4 left-4 z-20 px-2 py-0.5 bg-brandSky/20 text-brandSky border border-sky-500/25 text-[9px] uppercase font-bold rounded">After</div>
+                        <span className="text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-widest z-20">Clinical Outcome</span>
+                        <div className="absolute bottom-4 left-4 z-20 px-2 py-0.5 bg-brandSky/20 text-brandBlue border border-brandSky/30 text-[9px] uppercase font-bold rounded">After</div>
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center pt-4 border-t border-slate-800/40">
-                      <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                        <CheckCircle className="w-4 h-4 text-emerald-400" />
+                    <div className="flex justify-between items-center pt-4 border-t border-slate-100">
+                      <span className="text-xs text-slate-500 flex items-center gap-1.5">
+                        <CheckCircle className="w-4 h-4 text-emerald-500" />
                         Verified Clinical Case File
                       </span>
                       <a
                         href="#"
                         onClick={handleActionClick}
-                        className="text-xs font-headline font-bold text-brandSky hover:underline flex items-center gap-1"
+                        className="text-xs font-headline font-bold text-brandBlue hover:underline flex items-center gap-1"
                       >
                         Consult on this result
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -311,11 +311,9 @@ export default function GalleryPage({ setCurrentPage }) {
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
-                  className="group bg-slate-900/40 border border-slate-800/60 rounded-2xl overflow-hidden flex flex-col justify-between text-left"
+                  className="group bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col justify-between text-left shadow-sm hover:shadow-lg hover:border-brandSky/50 transition-all duration-300"
                 >
-                  <div className="relative aspect-[16/10] bg-slate-950 flex items-center justify-center border-b border-slate-850 overflow-hidden">
-                    <div className="absolute inset-0 bg-slate-900 opacity-60 group-hover:opacity-40 transition-opacity duration-300 pointer-events-none"></div>
-                    
+                  <div className="relative aspect-[16/10] bg-slate-100 flex items-center justify-center border-b border-slate-100 overflow-hidden">
                     {/* Icon indicator */}
                     {item.type === 'video' ? (
                       <button
@@ -325,29 +323,29 @@ export default function GalleryPage({ setCurrentPage }) {
                         <Play className="w-5 h-5 fill-current ml-0.5" />
                       </button>
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center border border-slate-700 z-10">
+                      <div className="w-12 h-12 rounded-full bg-white text-slate-400 flex items-center justify-center border border-slate-200 z-10 shadow-sm">
                         <Camera className="w-5 h-5" />
                       </div>
                     )}
 
                     <div className="absolute top-4 left-4 z-10">
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-slate-350">
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-slate-700 shadow-xs">
                         {item.type === 'video' ? 'Facility Tour' : 'Community Camp'}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-6">
-                    <h3 className="font-headline font-bold text-base text-white group-hover:text-brandSky transition-colors">
+                    <h3 className="font-headline font-bold text-base text-slate-900 group-hover:text-brandBlue transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
+                    <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
                       {item.desc}
                     </p>
 
-                    <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-800/40 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-100 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
                       <span>{item.type === 'video' ? 'Duration' : 'Date'}</span>
-                      <span className="text-slate-300">{item.type === 'video' ? item.duration : item.date}</span>
+                      <span className="text-slate-700">{item.type === 'video' ? item.duration : item.date}</span>
                     </div>
                   </div>
                 </div>
@@ -361,7 +359,7 @@ export default function GalleryPage({ setCurrentPage }) {
               {filteredItems.map((story) => (
                 <div
                   key={story.id}
-                  className="bg-slate-900/40 border border-slate-800/60 hover:border-slate-700/60 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300"
+                  className="bg-white border border-slate-200/90 hover:border-brandSky/50 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-lg"
                 >
                   <div className="space-y-4 text-left">
                     {/* Stars */}
@@ -371,23 +369,23 @@ export default function GalleryPage({ setCurrentPage }) {
                       ))}
                     </div>
 
-                    <h4 className="font-headline font-bold text-base text-white">
+                    <h4 className="font-headline font-bold text-base text-slate-900">
                       "{story.title}"
                     </h4>
 
-                    <p className="text-slate-400 text-xs sm:text-sm leading-relaxed italic">
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed italic">
                       {story.desc}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 mt-8 pt-4 border-t border-slate-850">
+                  <div className="flex items-center gap-3 mt-8 pt-4 border-t border-slate-100">
                     <img
                       src={story.avatar}
                       alt={story.patientName}
-                      className="w-10 h-10 rounded-full object-cover border border-slate-800 shrink-0"
+                      className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
                     />
                     <div className="text-left">
-                      <span className="block font-headline font-bold text-xs text-white">
+                      <span className="block font-headline font-bold text-xs text-slate-900">
                         {story.patientName}
                       </span>
                       <span className="block text-[10px] text-slate-500 mt-0.5">
@@ -413,27 +411,27 @@ export default function GalleryPage({ setCurrentPage }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedMedia(null)}
-              className="absolute inset-0 bg-slate-950/90 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
             ></motion.div>
 
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-3xl aspect-video bg-slate-900 border border-slate-850 rounded-3xl overflow-hidden shadow-2xl z-10 flex flex-col justify-center items-center p-8 text-center"
+              className="relative w-full max-w-3xl aspect-video bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl z-10 flex flex-col justify-center items-center p-8 text-center"
             >
               <button
                 onClick={() => setSelectedMedia(null)}
-                className="absolute top-4 right-4 text-slate-400 hover:text-white text-xl p-1 bg-slate-950 rounded-full border border-slate-800 w-8 h-8 flex items-center justify-center cursor-pointer"
+                className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl p-1 bg-slate-100 rounded-full border border-slate-200 w-8 h-8 flex items-center justify-center cursor-pointer"
               >
                 &times;
               </button>
 
-              <Video className="w-16 h-16 text-brandSky/40 mb-4 animate-pulse" />
-              <h3 className="font-headline font-bold text-lg text-white mb-2">{selectedMedia.title}</h3>
-              <p className="text-slate-400 text-xs sm:text-sm max-w-md mb-6">{selectedMedia.desc}</p>
+              <Video className="w-16 h-16 text-brandBlue mb-4 animate-pulse" />
+              <h3 className="font-headline font-bold text-lg text-slate-900 mb-2">{selectedMedia.title}</h3>
+              <p className="text-slate-600 text-xs sm:text-sm max-w-md mb-6">{selectedMedia.desc}</p>
               
-              <div className="px-5 py-2.5 rounded-xl bg-brandSky/10 text-brandSky border border-brandSky/25 text-xs font-bold font-headline animate-pulse">
+              <div className="px-5 py-2.5 rounded-xl bg-brandSky/10 text-brandBlue border border-brandSky/25 text-xs font-bold font-headline animate-pulse">
                 [Streaming Interactive Clinic Video Tour...]
               </div>
             </motion.div>

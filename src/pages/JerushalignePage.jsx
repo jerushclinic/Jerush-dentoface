@@ -431,21 +431,21 @@ export default function JerushalignePage() {
 
       {/* ─── SECTION 2: VIDEO SHOWCASE ─── */}
       <section id="video-demo" className="max-w-7xl mx-auto px-6 py-10">
-        <div className="bg-slate-900 text-white rounded-3xl p-8 lg:p-14 border border-slate-800 shadow-xl relative overflow-hidden">
+        <div className="bg-white text-slate-800 rounded-3xl p-8 lg:p-14 border border-slate-200/90 shadow-lg relative overflow-hidden">
           <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-            <span className="inline-block text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/10 px-3.5 py-1.5 rounded-full border border-brandSky/20">
+            <span className="inline-block text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/10 px-3.5 py-1.5 rounded-full border border-brandSky/20 text-brandBlue">
               Official Video Showcase
             </span>
-            <h2 className="font-headline font-black text-3xl sm:text-4xl text-white">
+            <h2 className="font-headline font-black text-3xl sm:text-4xl text-slate-900 leading-[1.4]" style={{ lineHeight: 1.4 }}>
               Experience <span className="bg-gradient-to-r from-brandBlue via-brandSky to-sky-300 bg-clip-text text-transparent">3D Digital Precision</span>
             </h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Watch how our state-of-the-art intraoral digital scan and in-house thermoforming lab craft crystal-clear aligners with zero delay.
             </p>
           </div>
 
           <div className="max-w-4xl mx-auto">
-            <div className="relative rounded-2xl overflow-hidden bg-black shadow-2xl border border-slate-800">
+            <div className="relative rounded-2xl overflow-hidden bg-slate-900 shadow-xl border border-slate-200">
               <video
                 controls
                 autoPlay

@@ -415,19 +415,19 @@ export default function DentalCampsPage() {
 
       {selectedCampForGallery && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="bg-slate-900 text-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-blue-500/30 animate-in fade-in zoom-in-95 duration-200 relative flex flex-col">
-            <div className="sticky top-0 bg-slate-900/95 backdrop-blur-md z-20 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="bg-white text-slate-800 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200 relative flex flex-col">
+            <div className="sticky top-0 bg-white/95 backdrop-blur-md z-20 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="px-2.5 py-1 rounded-full text-[10px] font-headline font-bold uppercase tracking-wider bg-brandSky/20 text-cyan-300 border border-cyan-400/30">
                   {selectedCampForGallery.campType}
                 </span>
-                <h3 className="font-headline font-black text-lg sm:text-xl text-white pt-1">
+                <h3 className="font-headline font-black text-lg sm:text-xl text-slate-900 pt-1">
                   {selectedCampForGallery.title}
                 </h3>
               </div>
               <button
                 onClick={closeGalleryModal}
-                className="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

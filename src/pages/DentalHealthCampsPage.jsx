@@ -451,7 +451,7 @@ export default function DentalHealthCampsPage() {
 
           {/* Main Grid: Image on left, 3 Activities on right */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            
+
             {/* Left Image Card */}
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden bg-white border border-slate-200/90 shadow-xl p-2.5 sm:p-3 group">
@@ -881,7 +881,7 @@ export default function DentalHealthCampsPage() {
           ══════════════════════════════════════════════════════════════════ */}
       <section id="faqs" className="py-16 sm:py-20 border-b border-slate-200/70 bg-slate-50/60">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center mb-12 sm:mb-16">
             <span className="text-xs font-bold text-brandBlue uppercase tracking-wider block font-headline mb-2">
               Clear Answers
@@ -918,9 +918,8 @@ export default function DentalHealthCampsPage() {
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-brandBlue' : ''
-                      }`}
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brandBlue' : ''
+                        }`}
                     />
                   </button>
                   <AnimatePresence>
@@ -983,7 +982,7 @@ export default function DentalHealthCampsPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          SECTION 8: UNIFIED SIGNATURE CTA BANNER (With Dr. A. Bladbin per PDF)
+          SECTION 8: UNIFIED SIGNATURE CTA BANNER (With Dr. C. Binila Bladbin)
           ══════════════════════════════════════════════════════════════════ */}
       <TreatmentCtaBanner
         badgeText="COMMUNITY DENTISTRY & OUTREACH"
@@ -995,10 +994,10 @@ export default function DentalHealthCampsPage() {
         onPrimaryClick={handleBookClick}
         secondaryBtnText="Call Outreach Helpline"
         secondaryBtnPhone="+919489160000"
-        doctorName="DR. A. BLADBIN"
-        doctorRole="Founder & Chief Medical Director"
-        doctorImage="/images/doctors/dr-bladbin-portrait.webp"
-        doctorAlt="DR. A. BLADBIN - Founder & Chief Medical Director at Jerush Dentofacial"
+        doctorName="DR. C. BINILA BLADBIN"
+        doctorRole="Director & Oral Surgeon"
+        doctorImage="/images/doctors/dr-binila-portrait.webp"
+        doctorAlt="DR. C. BINILA BLADBIN - Director & Oral Surgeon at Jerush Dentofacial"
       />
 
     </div>

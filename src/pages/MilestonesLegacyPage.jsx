@@ -67,7 +67,7 @@ export default function MilestonesLegacyPage() {
       />
 
       {/* ─── 1. STAT WALL HERO (DARK SLATE CONTAINER) ─── */}
-      <section className="w-full py-20 bg-slate-905 bg-slate-950 text-white relative overflow-hidden">
+      <section className="w-full py-16 lg:py-20 bg-white text-slate-800 relative overflow-hidden border-b border-slate-200/80">
         {/* Glow Effects */}
         <div className="absolute top-1/2 left-1/4 transform -translate-y-1/2 w-[400px] h-[400px] bg-brandBlue/10 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute top-1/3 right-1/4 transform -translate-y-1/2 w-[350px] h-[350px] bg-brandSky/10 rounded-full blur-[100px] pointer-events-none"></div>
@@ -75,25 +75,25 @@ export default function MilestonesLegacyPage() {
         <div className="max-w-7xl mx-auto px-6 relative z-10 text-center space-y-12">
           {/* Header Texts */}
           <div className="max-w-3xl mx-auto space-y-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-brandSky text-[10px] font-bold uppercase tracking-wider font-headline">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandSky/10 border border-brandSky/20 text-brandBlue text-[10px] font-bold uppercase tracking-wider font-headline">
               Our Journey So Far
             </span>
             <h1 className="font-headline font-black text-3xl sm:text-5xl text-white leading-tight">
               A Legacy Built on Trust, Proven Results, and Unbroken Values
             </h1>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
               From a regional pioneer to an internationally trusted multi-specialty cosmetic and dental destination.
             </p>
           </div>
 
           {/* Stats grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-b border-white/10 py-10 max-w-5xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-10 max-w-5xl mx-auto">
             {stats.map((stat, i) => (
               <div key={i} className="space-y-2">
-                <span className="block font-headline font-black text-3xl sm:text-5xl text-brandSky bg-gradient-to-r from-brandSky to-white bg-clip-text text-transparent">
+                <span className="block font-headline font-black text-3xl sm:text-5xl text-brandBlue">
                   {stat.value}
                 </span>
-                <span className="block text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest leading-none">
+                <span className="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-none">
                   {stat.label}
                 </span>
               </div>

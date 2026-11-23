@@ -695,7 +695,7 @@ export default function CrownsBridgesPage() {
                 {/* Separate Before & After Side-by-Side Images */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   {/* BEFORE CARD */}
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 group-hover:border-amber-400/50 transition-all">
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group-hover:border-amber-400/50 transition-all">
                     <div className="absolute top-2 left-2 z-10 bg-amber-500/90 text-white text-[9px] font-headline font-black px-2 py-0.5 rounded shadow-md tracking-wider uppercase">
                       BEFORE
                     </div>
@@ -707,7 +707,7 @@ export default function CrownsBridgesPage() {
                   </div>
 
                   {/* AFTER CARD */}
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 group-hover:border-emerald-500/50 transition-all">
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group-hover:border-emerald-500/50 transition-all">
                     <div className="absolute top-2 left-2 z-10 bg-emerald-500/90 text-white text-[9px] font-headline font-black px-2 py-0.5 rounded shadow-md tracking-wider uppercase">
                       AFTER
                     </div>
