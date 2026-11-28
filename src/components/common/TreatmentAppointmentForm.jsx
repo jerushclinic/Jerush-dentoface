@@ -198,9 +198,9 @@ export default function TreatmentAppointmentForm({
                 {/* Form Header - Clean and free of unwanted pills */}
                 <div className="mb-5 pb-3 border-b border-white/10">
                   <h3 className="font-headline font-extrabold text-xl sm:text-2xl text-white tracking-tight">
-                    Enter Details to get{' '}
+                    Enter Details for a{' '}
                     <span className="bg-gradient-to-r from-brandSky via-sky-300 to-white bg-clip-text text-transparent">
-                      Free Consultation
+                      Specialist Consultation
                     </span>
                   </h3>
                   <p className="text-xs text-slate-300 mt-1">
@@ -366,7 +366,7 @@ export default function TreatmentAppointmentForm({
                         ) : (
                           <>
                             <Calendar className="w-4 h-4 text-white" />
-                            <span>Book a Free Consultation</span>
+                            <span>Book Consultation</span>
                           </>
                         )}
                       </button>

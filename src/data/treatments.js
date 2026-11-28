@@ -817,9 +817,9 @@ export const treatments = [
     "id": "self-ligating-braces",
     "title": "Self-Ligating Braces",
     "category": "dental",
-    "desc": "Advanced Damon-style self-ligating brackets requiring no elastic ties, resulting in faster movement and easier hygiene.",
+    "desc": "Modern fixed orthodontic brackets featuring a built-in sliding clip or door mechanism to hold the archwire securely without elastic ties.",
     "iconName": "Smile",
-    "image": "/images/medical-services/dental-care/metal-braces/modern-metal-upgrade.webp",
+    "image": "/images/medical-services/dental-care/orthodontic-care/self-ligating-braces/self-ligating-braces.webp",
     "details": "Specialized slide mechanism brackets reducing friction on archwires, leading to quicker appointment visits and gentler tooth movement.",
     "benefits": [
       "Faster overall treatment time",
@@ -1245,48 +1245,48 @@ export const treatments = [
     "title": "TMJ Appliances",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized TMJ Appliances engineered to deprogram muscles, stabilize jaw alignment, and prevent temporomandibular joint strain.",
-    "details": "Our specialist clinicians provide custom-engineered TMJ Appliances with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Custom dental TMJ appliances including hard occlusal splints, soft splints, stabilisation and repositioning devices for jaw comfort and tooth protection.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, TMJ appliance selection is guided by clinical examination and individualised planning to protect teeth, manage clenching strain, and support jaw joint comfort.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Guided by clinical jaw examination",
+      "Custom-fitted digital scan precision",
+      "Ongoing fit & bite follow-up care"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/tmj-appliances/tmj-appliances.webp"
   },
   {
     "id": "soft-splints",
     "title": "Soft Splints",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized Soft Splints procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Soft Splints with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Flexible custom-fitted soft splints designed to cushion teeth, reduce clenching strain, and support selected TMJ symptoms.",
+    "details": "Custom-made flexible dental appliances prescribed following a clinical jaw and bite assessment to help protect enamel surfaces, cushion clenching forces, and guide comfortable wear schedules.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Custom flexible cushion fit",
+      "Enamel surface protection",
+      "Personalised wear & review plan"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/soft-splints/soft-splints.webp"
   },
   {
     "id": "hard-splints",
     "title": "Hard Splints",
     "category": "dental",
     "subcategory": "Temporomandibular Joint (TMJ) Care",
-    "desc": "Specialized Hard Splints procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Hard Splints with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Rigid custom-fitted dental splints providing controlled tooth contacts and durable enamel defence for bruxism and selected TMJ conditions.",
+    "details": "Custom-made rigid acrylic or firm polymer occlusal appliances prescribed following a jaw and bite evaluation to protect tooth surfaces, provide precisely adjusted contacts, and support scheduled follow-up reviews.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Rigid durable occlusal protection",
+      "Precision bite contact adjustment",
+      "Personalised wear & review schedule"
     ],
     "iconName": "Smile",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/night-guards/night-guard.webp"
+    "image": "/images/medical-services/dental-care/temporomandibular-joint-tmj-care/hard-splints/hard-splints.webp"
   },
   {
     "id": "night-guards",

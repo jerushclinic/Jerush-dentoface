@@ -424,6 +424,33 @@ export default function SurgicalExtrusionPage() {
         </div>
       </section>
 
+      {/* ─── Consultation Booking Form (Second Section) ─── */}
+      <TreatmentAppointmentForm
+        treatmentName="Surgical Extrusion"
+        features={[
+          {
+            icon: ShieldCheck,
+            title: 'Tooth-Saving Evaluation',
+            desc: 'Specialist assessment to determine whether your deeply fractured tooth can be biologically preserved.'
+          },
+          {
+            icon: Stethoscope,
+            title: 'Specialist-Led Surgery',
+            desc: 'Atraumatic micro-surgical repositioning performed under comfortable local anaesthesia.'
+          },
+          {
+            icon: Layers,
+            title: 'Comprehensive Restoration',
+            desc: 'Coordinated root canal therapy, fiber post build-up, and custom CAD/CAM ceramic crowns.'
+          },
+          {
+            icon: MapPin,
+            title: '4 Regional Centres',
+            desc: 'Accessible consultations across Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
+          }
+        ]}
+      />
+
       {/* ─── Stats Bar (Signature Jerush Navy Gradient per Rule) ─── */}
       <section className="bg-gradient-to-r from-[#0F172A] via-[#2852A3] to-[#0F172A] py-10 sm:py-12 px-4 sm:px-6 text-white shadow-inner relative overflow-hidden">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center relative z-10">
@@ -1049,40 +1076,7 @@ export default function SurgicalExtrusionPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          SECTION 9: APPOINTMENT BOOKING FORM
-          ══════════════════════════════════════════════════════════════════ */}
-      <section id="treatment-appointment-section" className="py-16 sm:py-20 bg-white border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <TreatmentAppointmentForm
-            treatmentName="Surgical Extrusion"
-            features={[
-              {
-                icon: ShieldCheck,
-                title: 'Tooth-Saving Evaluation',
-                desc: 'Specialist assessment to determine whether your deeply fractured tooth can be biologically preserved.'
-              },
-              {
-                icon: Stethoscope,
-                title: 'Specialist-Led Surgery',
-                desc: 'Atraumatic micro-surgical repositioning performed under comfortable local anaesthesia.'
-              },
-              {
-                icon: Layers,
-                title: 'Comprehensive Restoration',
-                desc: 'Coordinated root canal therapy, fiber post build-up, and custom CAD/CAM ceramic crowns.'
-              },
-              {
-                icon: MapPin,
-                title: '4 Regional Centres',
-                desc: 'Accessible consultations across Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
-              }
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          SECTION 10: UNIFIED SIGNATURE CTA BANNER (With Dr. Ajai Shalu per PDF)
+          SECTION 9: UNIFIED SIGNATURE CTA BANNER (With Dr. Ajai Shalu per PDF)
           ══════════════════════════════════════════════════════════════════ */}
       <TreatmentCtaBanner
         badgeText="TOOTH-PRESERVING SPECIALIST CARE"

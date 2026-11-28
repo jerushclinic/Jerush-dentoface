@@ -459,7 +459,7 @@ export default function TransformationPageTemplate({
             ctaProps.subtitle ||
             'Schedule your private digital consultation with our board-certified dental and aesthetic specialists at Jerush Dentofacial.'
           }
-          primaryBtnText="Book Free Consultation"
+          primaryBtnText="Book Your Consultation"
           onPrimaryClick={handleBookClick}
           secondaryBtnText="Call +91 94891 60055"
           secondaryBtnPhone="+919489160055"

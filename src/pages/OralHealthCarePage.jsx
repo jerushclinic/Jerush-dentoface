@@ -403,6 +403,36 @@ export default function OralHealthCarePage() {
         </div>
       </section>
 
+      {/* ─── Consultation Booking Form (Second Section) ─── */}
+      <TreatmentAppointmentForm
+        treatmentName="Oral Health Care"
+        title="Book Your Comprehensive"
+        highlightWord="Oral Health Consultation"
+        subtitle="Schedule an evaluation with Jerush's dental surgeons to review your oral hygiene, examine your teeth and gums, and receive tailored preventive advice."
+        features={[
+          {
+            icon: ShieldCheck,
+            title: 'Comprehensive Examination',
+            desc: 'Thorough evaluation of teeth, gums, enamel wear, and oral mucosal tissues.'
+          },
+          {
+            icon: BookOpen,
+            title: 'Personalised Hygiene Coaching',
+            desc: 'Practical demonstrations on brushing, flossing, and dietary habits tailored to your lifestyle.'
+          },
+          {
+            icon: Users,
+            title: 'Life-Stage Care Pathways',
+            desc: 'Specialised preventive protocols for children, adolescents, adults, and seniors.'
+          },
+          {
+            icon: MapPin,
+            title: '4 Regional Hospital Centres',
+            desc: 'World-class hospital care across Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
+          }
+        ]}
+      />
+
       {/* ─── Stats Bar (Signature Jerush Navy Gradient per Rule) ─── */}
       <section className="bg-gradient-to-r from-[#0F172A] via-[#2852A3] to-[#0F172A] py-10 sm:py-12 px-4 sm:px-6 text-white shadow-inner relative overflow-hidden">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center relative z-10">
@@ -800,43 +830,7 @@ export default function OralHealthCarePage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          SECTION 6: CONSULTATION BOOKING FORM
-          ══════════════════════════════════════════════════════════════════ */}
-      <section id="treatment-appointment-section" className="py-16 sm:py-20 bg-slate-50/60 border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <TreatmentAppointmentForm
-            treatmentName="Oral Health Care"
-            title="Book Your Comprehensive"
-            highlightWord="Oral Health Consultation"
-            subtitle="Schedule an evaluation with Jerush's dental surgeons to review your oral hygiene, examine your teeth and gums, and receive tailored preventive advice."
-            features={[
-              {
-                icon: ShieldCheck,
-                title: 'Comprehensive Examination',
-                desc: 'Thorough evaluation of teeth, gums, enamel wear, and oral mucosal tissues.'
-              },
-              {
-                icon: BookOpen,
-                title: 'Personalised Hygiene Coaching',
-                desc: 'Practical demonstrations on brushing, flossing, and dietary habits tailored to your lifestyle.'
-              },
-              {
-                icon: Users,
-                title: 'Life-Stage Care Pathways',
-                desc: 'Specialised preventive protocols for children, adolescents, adults, and seniors.'
-              },
-              {
-                icon: MapPin,
-                title: '4 Regional Hospital Centres',
-                desc: 'World-class hospital care across Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
-              }
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          SECTION 7: UNIFIED SIGNATURE CTA BANNER (With Dr. C. Binila Bladbin per PDF)
+          SECTION 6: UNIFIED SIGNATURE CTA BANNER (With Dr. C. Binila Bladbin per PDF)
           ══════════════════════════════════════════════════════════════════ */}
       <TreatmentCtaBanner
         badgeText="PREVENTIVE & COMMUNITY DENTISTRY"

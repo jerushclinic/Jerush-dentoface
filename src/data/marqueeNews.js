@@ -10,11 +10,11 @@ export const defaultMarqueeSettings = {
 export const defaultMarqueeItems = [
   {
     id: 1,
-    title: 'Free International Dental & Skin Consultation Camp — Special Booking Offer!',
-    badge: 'OFFER',
+    title: 'International Dental & Skin Consultation — Priority Specialist Booking!',
+    badge: 'FEATURED',
     badgeColor: 'bg-emerald-500 text-white',
     link: '/contact',
-    linkText: 'Book Free Slot',
+    linkText: 'Book Consultation',
     isActive: true,
     priority: 1,
   },
@@ -50,7 +50,7 @@ export const defaultMarqueeItems = [
   },
   {
     id: 5,
-    title: 'Free Hair Density & Trichology Diagnostics with German Certified Specialists',
+    title: 'Advanced Hair Density & Trichology Diagnostics with German Certified Specialists',
     badge: 'FEATURED',
     badgeColor: 'bg-purple-500 text-white',
     link: '/treatments/hair/hair-reduction-treatment',

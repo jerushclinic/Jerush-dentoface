@@ -2034,15 +2034,28 @@ body {
   position: relative;
 }
 
-#jerush-hero {
+#jerush-hero,
+#medical-tourism-hero {
   position: relative;
   width: 100%;
   overflow: hidden;
   margin-bottom: 0 !important;
 }
 
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #medical-tourism-hero {
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+  }
+}
+
 @media (min-width: 1280px) {
-  #jerush-hero {
+  #jerush-hero,
+  #medical-tourism-hero {
     height: calc(100vh - var(--topbar-height, 44px)) !important;
     height: calc(100dvh - var(--topbar-height, 44px)) !important;
     min-height: calc(100vh - var(--topbar-height, 44px)) !important;

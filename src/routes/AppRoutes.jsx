@@ -12,6 +12,7 @@ import FractionalCo2LaserPage from '../pages/FractionalCo2LaserPage.jsx';
 import GfcHairPage from '../pages/GfcHairPage.jsx';
 import CryoSculptingPage from '../pages/CryoSculptingPage.jsx';
 import HairTransplantPage from '../pages/HairTransplantPage.jsx';
+import MedicalTourismPage from '../pages/MedicalTourismPage.jsx';
 import EventsPage from '../pages/EventsPage.jsx';
 import BlogsPage from '../pages/BlogsPage.jsx';
 import BlogDetailsPage from '../pages/BlogDetailsPage.jsx';
@@ -48,6 +49,7 @@ import PitFissureSealantsPage from '../pages/PitFissureSealantsPage.jsx';
 import ToothJewelleryPage from '../pages/ToothJewelleryPage.jsx';
 import CeramicBracesPage from '../pages/CeramicBracesPage.jsx';
 import LingualBracesPage from '../pages/LingualBracesPage.jsx';
+import SelfLigatingBracesPage from '../pages/SelfLigatingBracesPage.jsx';
 import SmileDesigningPage from '../pages/SmileDesigningPage.jsx';
 import VeneersLaminatesPage from '../pages/VeneersLaminatesPage.jsx';
 import MetalPostCorePage from '../pages/MetalPostCorePage.jsx';
@@ -65,6 +67,9 @@ import CystTumourSurgeryPage from '../pages/CystTumourSurgeryPage.jsx';
 import WisdomToothRemovalPage from '../pages/WisdomToothRemovalPage.jsx';
 import CleftLipPalateSurgeryPage from '../pages/CleftLipPalateSurgeryPage.jsx';
 import TmjDiagnosisTreatmentPage from '../pages/TmjDiagnosisTreatmentPage.jsx';
+import TmjAppliancesPage from '../pages/TmjAppliancesPage.jsx';
+import SoftSplintsPage from '../pages/SoftSplintsPage.jsx';
+import HardSplintsPage from '../pages/HardSplintsPage.jsx';
 import NightGuardsPage from '../pages/NightGuardsPage.jsx';
 import BotoxTmjDisordersPage from '../pages/BotoxTmjDisordersPage.jsx';
 import OralDiseaseManagementPage from '../pages/OralDiseaseManagementPage.jsx';
@@ -294,6 +299,18 @@ export default function AppRoutes() {
       <Route path="/dental-treatments/lingual-braces" element={<Navigate to="/dental-care/orthodontic-care/lingual-braces" replace />} />
       <Route path="/lingual-braces" element={<Navigate to="/dental-care/orthodontic-care/lingual-braces" replace />} />
 
+      {/* Self-Ligating Braces */}
+      <Route path="/dental-care/orthodontic-care/self-ligating-braces" element={<SelfLigatingBracesPage />} />
+      <Route path="/dental-care/orthodontic-care/self-ligating-braces/" element={<SelfLigatingBracesPage />} />
+      <Route path="/orthodontic-care/self-ligating-braces" element={<SelfLigatingBracesPage />} />
+      <Route path="/orthodontic-care/self-ligating-braces/" element={<SelfLigatingBracesPage />} />
+      <Route path="/treatments/self-ligating-braces" element={<Navigate to="/dental-care/orthodontic-care/self-ligating-braces" replace />} />
+      <Route path="/treatments/self-ligating-braces/" element={<Navigate to="/dental-care/orthodontic-care/self-ligating-braces" replace />} />
+      <Route path="/dental-care/self-ligating-braces" element={<SelfLigatingBracesPage />} />
+      <Route path="/dental-care/self-ligating-braces/" element={<SelfLigatingBracesPage />} />
+      <Route path="/dental-treatments/self-ligating-braces" element={<Navigate to="/dental-care/orthodontic-care/self-ligating-braces" replace />} />
+      <Route path="/self-ligating-braces" element={<Navigate to="/dental-care/orthodontic-care/self-ligating-braces" replace />} />
+
       {/* Oral Pathology Screening */}
       <Route path="/dental-care/oral-pathology/oral-pathology-screening" element={<OralPathologyPage />} />
       <Route path="/dental-care/oral-pathology/oral-pathology-screening/" element={<OralPathologyPage />} />
@@ -514,6 +531,26 @@ export default function AppRoutes() {
       <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment/" element={<TmjDiagnosisTreatmentPage />} />
       <Route path="/treatments/tmj-diagnosis-treatment" element={<Navigate to="/dental-care/tmj-care/tmj-diagnosis-treatment" replace />} />
 
+      <Route path="/dental-care/tmj-care/tmj-appliances" element={<TmjAppliancesPage />} />
+      <Route path="/dental-care/tmj-care/tmj-appliances/" element={<TmjAppliancesPage />} />
+      <Route path="/dental-care/tmj-appliances" element={<TmjAppliancesPage />} />
+      <Route path="/treatments/tmj-appliances" element={<Navigate to="/dental-care/tmj-care/tmj-appliances" replace />} />
+      <Route path="/treatments/tmj-appliances/" element={<Navigate to="/dental-care/tmj-care/tmj-appliances" replace />} />
+      <Route path="/treatments/tmj-splints" element={<Navigate to="/dental-care/tmj-care/tmj-appliances" replace />} />
+      <Route path="/tmj-appliances" element={<Navigate to="/dental-care/tmj-care/tmj-appliances" replace />} />
+
+      <Route path="/dental-care/tmj-care/soft-splints" element={<SoftSplintsPage />} />
+      <Route path="/dental-care/tmj-care/soft-splints/" element={<SoftSplintsPage />} />
+      <Route path="/dental-care/soft-splints" element={<SoftSplintsPage />} />
+      <Route path="/treatments/soft-splints" element={<Navigate to="/dental-care/tmj-care/soft-splints" replace />} />
+      <Route path="/soft-splints" element={<Navigate to="/dental-care/tmj-care/soft-splints" replace />} />
+
+      <Route path="/dental-care/tmj-care/hard-splints" element={<HardSplintsPage />} />
+      <Route path="/dental-care/tmj-care/hard-splints/" element={<HardSplintsPage />} />
+      <Route path="/dental-care/hard-splints" element={<HardSplintsPage />} />
+      <Route path="/treatments/hard-splints" element={<Navigate to="/dental-care/tmj-care/hard-splints" replace />} />
+      <Route path="/hard-splints" element={<Navigate to="/dental-care/tmj-care/hard-splints" replace />} />
+
       <Route path="/dental-care/tmj-care/night-guards" element={<NightGuardsPage />} />
       <Route path="/dental-care/tmj-care/night-guards/" element={<NightGuardsPage />} />
       <Route path="/treatments/night-guards" element={<Navigate to="/dental-care/tmj-care/night-guards" replace />} />
@@ -576,7 +613,6 @@ export default function AppRoutes() {
       {/* Generic Catalog Routes */}
       <Route path="/treatments/deep-teeth-cleaning" element={<Navigate to="/treatments/scaling-curettage" replace />} />
       <Route path="/treatments/multiple-visit-root-canal" element={<Navigate to="/treatments/multiple-visit-root-canal-treatment" replace />} />
-      <Route path="/treatments/tmj-splints" element={<Navigate to="/treatments/tmj-appliances" replace />} />
       <Route path="/treatments/botox" element={<Navigate to="/treatments/botox-treatment" replace />} />
       <Route path="/treatments/:id" element={<TreatmentDetailPage />} />
       <Route path="/treatments/:id/" element={<TreatmentDetailPage />} />
@@ -611,6 +647,8 @@ export default function AppRoutes() {
       <Route path="/camps" element={<DentalCampsPage />} />
       <Route path="/dental-camps" element={<DentalCampsPage />} />
       <Route path="/events" element={<EventsPage />} />
+      <Route path="/medical-tourism" element={<MedicalTourismPage />} />
+      <Route path="/medical-tourism/" element={<MedicalTourismPage />} />
       <Route path="/video-testimonials" element={<VideoTestimonialsPage />} />
       <Route path="/blog" element={<BlogsPage />} />
       <Route path="/blog/:slug" element={<BlogDetailsPage />} />

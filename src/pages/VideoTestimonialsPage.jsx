@@ -767,7 +767,7 @@ export default function VideoTestimonialsPage() {
           highlightWord="Dental & Aesthetic Care?"
           titleSuffix=""
           subtitle="Join thousands of smiling, satisfied patients across Tamil Nadu and abroad. Schedule your digital consultation with Dr. Bladbin and our specialist team today."
-          primaryBtnText="Book Free Consultation"
+          primaryBtnText="Book Your Consultation"
           onPrimaryClick={handleBookClick}
           secondaryBtnText="Call +91 94891 60055"
           secondaryBtnPhone="+919489160055"

@@ -44,7 +44,7 @@ export const upcomingEvents = [
     coverImage: '/images/events/jerushaligne-opening-event/jerush-thuckaly-entrance.webp',
     themeGradient: 'from-brandBlue/30 via-brandSky/15 to-transparent',
     accentColor: '#1E97D4',
-    description: 'Commemorating 24 years of trusted dental, facioplasty, and cosmetic laser excellence under the visionary leadership of Dr. A. Bladbin. Featuring milestone clinical honors and free consultation camps.',
+    description: 'Commemorating 24 years of trusted dental, facioplasty, and cosmetic laser excellence under the visionary leadership of Dr. A. Bladbin. Featuring milestone clinical honors and community outreach.',
     schedule: [
       { time: '10:00 AM', activity: 'Welcome Address & 24th Anniversary Cake Cutting' },
       { time: '11:30 AM', activity: 'Keynote on 24 Years of Advanced Maxillofacial Innovations' },
@@ -53,7 +53,7 @@ export const upcomingEvents = [
     ],
     highlights: [
       'Celebrating 24 Years of Patient Trust & Excellence',
-      'Special 24th Anniversary Free Dental Screening',
+      'Special 24th Anniversary Comprehensive Dental Screening',
       'Unveiling of Next-Gen Laser Technology',
       'Felicitation of Founder & Clinical Specialists'
     ],

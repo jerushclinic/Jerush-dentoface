@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const BRANCHES = [
   {
@@ -34,8 +34,6 @@ const BRANCHES = [
 
 export default function Footer() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const isHomePage = location.pathname === '/';
 
   const handleLinkClick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -54,7 +52,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className={`bg-primary text-slate-400 font-body border-t border-slate-800 pt-16 text-left ${isHomePage ? 'pb-32 lg:pb-28' : 'pb-20 lg:pb-8'}`}>
+      <footer className="bg-primary text-slate-400 font-body border-t border-slate-800 pt-16 text-left pb-32 lg:pb-28">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Column 1: Brand & Bio */}
           <div className="flex flex-col gap-4">
@@ -156,73 +154,71 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Clinic Branches Locations Grid (Only rendered on Homepage) */}
-        {isHomePage && (
-          <div className="max-w-7xl mx-auto px-6 border-t border-slate-800/80 pt-12 mt-12">
-            <div className="mb-8">
-              <h4 className="font-headline font-bold text-white text-base uppercase tracking-wider">
-                Our Clinic Locations
-              </h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Visit any of our state-of-the-art branch clinics across India & the UAE.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {BRANCHES.map((branch) => (
-                <div key={branch.name} className="bg-slate-900/40 border border-brandBlue/40 hover:border-brandSky/60 hover:bg-slate-900/60 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 shadow-[0_0_15px_rgba(30,151,212,0.1)] hover:shadow-[0_0_25px_rgba(30,151,212,0.35)]">
-                  <div className="flex flex-col gap-2.5">
-                    <div>
-                      <h5 className="font-headline font-extrabold text-white text-[13px] tracking-wide leading-snug">
-                        {branch.title}
-                      </h5>
-                      <span className="text-[10px] text-brandSky font-bold uppercase tracking-wider mt-0.5 block">
-                        {branch.name}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-400 leading-relaxed whitespace-pre-line font-medium">
-                      {branch.address}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 mt-4 pt-3 border-t border-slate-800/40">
-                    <span className="text-[9px] uppercase tracking-widest text-slate-500 font-extrabold mb-0.5">
-                      Phone Numbers
+        {/* Clinic Branches Locations Grid (Shown Across All Pages) */}
+        <div className="max-w-7xl mx-auto px-6 border-t border-slate-800/80 pt-12 mt-12">
+          <div className="mb-8">
+            <h4 className="font-headline font-bold text-white text-base uppercase tracking-wider">
+              Our Clinic Locations
+            </h4>
+            <p className="text-xs text-slate-500 mt-1">
+              Visit any of our state-of-the-art branch clinics across India & the UAE.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {BRANCHES.map((branch) => (
+              <div key={branch.name} className="bg-slate-900/40 border border-brandBlue/40 hover:border-brandSky/60 hover:bg-slate-900/60 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 shadow-[0_0_15px_rgba(30,151,212,0.1)] hover:shadow-[0_0_25px_rgba(30,151,212,0.35)]">
+                <div className="flex flex-col gap-2.5">
+                  <div>
+                    <h5 className="font-headline font-extrabold text-white text-[13px] tracking-wide leading-snug">
+                      {branch.title}
+                    </h5>
+                    <span className="text-[10px] text-brandSky font-bold uppercase tracking-wider mt-0.5 block">
+                      {branch.name}
                     </span>
-                    {branch.phones.map((phone) => (
-                      <a
-                        key={phone}
-                        href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-                        className="text-xs text-slate-300 hover:text-brandSky font-bold flex items-center gap-1.5 transition-colors"
-                      >
-                        <svg className="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                        {phone}
-                      </a>
-                    ))}
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed whitespace-pre-line font-medium">
+                    {branch.address}
+                  </p>
+                </div>
 
-                    {/* Inline Map Iframe */}
-                    <div className="w-full h-32 rounded-xl overflow-hidden mt-3 border border-slate-800">
-                      <iframe
-                        src={branch.mapEmbedUrl}
-                        width="100%"
-                        height="100%"
-                        style={{ border: 0 }}
-                        allowFullScreen=""
-                        loading="lazy"
-                        title={`${branch.name} Map`}
-                        referrerPolicy="no-referrer-when-downgrade"
-                      ></iframe>
-                    </div>
+                <div className="flex flex-col gap-1.5 mt-4 pt-3 border-t border-slate-800/40">
+                  <span className="text-[9px] uppercase tracking-widest text-slate-500 font-extrabold mb-0.5">
+                    Phone Numbers
+                  </span>
+                  {branch.phones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/[^+\d]/g, '')}`}
+                      className="text-xs text-slate-300 hover:text-brandSky font-bold flex items-center gap-1.5 transition-colors"
+                    >
+                      <svg className="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      {phone}
+                    </a>
+                  ))}
+
+                  {/* Inline Map Iframe */}
+                  <div className="w-full h-32 rounded-xl overflow-hidden mt-3 border border-slate-800">
+                    <iframe
+                      src={branch.mapEmbedUrl}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen=""
+                      loading="lazy"
+                      title={`${branch.name} Map`}
+                      referrerPolicy="no-referrer-when-downgrade"
+                    ></iframe>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
 
         {/* Copyright Bar */}
-        <div className={`max-w-7xl mx-auto px-6 border-t border-slate-800/80 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 ${isHomePage ? 'mb-4 lg:mb-8' : 'mb-0'}`}>
+        <div className="max-w-7xl mx-auto px-6 border-t border-slate-800/80 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 mb-4 lg:mb-8">
           <p>&copy; {new Date().getFullYear()} Jerush Dentofacial & Cosmetic Laser Centre. All rights reserved. Developed by Jerush Digital Tech</p>
           <p className="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
             <Link to="/editorial-standards" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Editorial Standards</Link>

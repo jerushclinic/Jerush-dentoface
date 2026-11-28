@@ -441,21 +441,8 @@ export default function EventsPage() {
               ══════════════════════════════════════════════════════════════════ */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-10 hidden md:block">
             {FLOATING_HERO_CARDS.map((card) => (
-              <motion.div
+              <div
                 key={card.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{
-                  opacity: 1,
-                  y: [-8, 8, -8],
-                  rotate: [card.rotate, card.rotate + 2.5, card.rotate]
-                }}
-                transition={{
-                  duration: card.duration,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: card.delay
-                }}
-                whileHover={{ scale: 1.12, rotate: 0, zIndex: 40 }}
                 onClick={() => {
                   const targetId = card.eventId || card.id;
                   const ev = events.find(e => e.id === targetId) || {
@@ -467,43 +454,65 @@ export default function EventsPage() {
                   };
                   handleEventClick(ev);
                 }}
-                className={`absolute ${card.pos} ${card.size} pointer-events-auto select-none transition-all duration-300 cursor-pointer group`}
+                className={`absolute ${card.pos} ${card.size} p-3 -m-3 pointer-events-auto select-none cursor-pointer group`}
               >
-                {/* Frosted Apple Glassmorphic Floating Card */}
-                <div className="relative p-2 sm:p-2.5 rounded-2xl bg-white/20 hover:bg-white/35 backdrop-blur-xl border border-white/40 hover:border-white/70 shadow-[0_14px_36px_rgba(7,20,45,0.35)] hover:shadow-[0_20px_50px_rgba(30,151,212,0.5)] transform-gpu transition-all">
-                  {/* Top specular shine */}
-                  <div className="absolute top-0 inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
+                {/* Continuous Floating Bobbing Physics (Translates Y only, smooth loop) */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{
+                    opacity: 1,
+                    y: [-6, 6, -6],
+                  }}
+                  transition={{
+                    duration: card.duration,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: card.delay
+                  }}
+                  className="w-full h-full transform-gpu"
+                >
+                  {/* Frosted Apple Glassmorphic Floating Card with Stable Hit Boundary */}
+                  <div
+                    style={{
+                      transform: `rotate(${card.rotate}deg)`,
+                      transformOrigin: 'center center'
+                    }}
+                    className="relative p-2 sm:p-2.5 rounded-2xl bg-white/20 group-hover:bg-white/35 backdrop-blur-xl border border-white/40 group-hover:border-white/70 shadow-[0_14px_36px_rgba(7,20,45,0.35)] group-hover:shadow-[0_20px_50px_rgba(30,151,212,0.5)] transform-gpu transition-all duration-300 ease-out group-hover:scale-105"
+                  >
+                    {/* Top specular shine */}
+                    <div className="absolute top-0 inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
 
-                  {/* Thumbnail Image */}
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 shadow-inner">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md text-white text-[9px] font-bold border border-white/20 shadow-xs flex items-center gap-1">
-                      <Layers className="w-2.5 h-2.5 text-brandSky" />
-                      <span>{card.photoCount}</span>
+                    {/* Thumbnail Image */}
+                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 shadow-inner">
+                      <img
+                        src={card.image}
+                        alt={card.title}
+                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md text-white text-[9px] font-bold border border-white/20 shadow-xs flex items-center gap-1">
+                        <Layers className="w-2.5 h-2.5 text-brandSky" />
+                        <span>{card.photoCount}</span>
+                      </div>
+                    </div>
+
+                    {/* Title and Action Link */}
+                    <div className="mt-2 px-0.5 text-left">
+                      <p className="text-[11px] sm:text-xs font-headline font-bold text-white group-hover:text-sky-200 transition-colors truncate">
+                        {card.title}
+                      </p>
+                      <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-sky-200/90 mt-0.5 font-semibold">
+                        <span className="truncate">{card.date}</span>
+                        <span className="text-white group-hover:text-brandSky font-bold flex items-center gap-0.5 transition-colors">
+                          <span>View</span>
+                          <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Title and Action Link */}
-                  <div className="mt-2 px-0.5 text-left">
-                    <p className="text-[11px] sm:text-xs font-headline font-bold text-white group-hover:text-sky-200 transition-colors truncate">
-                      {card.title}
-                    </p>
-                    <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-sky-200/90 mt-0.5 font-semibold">
-                      <span className="truncate">{card.date}</span>
-                      <span className="text-white group-hover:text-brandSky font-bold flex items-center gap-0.5 transition-colors">
-                        <span>View</span>
-                        <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
             ))}
           </div>
 
@@ -801,21 +810,19 @@ export default function EventsPage() {
                       const categoryInfo = getEventCategory(ev);
                       const photoCount = ev.photo_count || (ev.photos ? ev.photos.length : 0);
                       return (
-                        <motion.div
+                        <div
                           key={ev.id}
                           onClick={() => handleEventClick(ev)}
-                          whileHover={{ y: -6 }}
-                          transition={{ duration: 0.3 }}
-                          className="relative group cursor-pointer text-left flex flex-col"
+                          className="relative group cursor-pointer text-left flex flex-col p-2.5 -m-2.5"
                         >
                           {/* Physical Photo Deck Effect: Layer 2 */}
-                          <div className="absolute inset-0 rounded-3xl bg-slate-200/50 transform rotate-1 group-hover:rotate-2.5 group-hover:scale-[1.01] transition-transform duration-500 pointer-events-none" />
+                          <div className="absolute inset-2.5 rounded-3xl bg-slate-200/50 transform rotate-1 group-hover:rotate-2.5 group-hover:scale-[1.01] group-hover:-translate-y-1.5 transition-transform duration-300 pointer-events-none" />
 
                           {/* Physical Photo Deck Effect: Layer 1 */}
-                          <div className="absolute inset-0 rounded-3xl bg-slate-100 transform -rotate-1 group-hover:-rotate-2 group-hover:scale-[1.01] transition-transform duration-500 pointer-events-none" />
+                          <div className="absolute inset-2.5 rounded-3xl bg-slate-100 transform -rotate-1 group-hover:-rotate-2 group-hover:scale-[1.01] group-hover:-translate-y-2 transition-transform duration-300 pointer-events-none" />
 
-                          {/* Main Card Surface */}
-                          <div className="relative bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:border-brandSky/60 transition-all duration-500 flex flex-col justify-between h-full">
+                          {/* Main Card Surface with glitch-free CSS hover lift */}
+                          <div className="relative bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm group-hover:shadow-2xl group-hover:border-brandSky/60 transform transition-all duration-300 ease-out group-hover:-translate-y-2 flex flex-col justify-between h-full">
 
                             <div>
                               {/* Cover Image Frame */}
@@ -905,7 +912,7 @@ export default function EventsPage() {
                             </div>
 
                           </div>
-                        </motion.div>
+                        </div>
                       );
                     })}
                   </div>
@@ -982,12 +989,10 @@ export default function EventsPage() {
                     const photoIdx = originalIndex !== -1 ? originalIndex : index;
                     const displayName = getImageDisplayName(photo, photoIdx, selectedEvent?.title);
                     return (
-                      <motion.div
+                      <div
                         key={photo.id || index}
                         onClick={() => openLightbox(photo, photoIdx)}
-                        whileHover={{ scale: 1.02, y: -4 }}
-                        transition={{ duration: 0.25 }}
-                        className="break-inside-avoid group relative rounded-3xl overflow-hidden border border-slate-200/90 bg-white cursor-pointer shadow-sm hover:shadow-xl hover:border-brandSky/60 transition-all duration-300 mb-8"
+                        className="break-inside-avoid group relative rounded-3xl overflow-hidden border border-slate-200/90 bg-white cursor-pointer shadow-sm hover:shadow-xl hover:border-brandSky/60 transform transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.01] mb-8"
                       >
                         <EventImage
                           src={photo.image_url}
@@ -1012,7 +1017,7 @@ export default function EventsPage() {
                             </div>
                           )}
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>

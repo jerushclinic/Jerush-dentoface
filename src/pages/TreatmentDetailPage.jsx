@@ -413,7 +413,7 @@ export default function TreatmentDetailPage() {
         highlightWord={treatment.title ? treatment.title.split(' ')[0] : "Treatment"}
         titleSuffix="Journey?"
         subtitle="Schedule your personalized consultation today with our experienced specialists and start your smile and cosmetic transformation."
-        primaryBtnText="Book Free Consultation"
+        primaryBtnText="Book Your Consultation"
         onPrimaryClick={handleBookClick}
         secondaryBtnText="Call +91 94891 60000"
         secondaryBtnPhone="+919489160000"

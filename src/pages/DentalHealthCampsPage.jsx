@@ -405,6 +405,36 @@ export default function DentalHealthCampsPage() {
         </div>
       </section>
 
+      {/* ─── Consultation & Camp Enquiry Form (Second Section) ─── */}
+      <TreatmentAppointmentForm
+        treatmentName="Dental Health Camps"
+        title="Organise a Camp or"
+        highlightWord="Enquire for Care"
+        subtitle="Connect with Jerush's community dentistry team to plan a dental screening camp or schedule a clinical examination."
+        features={[
+          {
+            icon: ShieldCheck,
+            title: 'Community Dental Screening',
+            desc: 'Professional visual screening and early risk identification for community members.'
+          },
+          {
+            icon: BookOpen,
+            title: 'Oral Health Workshops',
+            desc: 'Interactive demonstrations on correct brushing, flossing, and balanced dietary habits.'
+          },
+          {
+            icon: Users,
+            title: 'School & Corporate Camps',
+            desc: 'Customised outreach programmes tailored for schools, colleges, and workplace teams.'
+          },
+          {
+            icon: MapPin,
+            title: '4 Regional Centres',
+            desc: 'Outreach backed by our hospital bases in Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
+          }
+        ]}
+      />
+
       {/* ─── Stats Bar (Signature Jerush Navy Gradient per Rule) ─── */}
       <section className="bg-gradient-to-r from-[#0F172A] via-[#2852A3] to-[#0F172A] py-10 sm:py-12 px-4 sm:px-6 text-white shadow-inner relative overflow-hidden">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center relative z-10">
@@ -946,43 +976,7 @@ export default function DentalHealthCampsPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          SECTION 7: APPOINTMENT / CAMP ENQUIRY BOOKING FORM
-          ══════════════════════════════════════════════════════════════════ */}
-      <section id="treatment-appointment-section" className="py-16 sm:py-20 bg-white border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <TreatmentAppointmentForm
-            treatmentName="Dental Health Camps"
-            title="Organise a Camp or"
-            highlightWord="Enquire for Care"
-            subtitle="Connect with Jerush's community dentistry team to plan a dental screening camp or schedule a clinical examination."
-            features={[
-              {
-                icon: ShieldCheck,
-                title: 'Community Dental Screening',
-                desc: 'Professional visual screening and early risk identification for community members.'
-              },
-              {
-                icon: BookOpen,
-                title: 'Oral Health Workshops',
-                desc: 'Interactive demonstrations on correct brushing, flossing, and balanced dietary habits.'
-              },
-              {
-                icon: Users,
-                title: 'School & Corporate Camps',
-                desc: 'Customised outreach programmes tailored for schools, colleges, and workplace teams.'
-              },
-              {
-                icon: MapPin,
-                title: '4 Regional Centres',
-                desc: 'Outreach backed by our hospital bases in Thuckalay - Kanyakumari, Chennai, Trichy, and Dubai.'
-              }
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          SECTION 8: UNIFIED SIGNATURE CTA BANNER (With Dr. C. Binila Bladbin)
+          SECTION 7: UNIFIED SIGNATURE CTA BANNER (With Dr. C. Binila Bladbin)
           ══════════════════════════════════════════════════════════════════ */}
       <TreatmentCtaBanner
         badgeText="COMMUNITY DENTISTRY & OUTREACH"

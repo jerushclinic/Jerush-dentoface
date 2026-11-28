@@ -57,6 +57,10 @@ export default function TreatmentsPage() {
     }));
   };
 
+  const scrollToPageTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleDepartmentToggle = (catId) => {
     const willBeOpen = !openAccordions[catId];
     setOpenAccordions(prev => ({
@@ -71,6 +75,7 @@ export default function TreatmentsPage() {
       nextParams.set('category', catId);
       nextParams.delete('sub');
       setSearchParams(nextParams, { replace: true });
+      scrollToPageTop();
     }
   };
 
@@ -89,6 +94,7 @@ export default function TreatmentsPage() {
       nextParams.delete('sub');
     }
     setSearchParams(nextParams, { replace: true });
+    scrollToPageTop();
   };
 
   const handleSubcategorySelect = (catId, sub) => {
@@ -105,6 +111,7 @@ export default function TreatmentsPage() {
     setSearchParams(nextParams, { replace: true });
     // Auto-close mobile drawer if open
     setMobileFilterOpen(false);
+    scrollToPageTop();
   };
 
   const getTreatmentPath = (id, item) => {
@@ -133,6 +140,7 @@ export default function TreatmentsPage() {
     if (id === 'veneers-laminates' || id === 'dental-veneers' || id === 'veneers-and-laminates') return '/dental-care/cosmetic-dentistry/veneers-and-laminates';
     if (id === 'ceramic-braces') return '/dental-care/orthodontic-care/ceramic-braces';
     if (id === 'lingual-braces') return '/dental-care/orthodontic-care/lingual-braces';
+    if (id === 'self-ligating-braces') return '/dental-care/orthodontic-care/self-ligating-braces';
     if (id === 'post-and-core' || id === 'metal-post' || id === 'post-core' || id === 'post-core-metal-post' || id === 'metal-post-core') return '/dental-care/prosthodontic-care/metal-post-core';
     if (id === 'fibre-post' || id === 'fibre-post-core' || id === 'fiber-post' || id === 'fiber-post-core' || id === 'post-core-fibre-post') return '/dental-care/prosthodontic-care/fibre-post-core';
     if (id === 'geriatric-dental-care' || id === 'geriatric-dentistry') return '/dental-care/geriatric-dentistry/geriatric-dental-care';
@@ -152,6 +160,9 @@ export default function TreatmentsPage() {
     if (id === 'opg') return '/dental-care/radiology/opg';
     if (id === 'cephalo-frontal-view') return '/dental-care/radiology/cephalo-frontal-view';
     if (id === 'tmj-diagnosis-treatment') return '/dental-care/tmj-care/tmj-diagnosis-treatment';
+    if (id === 'tmj-appliances' || id === 'tmj-splints') return '/dental-care/tmj-care/tmj-appliances';
+    if (id === 'soft-splints') return '/dental-care/tmj-care/soft-splints';
+    if (id === 'hard-splints') return '/dental-care/tmj-care/hard-splints';
     if (id === 'night-guards') return '/dental-care/tmj-care/night-guards';
     if (id === 'botox-treatment') return '/dental-care/tmj-care/botox-treatment';
     if (id === 'dental-health-camps') return '/dental-care/community-dentistry/dental-health-camps';
@@ -164,6 +175,19 @@ export default function TreatmentsPage() {
       return `/${catSlug}/${subSlug}/${id}`;
     }
     return `/treatments/${id}`;
+  };
+
+  const getDepartmentBadge = (category) => {
+    switch (category) {
+      case 'hair':
+        return { label: 'Hair Restoration', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80' };
+      case 'body':
+        return { label: 'Body Contouring', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80' };
+      case 'cosmetic':
+        return { label: 'Skin & Laser', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80' };
+      default:
+        return { label: 'Dental Care', badgeClass: 'bg-sky-50 text-brandBlue border-sky-200/80' };
+    }
   };
 
   useEffect(() => {
@@ -253,6 +277,7 @@ export default function TreatmentsPage() {
     nextParams.delete('category');
     nextParams.delete('sub');
     setSearchParams(nextParams, { replace: true });
+    scrollToPageTop();
   };
 
   const getPageTitleAndCrumbs = () => {
@@ -340,37 +365,40 @@ export default function TreatmentsPage() {
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10 mt-6 sm:mt-8">
 
-        {/* ─── Mobile Header Controls: Category Pills & Filter Toggle (< lg) ─── */}
-        <div className="block lg:hidden mb-5 space-y-3">
+        {/* ─── Mobile Header Controls: Search Bar & Filter Accordion (< lg) ─── */}
+        <div className="block lg:hidden mb-4 space-y-2.5">
           {/* Quick Search Bar */}
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search medical services & specialized treatments..."
+              placeholder="Search medical services & specialised treatments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-full text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandSky/20 text-xs shadow-xs"
+              className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandSky/25 focus:border-brandSky text-xs sm:text-sm shadow-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]"
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] cursor-pointer"
               >
-                <X className="w-2.5 h-2.5" />
+                <X className="w-3 h-3" />
               </button>
             )}
           </div>
 
           {/* Mobile Accordion Drawer Toggle */}
           <button
+            type="button"
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-            className="w-full flex items-center justify-between p-2.5 px-3 bg-white border border-slate-200/90 rounded-xl text-xs font-headline font-bold text-slate-800 shadow-xs"
+            className="w-full flex items-center justify-between p-3 px-3.5 bg-white border border-slate-200/90 rounded-xl text-xs font-headline font-bold text-slate-800 shadow-sm cursor-pointer"
           >
-            <span className="uppercase tracking-wider font-headline font-bold text-xs text-slate-800">
-              Browse by Department & Specialty
+            <span className="uppercase tracking-wider font-headline font-bold text-xs text-slate-800 flex items-center gap-2">
+              <Filter className="w-3.5 h-3.5 text-brandBlue" />
+              <span>Browse by Department &amp; Specialty</span>
             </span>
-            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileFilterOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileFilterOpen ? 'rotate-180 text-brandBlue' : ''}`} />
           </button>
 
           {/* Mobile Accordion Drawer Content */}
@@ -631,9 +659,10 @@ export default function TreatmentsPage() {
               ══════════════════════════════════════════════════════════════════ */}
           <main className="min-w-0 space-y-4">
 
-            {/* Top Toolbar: Search Bar + Active Filters + View Mode Switch */}
-            <div className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3 sm:p-3.5 shadow-sm space-y-3">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            {/* Top Toolbar: Search Bar (lg+) + View Switch + Live Count & Active Filters */}
+            <div className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+              {/* Desktop Search & Tablet+ View Switch (hidden cleanly on < sm so no empty gap renders) */}
+              <div className="hidden sm:flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 {/* Search Bar (Desktop) */}
                 <div className="relative flex-1 hidden lg:block">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -642,37 +671,47 @@ export default function TreatmentsPage() {
                     placeholder="Search procedures by name, condition, or keyword..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-8 py-2 bg-slate-50/80 hover:bg-white focus:bg-white border border-slate-200/90 focus:border-brandSky rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandSky/20 text-xs sm:text-sm transition-all"
+                    className="w-full pl-10 pr-9 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white border border-slate-200/90 focus:border-brandSky rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandSky/20 text-xs sm:text-sm transition-all"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]"
+                      aria-label="Clear search"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] cursor-pointer"
                     >
-                      <X className="w-2.5 h-2.5" />
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
 
+                {/* Tablet label when desktop search is handled above */}
+                <span className="text-xs font-headline font-semibold text-slate-500 lg:hidden">
+                  Layout View
+                </span>
+
                 {/* View Mode Toggle (Grid vs List) */}
-                <div className="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 self-end sm:self-auto">
+                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 ml-auto">
                   <button
+                    type="button"
                     onClick={() => setViewMode('grid')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${viewMode === 'grid'
                         ? 'bg-white text-brandBlue shadow-xs font-bold'
                         : 'text-slate-500 hover:text-slate-800'
                       }`}
                     title="Grid View"
+                    aria-label="Grid View"
                   >
                     <Grid className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setViewMode('list')}
                     className={`p-1.5 rounded-lg transition-all cursor-pointer ${viewMode === 'list'
                         ? 'bg-white text-brandBlue shadow-xs font-bold'
                         : 'text-slate-500 hover:text-slate-800'
                       }`}
                     title="List View"
+                    aria-label="List View"
                   >
                     <List className="w-4 h-4" />
                   </button>
@@ -680,9 +719,9 @@ export default function TreatmentsPage() {
               </div>
 
               {/* Active Filter Pills Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-slate-500 font-medium text-[11px] flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-slate-600 font-medium text-xs flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     Showing <strong className="text-slate-900 font-bold">{filteredData.length}</strong> procedures
                   </span>
@@ -690,7 +729,7 @@ export default function TreatmentsPage() {
                   {activeCategory !== 'all' && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brandBlue/10 text-brandBlue font-bold text-[11px]">
                       <span>{categories.find(c => c.id === activeCategory)?.name}</span>
-                      <button onClick={() => handleCategorySelect('all')} className="hover:text-red-500">
+                      <button type="button" onClick={() => handleCategorySelect('all')} className="hover:text-red-500 cursor-pointer">
                         <X className="w-2.5 h-2.5" />
                       </button>
                     </span>
@@ -699,7 +738,7 @@ export default function TreatmentsPage() {
                   {activeSubcategory !== 'all' && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brandSky/15 text-brandSky text-[11px] font-bold">
                       <span>{activeSubcategory}</span>
-                      <button onClick={() => handleSubcategorySelect(activeCategory, 'all')} className="hover:text-red-500">
+                      <button type="button" onClick={() => handleSubcategorySelect(activeCategory, 'all')} className="hover:text-red-500 cursor-pointer">
                         <X className="w-2.5 h-2.5" />
                       </button>
                     </span>
@@ -708,7 +747,7 @@ export default function TreatmentsPage() {
                   {searchQuery && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
                       <span>"{searchQuery}"</span>
-                      <button onClick={() => setSearchQuery('')} className="hover:text-red-500">
+                      <button type="button" onClick={() => setSearchQuery('')} className="hover:text-red-500 cursor-pointer">
                         <X className="w-2.5 h-2.5" />
                       </button>
                     </span>
@@ -717,6 +756,7 @@ export default function TreatmentsPage() {
 
                 {(activeCategory !== 'all' || activeSubcategory !== 'all' || searchQuery) && (
                   <button
+                    type="button"
                     onClick={resetFilters}
                     className="text-brandBlue hover:text-brandSky font-bold text-[11px] underline cursor-pointer ml-auto"
                   >
@@ -729,22 +769,23 @@ export default function TreatmentsPage() {
             {/* Loading Spinner */}
             {loading ? (
               <div className="py-20 flex justify-center items-center">
-                <div className="w-9 h-9 border-3 border-brandBlue border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-9 h-9 border-[3px] border-brandBlue border-t-transparent rounded-full animate-spin"></div>
               </div>
             ) : filteredData.length === 0 ? (
-              <div className="text-center py-16 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
+              <div className="text-center py-16 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm">
                 <p className="text-slate-800 font-headline font-bold text-base">No procedures match your selection.</p>
                 <p className="text-slate-400 text-xs mt-1">Try selecting another department or resetting your search keywords.</p>
                 <button
+                  type="button"
                   onClick={resetFilters}
-                  className="mt-4 px-4 py-2 rounded-xl bg-brandBlue text-white font-headline font-bold text-xs shadow-xs hover:bg-brandSky transition-colors cursor-pointer"
+                  className="mt-4 px-4 py-2 rounded-xl bg-brandBlue text-white font-headline font-bold text-xs shadow-sm hover:bg-brandSky transition-colors cursor-pointer"
                 >
                   View All Procedures
                 </button>
               </div>
             ) : viewMode === 'grid' ? (
               /* ══════════════════════════════════════════════════════════════════
-                 COMPACT GRID VIEW (Streamlined Height, Not "Big Big Cards")
+                 REFINED EDITORIAL GRID VIEW (Padded 4:3 Image Frame, Zero Overlays)
                  ══════════════════════════════════════════════════════════════════ */
               <AnimatePresence mode="wait">
                 <motion.div
@@ -753,113 +794,119 @@ export default function TreatmentsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
+                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
                 >
                   {filteredData.map((treatment, idx) => {
+                    const { label: deptLabel, badgeClass: deptBadgeClass } = getDepartmentBadge(treatment.category);
+
                     return (
                       <motion.div
                         key={treatment.id}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, delay: Math.min(idx * 0.02, 0.2) }}
-                        className="group bg-white border border-slate-200/80 hover:border-brandSky/60 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xs hover:shadow-lg hover:shadow-brandBlue/10 hover:-translate-y-0.5"
+                        transition={{ duration: 0.25, delay: Math.min(idx * 0.02, 0.18) }}
+                        className="group bg-white border border-slate-200/85 hover:border-brandSky/60 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-brandBlue/10 hover:-translate-y-1"
                       >
                         <div className="flex flex-col flex-1">
-                          {/* Compact Thumbnail (h-36 sm:h-40 instead of aspect 4/3!) */}
-                          <div className="relative h-36 sm:h-40 w-full overflow-hidden bg-slate-100">
-                            {treatment.image ? (
-                              <img
-                                src={treatment.image}
-                                alt={treatment.title}
-                                className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                                loading="lazy"
-                                onError={(e) => {
-                                  e.target.onerror = null;
-                                  if (treatment.category === 'hair') e.target.src = '/images/medical-services/gfc_hair_therapy.png';
-                                  else if (treatment.category === 'cosmetic') e.target.src = '/images/medical-services/botox_fillers.png';
-                                  else if (treatment.category === 'body') e.target.src = '/images/medical-services/cryo_sculpting.png';
-                                  else e.target.src = '/images/medical-services/dental_implants.png';
-                                }}
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-brandBlue/5 to-brandSky/5 flex items-center justify-center">
-                                <span className="text-xs font-bold text-slate-300 uppercase tracking-widest font-headline">Jerush</span>
-                              </div>
-                            )}
-
-                            {/* Subtle dark gradient overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-50 group-hover:opacity-30 transition-opacity"></div>
-
-                            {/* Category Badge Pill on Top Left */}
-                            <div className="absolute top-2.5 left-2.5 z-10">
-                              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full backdrop-blur-md text-[9px] font-extrabold uppercase tracking-wider font-headline shadow-xs border ${treatment.category === 'dental'
-                                  ? 'bg-blue-600/90 text-white border-blue-400/30'
-                                  : treatment.category === 'cosmetic'
-                                    ? 'bg-purple-600/90 text-white border-purple-400/30'
-                                    : treatment.category === 'hair'
-                                      ? 'bg-emerald-600/90 text-white border-emerald-400/30'
-                                      : 'bg-rose-600/90 text-white border-rose-400/30'
-                                }`}>
-                                <span className="w-1 h-1 rounded-full bg-white animate-pulse"></span>
-                                {treatment.category === 'hair' ? 'Hair' : treatment.category === 'body' ? 'Body' : treatment.category === 'cosmetic' ? 'Skin & Laser' : 'Dental'}
-                              </span>
+                          {/* Framed 4:3 Clinical Photograph — Clean Frame, Zero Text Overlays */}
+                          <div
+                            onClick={() => {
+                              navigate(getTreatmentPath(treatment.id, treatment));
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="p-3 pb-0 cursor-pointer"
+                          >
+                            <div className="relative rounded-2xl overflow-hidden bg-slate-50 aspect-[4/3] border border-slate-100 shadow-inner">
+                              {treatment.image ? (
+                                <img
+                                  src={treatment.image}
+                                  alt={treatment.title}
+                                  className="w-full h-full object-cover object-[50%_20%] transition-transform duration-500 ease-out group-hover:scale-105"
+                                  loading="lazy"
+                                  onError={(e) => {
+                                    e.target.onerror = null;
+                                    if (treatment.category === 'hair') e.target.src = '/images/medical-services/gfc_hair_therapy.png';
+                                    else if (treatment.category === 'cosmetic') e.target.src = '/images/medical-services/botox_fillers.png';
+                                    else if (treatment.category === 'body') e.target.src = '/images/medical-services/cryo_sculpting.png';
+                                    else e.target.src = '/images/medical-services/dental_implants.png';
+                                  }}
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-brandBlue/5 to-brandSky/5 flex items-center justify-center">
+                                  <span className="text-xs font-bold text-slate-300 uppercase tracking-widest font-headline">Jerush</span>
+                                </div>
+                              )}
                             </div>
                           </div>
 
-                          {/* Compact Card Content Body */}
-                          <div className="p-3.5 sm:p-4 text-left flex-1 flex flex-col justify-between">
+                          {/* Card Body */}
+                          <div className="p-4 sm:p-5 text-left flex-1 flex flex-col justify-between">
                             <div>
-                              {treatment.subcategory && (
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-brandBlue/90 block mb-1 truncate">
-                                  {treatment.subcategory}
+                              {/* Category & Subspecialty Header Below Image */}
+                              <div className="flex items-center justify-between gap-2 mb-2.5">
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-headline font-bold uppercase tracking-wider border shrink-0 ${deptBadgeClass}`}>
+                                  {deptLabel}
                                 </span>
-                              )}
-                              <h3 className="font-headline font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-brandBlue transition-colors line-clamp-1 leading-snug">
+                                {treatment.subcategory && (
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 truncate text-right">
+                                    {treatment.subcategory.replace(' / Pedodontics', '').replace(' / Tooth Replacement', '')}
+                                  </span>
+                                )}
+                              </div>
+
+                              <h3
+                                onClick={() => {
+                                  navigate(getTreatmentPath(treatment.id, treatment));
+                                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                                }}
+                                className="font-headline font-bold text-base sm:text-[17px] text-slate-900 group-hover:text-brandBlue transition-colors line-clamp-2 leading-snug cursor-pointer"
+                              >
                                 {treatment.title}
                               </h3>
-                              <p className="text-secondary text-xs leading-relaxed mt-1 line-clamp-2">
+                              <p className="text-slate-600 text-xs sm:text-[13px] leading-relaxed mt-2 line-clamp-2">
                                 {treatment.desc}
                               </p>
                             </div>
 
-                            {/* Inline Key Feature Badges (Single Compact Line) */}
+                            {/* Clean Full-Width Check Highlights */}
                             {treatment.benefits && treatment.benefits.length > 0 && (
-                              <div className="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-slate-100">
+                              <div className="space-y-1.5 mt-3.5 pt-3 border-t border-slate-100">
                                 {treatment.benefits.slice(0, 2).map((b, bIdx) => (
-                                  <span
+                                  <div
                                     key={bIdx}
-                                    className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-100/90 px-1.5 py-0.5 rounded-md truncate max-w-[170px]"
+                                    className="flex items-start gap-2 text-xs text-slate-600"
                                   >
-                                    <span className="w-1 h-1 rounded-full bg-brandSky shrink-0"></span>
-                                    <span className="truncate">{b}</span>
-                                  </span>
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-brandSky shrink-0 mt-0.5" />
+                                    <span className="leading-snug line-clamp-1">{b}</span>
+                                  </div>
                                 ))}
                               </div>
                             )}
                           </div>
                         </div>
 
-                        {/* Streamlined Card Action Bar */}
-                        <div className="px-3.5 sm:px-4 py-2.5 mt-auto border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50">
+                        {/* Sleek Action Footer */}
+                        <div className="px-4 sm:px-5 py-3 mt-auto border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50/60">
                           <button
+                            type="button"
                             onClick={() => {
                               navigate(getTreatmentPath(treatment.id, treatment));
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
-                            className="text-xs font-headline font-bold text-slate-700 hover:text-brandBlue flex items-center gap-1 transition-colors cursor-pointer group-hover:translate-x-0.5"
+                            className="text-xs font-headline font-bold text-brandBlue hover:text-brandSky flex items-center gap-1.5 transition-colors cursor-pointer group-hover:translate-x-0.5"
                           >
-                            <span>Details</span>
-                            <ArrowRight className="w-3 h-3 text-brandSky" />
+                            <span>View Details</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-brandSky" />
                           </button>
 
-                          <a
-                            href="#"
+                          <button
+                            type="button"
                             onClick={handleBookClick}
-                            className="px-3 py-1 rounded-lg bg-gradient-to-r from-brandBlue to-brandSky hover:brightness-105 text-white font-headline font-bold text-[11px] shadow-xs flex items-center gap-1 transition-all cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky hover:brightness-105 text-white font-headline font-bold text-[11px] uppercase tracking-wider shadow-sm hover:shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
                           >
-                            <Calendar className="w-3 h-3" />
-                            <span>Book</span>
-                          </a>
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>Book Visit</span>
+                          </button>
                         </div>
                       </motion.div>
                     );
@@ -868,7 +915,7 @@ export default function TreatmentsPage() {
               </AnimatePresence>
             ) : (
               /* ══════════════════════════════════════════════════════════════════
-                 COMPACT LIST VIEW (Horizontal Sleek Streamlined Rows)
+                 REFINED LIST VIEW (Balanced 4:3 Frame, Zero Image Overlays)
                  ══════════════════════════════════════════════════════════════════ */
               <AnimatePresence mode="wait">
                 <motion.div
@@ -876,54 +923,55 @@ export default function TreatmentsPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="space-y-3"
+                  className="space-y-3.5"
                 >
                   {filteredData.map((treatment, idx) => {
+                    const { label: deptLabel, badgeClass: deptBadgeClass } = getDepartmentBadge(treatment.category);
+
                     return (
                       <motion.div
                         key={treatment.id}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2, delay: Math.min(idx * 0.015, 0.15) }}
-                        className="group bg-white border border-slate-200/80 hover:border-brandSky/60 rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 shadow-xs hover:shadow-md transition-all"
+                        className="group bg-white border border-slate-200/85 hover:border-brandSky/60 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-sm hover:shadow-lg transition-all"
                       >
-                        {/* Thumbnail */}
-                        <div className="relative w-full sm:w-32 h-24 sm:h-20 rounded-lg overflow-hidden shrink-0 bg-slate-100">
+                        {/* Clean 4:3 Thumbnail with Zero Overlaid Badges */}
+                        <div className="relative w-full sm:w-36 aspect-[4/3] rounded-xl overflow-hidden shrink-0 bg-slate-50 border border-slate-100">
                           {treatment.image && (
                             <img
                               src={treatment.image}
                               alt={treatment.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-300"
                               loading="lazy"
                             />
                           )}
-                          <span className={`absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded-full text-[8px] font-extrabold uppercase ${treatment.category === 'dental' ? 'bg-blue-600 text-white' :
-                              treatment.category === 'cosmetic' ? 'bg-purple-600 text-white' :
-                                treatment.category === 'hair' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-                            }`}>
-                            {treatment.category}
-                          </span>
                         </div>
 
                         {/* Info Body */}
                         <div className="flex-1 min-w-0">
-                          {treatment.subcategory && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-brandBlue block truncate">
-                              {treatment.subcategory}
+                          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-headline font-bold uppercase tracking-wider border ${deptBadgeClass}`}>
+                              {deptLabel}
                             </span>
-                          )}
-                          <h4 className="font-headline font-bold text-sm text-slate-900 group-hover:text-brandBlue transition-colors truncate">
+                            {treatment.subcategory && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                                {treatment.subcategory}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="font-headline font-bold text-base text-slate-900 group-hover:text-brandBlue transition-colors truncate">
                             {treatment.title}
                           </h4>
-                          <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                          <p className="text-xs sm:text-[13px] text-slate-600 line-clamp-2 mt-1 leading-relaxed">
                             {treatment.desc}
                           </p>
                           {treatment.benefits && treatment.benefits.length > 0 && (
-                            <div className="flex items-center gap-1.5 mt-1.5 overflow-hidden">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                               {treatment.benefits.slice(0, 2).map((b, bi) => (
-                                <span key={bi} className="inline-flex items-center gap-1 text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[150px]">
-                                  <span className="w-1 h-1 rounded-full bg-brandSky"></span>
-                                  <span className="truncate">{b}</span>
+                                <span key={bi} className="inline-flex items-center gap-1.5 text-[11px] text-slate-600">
+                                  <CheckCircle2 className="w-3 h-3 text-brandSky shrink-0" />
+                                  <span className="truncate max-w-[220px]">{b}</span>
                                 </span>
                               ))}
                             </div>
@@ -931,23 +979,24 @@ export default function TreatmentsPage() {
                         </div>
 
                         {/* Actions */}
-                        <div className="flex sm:flex-col items-center justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                        <div className="flex sm:flex-col items-stretch sm:items-end justify-end gap-2 shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                           <button
+                            type="button"
                             onClick={() => {
                               navigate(getTreatmentPath(treatment.id, treatment));
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
-                            className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-brandBlue hover:border-brandSky/60 text-xs font-headline font-bold transition-colors cursor-pointer"
+                            className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:text-brandBlue hover:border-brandSky/60 text-xs font-headline font-bold transition-colors cursor-pointer text-center"
                           >
-                            Details
+                            View Details
                           </button>
-                          <a
-                            href="#"
+                          <button
+                            type="button"
                             onClick={handleBookClick}
-                            className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-gradient-to-r from-brandBlue to-brandSky text-white text-xs font-headline font-bold shadow-xs hover:brightness-105 transition-all text-center cursor-pointer"
+                            className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky text-white text-xs font-headline font-bold shadow-sm hover:brightness-105 transition-all text-center cursor-pointer"
                           >
-                            Book
-                          </a>
+                            Book Visit
+                          </button>
                         </div>
                       </motion.div>
                     );
@@ -968,7 +1017,7 @@ export default function TreatmentsPage() {
         highlightWord="Appointment"
         titleSuffix="Today"
         subtitle="Take the first step toward a healthier, brighter smile. Our expert multidisciplinary team is ready to provide personalized care just for you."
-        primaryBtnText="Book Free Consultation"
+        primaryBtnText="Book Your Consultation"
         onPrimaryClick={handleBookClick}
         secondaryBtnText="Call +91 94891 60000"
         secondaryBtnPhone="+919489160000"

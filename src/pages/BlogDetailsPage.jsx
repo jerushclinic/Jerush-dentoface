@@ -570,7 +570,7 @@ export default function BlogDetailsPage() {
                 onClick={handleBookClick}
                 className="w-full py-2.5 rounded-xl bg-brandBlue text-white font-headline font-bold text-xs uppercase tracking-wider hover:bg-brandSky transition-all text-center shadow-sm"
               >
-                Book a Free Scan
+                Book Digital Scan
               </button>
             </div>
           </aside>
@@ -754,14 +754,14 @@ export default function BlogDetailsPage() {
                   Start Your Smile Journey Today
                 </h4>
                 <p className="text-xs font-semibold text-slate-650 leading-relaxed max-w-md">
-                  Get a free scan and consultation with our clinical specialists to find the perfect treatment plan for you.
+                  Book a clinical scan and consultation with our specialists to find the perfect treatment plan for you.
                 </p>
               </div>
               <button 
                 onClick={handleBookClick}
                 className="px-6 py-3 bg-brandBlue text-white hover:bg-brandSky rounded-xl font-headline font-extrabold text-xs uppercase tracking-widest transition-all shadow-md shrink-0 border-none"
               >
-                Book Free Scan →
+                Book Consultation →
               </button>
             </div>
           </div>

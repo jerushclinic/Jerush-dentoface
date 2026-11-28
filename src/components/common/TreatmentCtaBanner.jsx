@@ -9,7 +9,7 @@ export default function TreatmentCtaBanner({
   highlightWord = "Appointment",
   titleSuffix = "Today",
   subtitle = "Take the first step toward a healthier, brighter smile. Our expert team is ready to provide personalized care just for you.",
-  primaryBtnText = "Book Free Consultation",
+  primaryBtnText = "Book Consultation",
   primaryBtnLink = "/contact",
   onPrimaryClick,
   secondaryBtnText = "Call +91 94891 60000",

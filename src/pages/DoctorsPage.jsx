@@ -1138,7 +1138,7 @@ export default function DoctorsPage() {
                   onClick={() => handleBookClick(null)}
                   className="w-full sm:w-auto bg-gradient-to-r from-brandSky via-[#198BC8] to-brandBlue hover:from-brandBlue hover:to-brandSky text-white px-6 sm:px-7 py-3 sm:py-3.5 rounded-full font-headline font-bold text-xs sm:text-sm shadow-xl shadow-brandSky/30 hover:shadow-brandSky/50 hover:scale-105 transition-all flex items-center justify-center gap-3 cursor-pointer"
                 >
-                  <span>Book Free Consultation</span>
+                  <span>Book Your Consultation</span>
                   <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                     <ArrowRight className="w-3.5 h-3.5 text-white" />
                   </div>

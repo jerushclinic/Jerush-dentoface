@@ -1,6 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Phone, PhoneCall, Globe, Search, Bell, X, ChevronDown, Building2, Calendar, Sparkles, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronRight,
+  Phone,
+  PhoneCall,
+  Globe,
+  Search,
+  Bell,
+  X,
+  ChevronDown,
+  Building2,
+  Calendar,
+  Sparkles,
+  Check,
+  Home,
+  Info,
+  MapPin,
+  Stethoscope,
+  Smile,
+  Plane,
+  Users,
+  BookOpen,
+  Briefcase,
+  Mail
+} from 'lucide-react';
 import MarqueeNewsBar from '../components/common/MarqueeNewsBar';
 
 const renderDentalIconItem = (to, label, iconFile, handleLinkClick, isMobile = false) => {
@@ -254,9 +278,9 @@ const renderMobileTreatmentItem = (to, label, iconFile, folder, handleLinkClick)
       key={to + label}
       to={to}
       onClick={handleLinkClick}
-      className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-brandSky/50 backdrop-blur-md transition-all group"
+      className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.09] hover:border-brandSky/45 backdrop-blur-md transition-all group"
     >
-      <span className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900/80 border border-white/15 p-1 shadow-xs shrink-0 group-hover:scale-105 group-hover:border-brandSky/60 transition-all overflow-hidden">
+      <span className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900/80 border border-white/15 p-1 shadow-sm shrink-0 group-hover:scale-105 group-hover:border-brandSky/60 transition-all overflow-hidden">
         {iconSrc ? (
           <>
             <img
@@ -293,7 +317,8 @@ export default function Header() {
     location.pathname === '/careers' || location.pathname === '/careers/' ||
     location.pathname === '/doctors' || location.pathname === '/doctors/' ||
     location.pathname === '/find-doctors' || location.pathname === '/find-doctors/' ||
-    location.pathname === '/events' || location.pathname === '/events/';
+    location.pathname === '/events' || location.pathname === '/events/' ||
+    location.pathname === '/medical-tourism' || location.pathname === '/medical-tourism/';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
   const currentScreen = mobileNavStack[mobileNavStack.length - 1] || 'root';
@@ -1101,10 +1126,9 @@ export default function Header() {
                                       </Link>
                                     </h5>
                                     <ul>
-                                      <li>{renderDentalIconItem('/dental-care/orthodontic-care/clear-aligners-jerushaligne', 'Jerushaligne Aligners', 'clear-aligner.webp', handleLinkClick)}</li>
+                                      <li>{renderDentalIconItem('/dental-care/orthodontic-care/clear-aligners-jerushaligne', 'Jerushaligne Clear Aligners', 'clear-aligner.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/orthodontic-care/metal-braces', 'Metal Braces', 'metal-braces.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/orthodontic-care/ceramic-braces', 'Ceramic Braces', 'ceramic-braces.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/orthodontic-care/lingual-braces', 'Lingual Braces', 'lingual-braces.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                 </div>
@@ -1122,8 +1146,6 @@ export default function Header() {
                                       <li>{renderDentalIconItem('/dental-care/prosthodontic-care/dental-crowns-bridges', 'Crowns & Bridges', 'dental-crown-bridge.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/prosthodontic-care/removable-partial-dentures', 'Removable Partial Dentures', 'denture.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/prosthodontic-care/fixed-partial-dentures', 'Fixed Partial Dentures', 'fixed-partial-dentures.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/prosthodontic-care/metal-post-core', 'Metal Post & Core', 'teeth-post-core.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/prosthodontic-care/fibre-post-core', 'Fibre Post & Core', 'teeth-post-core.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
@@ -1215,7 +1237,7 @@ export default function Header() {
                                     </h5>
                                     <ul>
                                       <li>{renderDentalIconItem('/dental-care/tmj-care/tmj-diagnosis-treatment', 'TMJ Diagnosis & Treatment', 'soft-splints.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/tmj-care/night-guards', 'Night Guards', 'night-guards.webp', handleLinkClick)}</li>
+                                      <li>{renderDentalIconItem('/dental-care/tmj-care/tmj-appliances', 'TMJ Appliances', 'soft-splints.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/tmj-care/botox-treatment', 'Botox Treatment', 'botox-treatment.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
@@ -1232,15 +1254,6 @@ export default function Header() {
                                     </ul>
                                   </div>
                                 </div>
-                              </div>
-
-                              {/* Bottom Highlight Strip */}
-                              <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                                <span className="text-slate-500 font-medium">Looking for a specialized dental procedure? Search our complete clinical database.</span>
-                                <Link to="/dental-care" onClick={handleLinkClick} className="font-bold text-brandBlue hover:text-brandSky flex items-center gap-1 transition-colors">
-                                  <span>View All Dental Procedures</span>
-                                  <ChevronRight className="w-3.5 h-3.5" />
-                                </Link>
                               </div>
                             </div>
 
@@ -1589,7 +1602,7 @@ export default function Header() {
 
                             {/* Media & Tours Pane */}
                             <div className={`jerush-megamenu-pane ${galleryActiveTab === 'gallery-media' ? 'active' : ''}`}>
-                              <h4 className="jerush-pane-title">Tours & Outreach</h4>
+                              <h4 className="jerush-pane-title">Media & Celebrations</h4>
                               <div className="jerush-grid-3cols">
                                 <div className="jerush-grid-column">
                                   <h5>Hospital Tours</h5>
@@ -1599,7 +1612,14 @@ export default function Header() {
                                   </ul>
                                 </div>
                                 <div className="jerush-grid-column">
-                                  <h5>Community</h5>
+                                  <h5>Celebrations & Events</h5>
+                                  <ul>
+                                    <li><Link to="/events" state={{ reset: Date.now() }} onClick={handleLinkClick} className="font-semibold text-brandBlue">Jerush Events & Celebrations</Link></li>
+                                    <li><Link to="/events" onClick={handleLinkClick}>Flagship Exhibitions</Link></li>
+                                  </ul>
+                                </div>
+                                <div className="jerush-grid-column">
+                                  <h5>Community & Outreach</h5>
                                   <ul>
                                     <li><Link to="/camps" onClick={handleLinkClick}>Dental Health Camps</Link></li>
                                     <li><Link to="/events" onClick={handleLinkClick}>Wellness Seminars</Link></li>
@@ -1671,8 +1691,8 @@ export default function Header() {
                       </NavLink>
                     </li>
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
-                      <NavLink to="/events" state={{ reset: Date.now() }} className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
-                        Jerush Events
+                      <NavLink to="/medical-tourism" className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
+                        Medical Tourism
                       </NavLink>
                     </li>
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
@@ -1812,276 +1832,241 @@ export default function Header() {
         </div>
 
         {/* Drawer Scrollable Body with Clean Drill-down Navigation */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 pb-16 bg-transparent text-left">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-5 py-4 pb-6 bg-transparent text-left">
           {/* Submenu "GO BACK" Bar with Jerush Accent */}
           {currentScreen !== 'root' && (
-            <div className="pt-1 pb-3 mb-4 border-b border-white/10 flex items-center">
+            <div className="pt-0.5 pb-3 mb-3.5 border-b border-white/10 flex items-center">
               <button
                 onClick={popNav}
                 className="inline-flex items-center gap-2.5 text-brandSky hover:text-white transition-colors group cursor-pointer py-1"
               >
-                <span className="w-7 h-7 rounded-full bg-white/10 border border-white/20 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-2xs">
+                <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-sm">
                   <ArrowLeft className="w-3.5 h-3.5 text-brandSky group-hover:text-white transition-colors stroke-[2.5]" />
                 </span>
-                <span className="font-headline font-bold text-xs sm:text-sm tracking-wider uppercase text-slate-200 group-hover:text-white transition-colors">
-                  GO BACK
+                <span className="font-headline font-bold text-xs tracking-wider uppercase text-slate-200 group-hover:text-white transition-colors">
+                  Back to Menu
                 </span>
               </button>
             </div>
           )}
 
-          {/* ───────── SCREEN 1: ROOT MENU (Jerush Signature Design) ───────── */}
+          {/* ───────── SCREEN 1: ROOT MENU (Clean Modern Mobile Navigation) ───────── */}
           {currentScreen === 'root' && (
-            <div className="jerush-mobile-screen">
-              {/* Primary Navigation Items with Jerush Chevrons */}
-              <div className="space-y-1">
+            <div className="jerush-mobile-screen space-y-5">
+              {/* Primary Expandable Navigation Categories */}
+              <div className="space-y-2">
                 <button
                   onClick={() => pushNav('about')}
-                  className="w-full flex items-center justify-between py-3.5 sm:py-4 text-left font-headline font-bold text-[15px] sm:text-base tracking-wide text-white hover:text-brandSky uppercase group transition-colors"
+                  className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-brandSky/40 text-left group transition-all"
                 >
-                  <span className="group-hover:translate-x-1 transition-transform">ABOUT JERUSH</span>
-                  <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-2xs">
-                    <ChevronRight className="w-3.5 h-3.5 text-brandSky group-hover:text-white transition-colors" />
+                  <span className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:bg-brandSky group-hover:text-white transition-colors shrink-0">
+                      <Info className="w-4 h-4" />
+                    </span>
+                    <span className="font-headline font-bold text-[13.5px] sm:text-sm tracking-wide text-white uppercase">
+                      About Jerush
+                    </span>
+                  </span>
+                  <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
                   </span>
                 </button>
 
                 <button
                   onClick={() => pushNav('centres')}
-                  className="w-full flex items-center justify-between py-3.5 sm:py-4 text-left font-headline font-bold text-[15px] sm:text-base tracking-wide text-white hover:text-brandSky uppercase group transition-colors"
+                  className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-brandSky/40 text-left group transition-all"
                 >
-                  <span className="group-hover:translate-x-1 transition-transform">FIND A CENTRE</span>
-                  <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-2xs">
-                    <ChevronRight className="w-3.5 h-3.5 text-brandSky group-hover:text-white transition-colors" />
+                  <span className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:bg-brandSky group-hover:text-white transition-colors shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                    <span className="font-headline font-bold text-[13.5px] sm:text-sm tracking-wide text-white uppercase">
+                      Find a Centre
+                    </span>
+                  </span>
+                  <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
                   </span>
                 </button>
 
                 <button
                   onClick={() => pushNav('services')}
-                  className="w-full flex items-center justify-between py-3.5 sm:py-4 text-left font-headline font-bold text-[15px] sm:text-base tracking-wide text-white hover:text-brandSky uppercase group transition-colors"
+                  className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-brandSky/40 text-left group transition-all"
                 >
-                  <span className="group-hover:translate-x-1 transition-transform">MEDICAL SERVICES</span>
-                  <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-2xs">
-                    <ChevronRight className="w-3.5 h-3.5 text-brandSky group-hover:text-white transition-colors" />
+                  <span className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:bg-brandSky group-hover:text-white transition-colors shrink-0">
+                      <Stethoscope className="w-4 h-4" />
+                    </span>
+                    <span className="font-headline font-bold text-[13.5px] sm:text-sm tracking-wide text-white uppercase">
+                      Medical Services
+                    </span>
+                  </span>
+                  <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
                   </span>
                 </button>
 
                 <button
                   onClick={() => pushNav('stories')}
-                  className="w-full flex items-center justify-between py-3.5 sm:py-4 text-left font-headline font-bold text-[15px] sm:text-base tracking-wide text-white hover:text-brandSky uppercase group transition-colors"
+                  className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-brandSky/40 text-left group transition-all"
                 >
-                  <span className="group-hover:translate-x-1 transition-transform">SMILE STORIES & RESULTS</span>
-                  <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 group-hover:bg-brandSky group-hover:border-brandSky flex items-center justify-center transition-all shadow-2xs">
-                    <ChevronRight className="w-3.5 h-3.5 text-brandSky group-hover:text-white transition-colors" />
+                  <span className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:bg-brandSky group-hover:text-white transition-colors shrink-0">
+                      <Smile className="w-4 h-4" />
+                    </span>
+                    <span className="font-headline font-bold text-[13.5px] sm:text-sm tracking-wide text-white uppercase">
+                      Smile Stories &amp; Results
+                    </span>
+                  </span>
+                  <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
                   </span>
                 </button>
               </div>
 
-              {/* Direct Action Links */}
-              <div className="mt-3 space-y-0.5 border-t border-white/10 pt-3">
-                <Link
-                  to="/find-doctors"
-                  onClick={handleLinkClick}
-                  className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
-                >
-                  Find Doctors
-                </Link>
-                <Link
-                  to="/meet-our-team"
-                  onClick={handleLinkClick}
-                  className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
-                >
-                  Clinical Team & Specialists
-                </Link>
-                <Link
-                  to="/blog"
-                  onClick={handleLinkClick}
-                  className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
-                >
-                  Medical Insights & Blog
-                </Link>
-                <Link
-                  to="/careers"
-                  onClick={handleLinkClick}
-                  className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
-                >
-                  Careers at Jerush
-                </Link>
-                <Link
-                  to="/contact"
-                  onClick={handleLinkClick}
-                  className="block py-2.5 text-[14.5px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all"
-                >
-                  Contact Us
-                </Link>
+              {/* Direct Quick Links Grid (Uniform Crisp White, Subtle Active Pill Only When Current Route) */}
+              <div className="pt-3.5 border-t border-white/10">
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { to: '/', label: 'Home', icon: Home, end: true },
+                    { to: '/medical-tourism', label: 'Medical Tourism', icon: Plane },
+                    { to: '/find-doctors', label: 'Find Doctors', icon: Users },
+                    { to: '/meet-our-team', label: 'Clinical Team', icon: Sparkles },
+                    { to: '/blog', label: 'Medical Insights', icon: BookOpen },
+                    { to: '/careers', label: 'Careers', icon: Briefcase }
+                  ].map((navItem) => {
+                    const ItemIcon = navItem.icon;
+                    return (
+                      <NavLink
+                        key={navItem.to}
+                        to={navItem.to}
+                        end={navItem.end}
+                        onClick={handleLinkClick}
+                        className={({ isActive }) =>
+                          `flex items-center gap-2 px-3 py-2.5 rounded-xl border text-[12.5px] transition-all ${
+                            isActive
+                              ? 'bg-white/15 border-white/30 text-white font-bold shadow-sm'
+                              : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-slate-200 hover:text-white font-medium'
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <ItemIcon
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isActive ? 'text-white' : 'text-slate-400'
+                              }`}
+                            />
+                            <span className="truncate">{navItem.label}</span>
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+
+                  <NavLink
+                    to="/contact"
+                    onClick={handleLinkClick}
+                    className={({ isActive }) =>
+                      `col-span-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[13px] transition-all ${
+                        isActive
+                          ? 'bg-white/15 border-white/30 text-white font-bold shadow-sm'
+                          : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-slate-200 hover:text-white font-medium'
+                      }`
+                    }
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Contact Us &amp; Locations</span>
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  </NavLink>
+                </div>
               </div>
 
-              {/* Quick Helplines & Support - Jerush Luxury Glassmorphic Design */}
-              <div className="mt-8 mb-4">
-                <div className="flex items-center justify-between mb-3 px-0.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brandSky shadow-[0_0_8px_rgba(30,151,212,0.8)]"></span>
-                    </span>
-                    <h3 className="font-headline font-black text-[13px] sm:text-[14px] text-white uppercase tracking-[0.14em]">
-                      Quick Helplines & Support
+              {/* Compact 24/7 Helplines */}
+              <div className="pt-3.5 border-t border-white/10">
+                <div className="flex items-center justify-between mb-2.5 px-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <h3 className="font-headline font-bold text-[11px] text-slate-300 uppercase tracking-[0.14em]">
+                      24/7 Helplines &amp; Desk
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300 tracking-wider uppercase">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    24/7 Live
+                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                    Always Open
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Card 1: Emergency & Apex Hospital */}
                   <a
                     href="tel:+919489160055"
-                    className="relative block overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900/90 via-[#141b2d]/85 to-slate-900/90 border border-white/10 hover:border-rose-500/50 p-3.5 sm:p-4 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_8px_25px_rgba(244,63,94,0.22)] transition-all duration-300 group"
+                    className="flex items-center justify-between gap-3 p-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-rose-400/40 transition-all group"
                   >
-                    {/* Ambient glow in corner */}
-                    <div className="pointer-events-none absolute -right-6 -bottom-6 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 group-hover:scale-125 transition-all duration-500"></div>
-
-                    {/* Top Metadata Pill Row */}
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-[10px] font-extrabold uppercase tracking-wider text-rose-300">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-                        Emergency & Apex Hospital
-                      </span>
-                      <span className="text-[10px] font-semibold text-rose-200/70 tracking-wide">
-                        24/7 Trauma
-                      </span>
-                    </div>
-
-                    {/* Content Row */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(244,63,94,0.4)] group-hover:scale-105 group-hover:shadow-[0_6px_18px_rgba(244,63,94,0.55)] transition-all">
-                        <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <Phone className="w-3.5 h-3.5 fill-white" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-base sm:text-lg font-black text-white group-hover:text-rose-200 transition-colors tracking-tight font-headline leading-tight">
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                          Emergency &bull; Thuckalay
+                        </div>
+                        <div className="text-sm font-black text-white font-headline tracking-tight leading-tight">
                           +91 94891 60055
                         </div>
-                        <div className="text-[11px] sm:text-[11.5px] text-slate-400 group-hover:text-slate-300 transition-colors truncate mt-0.5">
-                          Thuckalay Apex Facility • 24/7 Trauma Care
-                        </div>
-                      </div>
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] border border-white/10 group-hover:bg-rose-600 group-hover:border-rose-400 flex items-center justify-center text-slate-300 group-hover:text-white transition-all shrink-0 shadow-inner group-hover:scale-105">
-                        <PhoneCall className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
+                    <span className="w-7 h-7 rounded-full bg-white/[0.06] group-hover:bg-rose-500 flex items-center justify-center text-slate-300 group-hover:text-white transition-colors shrink-0">
+                      <PhoneCall className="w-3.5 h-3.5" />
+                    </span>
                   </a>
 
-                  {/* Card 2: Regional Centres Helpline */}
+                  {/* Card 2: Regional Centres */}
                   <a
                     href="tel:+919489160011"
-                    className="relative block overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900/90 via-[#0d2242]/85 to-slate-900/90 border border-white/10 hover:border-brandSky/60 p-3.5 sm:p-4 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_8px_25px_rgba(30,151,212,0.25)] transition-all duration-300 group"
+                    className="flex items-center justify-between gap-3 p-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-brandSky/40 transition-all group"
                   >
-                    {/* Ambient glow in corner */}
-                    <div className="pointer-events-none absolute -right-6 -bottom-6 w-24 h-24 bg-brandSky/10 rounded-full blur-2xl group-hover:bg-brandSky/20 group-hover:scale-125 transition-all duration-500"></div>
-
-                    {/* Top Metadata Pill Row */}
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/30 text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
-                        <Building2 className="w-3 h-3 text-sky-300" />
-                        Regional Centres Helpline
-                      </span>
-                      <span className="text-[10px] font-semibold text-sky-200/70 tracking-wide">
-                        Trichy & Chennai
-                      </span>
-                    </div>
-
-                    {/* Content Row */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-brandSky via-[#198BC8] to-brandBlue text-white flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(30,151,212,0.4)] group-hover:scale-105 group-hover:shadow-[0_6px_18px_rgba(30,151,212,0.55)] transition-all">
-                        <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brandSky to-brandBlue text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <Building2 className="w-3.5 h-3.5" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-base sm:text-lg font-black text-white group-hover:text-brandSky transition-colors tracking-tight font-headline leading-tight">
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                          Regional &bull; Trichy &amp; Chennai
+                        </div>
+                        <div className="text-sm font-black text-white font-headline tracking-tight leading-tight">
                           +91 94891 60011
                         </div>
-                        <div className="text-[11px] sm:text-[11.5px] text-slate-400 group-hover:text-slate-300 transition-colors truncate mt-0.5">
-                          Trichy & Chennai Regional Centres
-                        </div>
-                      </div>
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] border border-white/10 group-hover:bg-brandSky group-hover:border-sky-300 flex items-center justify-center text-slate-300 group-hover:text-white transition-all shrink-0 shadow-inner group-hover:scale-105">
-                        <PhoneCall className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
+                    <span className="w-7 h-7 rounded-full bg-white/[0.06] group-hover:bg-brandSky flex items-center justify-center text-slate-300 group-hover:text-white transition-colors shrink-0">
+                      <PhoneCall className="w-3.5 h-3.5" />
+                    </span>
                   </a>
 
-                  {/* Card 3: Dubai Liaison & International Patients */}
+                  {/* Card 3: Dubai / International Desk */}
                   <a
                     href="tel:+971507253105"
-                    className="relative block overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900/90 via-[#1b1338]/85 to-slate-900/90 border border-white/10 hover:border-purple-400/60 p-3.5 sm:p-4 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_8px_25px_rgba(168,85,247,0.25)] transition-all duration-300 group"
+                    className="flex items-center justify-between gap-3 p-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-indigo-400/40 transition-all group"
                   >
-                    {/* Ambient glow in corner */}
-                    <div className="pointer-events-none absolute -right-6 -bottom-6 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 group-hover:scale-125 transition-all duration-500"></div>
-
-                    {/* Top Metadata Pill Row */}
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-400/30 text-[10px] font-extrabold uppercase tracking-wider text-purple-300">
-                        <Globe className="w-3 h-3 text-purple-300" />
-                        International Patients
-                      </span>
-                      <span className="text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tracking-wider flex items-center gap-1">
-                        🇦🇪 Dubai Desk
-                      </span>
-                    </div>
-
-                    {/* Content Row */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-purple-800 text-white flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(147,51,234,0.4)] group-hover:scale-105 group-hover:shadow-[0_6px_18px_rgba(147,51,234,0.55)] transition-all">
-                        <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <Globe className="w-3.5 h-3.5" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-base sm:text-lg font-black text-white group-hover:text-purple-300 transition-colors tracking-tight font-headline leading-tight">
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                          International &bull; Dubai UAE
+                        </div>
+                        <div className="text-sm font-black text-white font-headline tracking-tight leading-tight">
                           +971 50725 3105
                         </div>
-                        <div className="text-[11px] sm:text-[11.5px] text-slate-400 group-hover:text-slate-300 transition-colors truncate mt-0.5">
-                          Dubai Healthcare City Liaison Office
-                        </div>
-                      </div>
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] border border-white/10 group-hover:bg-purple-600 group-hover:border-purple-300 flex items-center justify-center text-slate-300 group-hover:text-white transition-all shrink-0 shadow-inner group-hover:scale-105">
-                        <PhoneCall className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
-                  </a>
-                </div>
-              </div>
-
-              {/* Primary Book Appointment CTA Button - High-Impact Glowing Radiant Pill */}
-              <div className="mt-6 mb-2">
-                <div className="relative group">
-                  {/* Atmospheric neon aura glow */}
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-brandSky via-[#198BC8] to-brandBlue rounded-2xl blur-md opacity-60 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-                  <Link
-                    to="/contact"
-                    onClick={handleLinkClick}
-                    className="relative w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brandSky via-[#198BC8] to-brandBlue hover:from-[#25a9ea] hover:via-[#1da0e0] hover:to-[#2853A4] text-white flex items-center justify-between border border-white/25 shadow-[0_4px_22px_rgba(30,151,212,0.45)] hover:shadow-[0_6px_28px_rgba(30,151,212,0.65)] active:scale-[0.98] transition-all overflow-hidden"
-                  >
-                    {/* Shimmer sweep effect */}
-                    <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform ease-out pointer-events-none"></div>
-
-                    <div className="flex items-center gap-3 relative z-10">
-                      <span className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] group-hover:scale-105 group-hover:rotate-3 transition-transform">
-                        <Calendar className="w-5 h-5 text-white" />
-                      </span>
-                      <div className="text-left">
-                        <span className="block font-headline font-black text-[14.5px] sm:text-[15.5px] tracking-wider uppercase text-white drop-shadow-sm leading-tight">
-                          Book Appointment
-                        </span>
-                        <span className="block text-[10.5px] font-medium text-sky-100/90 tracking-wide mt-0.5">
-                          Instant Online Slot Confirmation
-                        </span>
-                      </div>
-                    </div>
-
-                    <span className="relative z-10 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center group-hover:bg-white group-hover:text-brandBlue text-white transition-all shrink-0 group-hover:translate-x-0.5 shadow-sm">
-                      <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                    <span className="w-7 h-7 rounded-full bg-white/[0.06] group-hover:bg-indigo-500 flex items-center justify-center text-slate-300 group-hover:text-white transition-colors shrink-0">
+                      <PhoneCall className="w-3.5 h-3.5" />
                     </span>
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
@@ -2394,105 +2379,113 @@ export default function Header() {
 
           {/* ───────── SCREEN: MEDICAL SERVICES (Submenu Level 1 - Animated GIFs) ───────── */}
           {currentScreen === 'services' && (
-            <div className="jerush-mobile-screen space-y-1.5">
+            <div className="jerush-mobile-screen space-y-2.5 pt-1">
               <button
                 onClick={() => pushNav('services-dental')}
-                className="w-full flex items-center justify-between py-3.5 text-left font-headline font-semibold text-[15px] text-slate-200 hover:text-brandSky group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] hover:border-brandSky/45 text-left transition-all group"
               >
                 <span className="flex items-center gap-3">
-                  <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+                  <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_10px_rgba(30,151,212,0.3)] overflow-hidden shrink-0">
                     <img src="/gifs/dental-care.gif" alt="Dental Treatments" className="w-full h-full object-cover scale-110" />
                   </span>
                   <div>
-                    <span className="block text-[15px] font-semibold text-white group-hover:text-brandSky transition-colors">Dental Treatments</span>
-                    <span className="text-[11px] font-medium text-sky-300">Clinical Departments & Procedures</span>
+                    <span className="block text-[14.5px] font-headline font-bold text-white group-hover:text-brandSky transition-colors">Dental Treatments</span>
+                    <span className="text-[11px] font-medium text-sky-300">Specialised Departments &amp; Procedures</span>
                   </div>
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
+                <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
+                </span>
               </button>
 
               <button
                 onClick={() => pushNav('services-skin')}
-                className="w-full flex items-center justify-between py-3.5 text-left font-headline font-semibold text-[15px] text-slate-200 hover:text-brandSky group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] hover:border-brandSky/45 text-left transition-all group"
               >
                 <span className="flex items-center gap-3">
-                  <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+                  <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_10px_rgba(30,151,212,0.3)] overflow-hidden shrink-0">
                     <img src="/gifs/cosmetic.gif" alt="Skin & Laser Treatments" className="w-full h-full object-cover scale-110" />
                   </span>
                   <div>
-                    <span className="block text-[15px] font-semibold text-white group-hover:text-brandSky transition-colors">Skin & Laser Treatments</span>
-                    <span className="text-[11px] font-medium text-sky-300">8 Departments • 41 Procedures</span>
+                    <span className="block text-[14.5px] font-headline font-bold text-white group-hover:text-brandSky transition-colors">Skin &amp; Laser Treatments</span>
+                    <span className="text-[11px] font-medium text-sky-300">8 Departments &bull; 41 Procedures</span>
                   </div>
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
+                <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-brandSky flex items-center justify-center transition-colors shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white transition-colors" />
+                </span>
               </button>
 
               <button
                 onClick={() => pushNav('services-hair')}
-                className="w-full flex items-center justify-between py-3.5 text-left font-headline font-semibold text-[15px] text-slate-200 hover:text-brandSky group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] hover:border-amber-400/45 text-left transition-all group"
               >
                 <span className="flex items-center gap-3">
-                  <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950 border border-amber-400/60 shadow-[0_0_8px_rgba(245,158,11,0.35)] overflow-hidden shrink-0">
+                  <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-amber-400/60 shadow-[0_0_10px_rgba(245,158,11,0.3)] overflow-hidden shrink-0">
                     <img src="/gifs/hair.gif" alt="Hair Restoration" className="w-full h-full object-cover scale-110" />
                   </span>
                   <div>
-                    <span className="block text-[15px] font-semibold text-white group-hover:text-brandSky transition-colors">Hair Restoration</span>
-                    <span className="text-[11px] font-medium text-amber-300">3 Departments • 12 Procedures</span>
+                    <span className="block text-[14.5px] font-headline font-bold text-white group-hover:text-amber-300 transition-colors">Hair Restoration</span>
+                    <span className="text-[11px] font-medium text-amber-300">3 Departments &bull; 12 Procedures</span>
                   </div>
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
+                <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-amber-500 flex items-center justify-center transition-colors shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 text-amber-300 group-hover:text-white transition-colors" />
+                </span>
               </button>
 
               <button
                 onClick={() => pushNav('services-body')}
-                className="w-full flex items-center justify-between py-3.5 text-left font-headline font-semibold text-[15px] text-slate-200 hover:text-brandSky group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] hover:border-emerald-400/45 text-left transition-all group"
               >
                 <span className="flex items-center gap-3">
-                  <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-slate-950 border border-emerald-400/60 shadow-[0_0_8px_rgba(16,185,129,0.35)] overflow-hidden shrink-0">
+                  <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-emerald-400/60 shadow-[0_0_10px_rgba(16,185,129,0.3)] overflow-hidden shrink-0">
                     <img src="/gifs/body-reduction.gif" alt="Body Contouring & Wellness" className="w-full h-full object-cover scale-110" />
                   </span>
                   <div>
-                    <span className="block text-[15px] font-semibold text-white group-hover:text-brandSky transition-colors">Body Contouring & Wellness</span>
-                    <span className="text-[11px] font-medium text-emerald-300">3 Departments • 8 Procedures</span>
+                    <span className="block text-[14.5px] font-headline font-bold text-white group-hover:text-emerald-300 transition-colors">Body Contouring &amp; Wellness</span>
+                    <span className="text-[11px] font-medium text-emerald-300">3 Departments &bull; 8 Procedures</span>
                   </div>
                 </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
+                <span className="w-6 h-6 rounded-full bg-white/[0.07] group-hover:bg-emerald-500 flex items-center justify-center transition-colors shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 text-emerald-300 group-hover:text-white transition-colors" />
+                </span>
               </button>
 
-              <Link
-                to="/treatments"
-                onClick={handleLinkClick}
-                className="w-full flex items-center justify-between py-3.5 text-left font-headline font-bold text-[15px] text-brandSky hover:text-white group mt-2 pt-3.5 border-t border-white/10 transition-colors"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-brandSky shrink-0">
-                    <Sparkles className="w-4 h-4 text-brandSky" />
-                  </span>
+              <div className="pt-2 border-t border-white/10">
+                <Link
+                  to="/treatments"
+                  onClick={handleLinkClick}
+                  className="w-full py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white font-headline font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-white/15 backdrop-blur-md transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-brandSky" />
                   <span>Explore All Medical Treatments</span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-brandSky group-hover:translate-x-0.5 transition-all" />
-              </Link>
+                  <ChevronRight className="w-3.5 h-3.5 text-brandSky" />
+                </Link>
+              </div>
             </div>
           )}
 
           {/* ───────── SCREEN: DENTAL TREATMENTS (All 12 Clinical Categories!) ───────── */}
           {currentScreen === 'services-dental' && (
             <div className="jerush-mobile-screen py-1">
-              {/* Department Header Banner */}
-              <div className="flex items-center gap-3 mb-3.5 p-3 rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-white border border-sky-100">
-                <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+              {/* Department Header Banner (Unified Dark Glass Design) */}
+              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-gradient-to-r from-white/[0.09] via-white/[0.06] to-sky-500/[0.08] border border-white/15 backdrop-blur-md shadow-[0_6px_20px_rgba(2,6,23,0.3)]">
+                <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_10px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
                   <img src="/gifs/dental-care.gif" alt="Dental Care" className="w-full h-full object-cover scale-110" />
                 </span>
-                <div>
-                  <h4 className="font-headline font-bold text-sm text-[#0E2752] uppercase tracking-wide">
+                <div className="min-w-0">
+                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide leading-snug">
                     Dental Treatments
                   </h4>
-                  <p className="text-[11px] text-slate-500 font-medium">Specialized Departments & Clinical Procedures</p>
+                  <p className="text-[11px] text-slate-300 font-medium mt-0.5 leading-snug">
+                    Specialised Departments &amp; Clinical Procedures
+                  </p>
                 </div>
               </div>
 
               {/* Kids Dentistry / Pedodontics */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/kids-dentistry"
                   onClick={handleLinkClick}
@@ -2508,14 +2501,14 @@ export default function Header() {
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
                   {renderMobileTreatmentItem('/dental-care/kids-dentistry/pediatric-dental-care', 'Pediatric Care', 'pediatric-dental-care.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/pedo-extractions', 'Pedo Extractions', 'pedo-extractions.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/pit-fissure-sealants', 'Pit & Fissure Sealants', 'pit-fissure-sealants.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/habit-breaking-appliances', 'Habit Appliances', 'habit-breaking-appliances.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/pedo-extractions', 'Pedo Extractions', 'wisdom-tooth.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/pit-fissure-sealants', 'Pit & Fissure Sealants', 'tooth-colored-fillings.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/kids-dentistry/habit-breaking-appliances', 'Habit Appliances', 'clear-aligner.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Cosmetic Dentistry */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/cosmetic-dentistry"
                   onClick={handleLinkClick}
@@ -2530,15 +2523,15 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/smile-designing', 'Smile Designing', 'smile-designing.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/smile-designing', 'Smile Designing', 'veneers.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/veneers-and-laminates', 'Veneers & Laminates', 'veneers.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/tooth-jewellery', 'Tooth Jewellery', 'tooth-jewellery.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/full-mouth-rehabilitation', 'Full Mouth Rehab', 'full-mouth-rehabilitation.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/tooth-jewellery', 'Tooth Jewellery', 'tooth-colored-fillings.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/cosmetic-dentistry/full-mouth-rehabilitation', 'Full Mouth Rehab', 'dental-crown-bridge.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Orthodontic Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/orthodontic-care"
                   onClick={handleLinkClick}
@@ -2553,16 +2546,14 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/orthodontic-care/clear-aligners-jerushaligne', 'Jerushaligne Aligners', 'clear-aligner.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/orthodontic-care/clear-aligners-jerushaligne', 'Jerushaligne Clear Aligners', 'clear-aligner.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/orthodontic-care/metal-braces', 'Metal Braces', 'metal-braces.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/orthodontic-care/ceramic-braces', 'Ceramic Braces', 'ceramic-braces.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/orthodontic-care/lingual-braces', 'Lingual Braces', 'lingual-braces.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/orthodontic-care/self-ligating-braces', 'Self-Ligating Braces', 'ligating-braces.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Prosthodontic Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/prosthodontic-care"
                   onClick={handleLinkClick}
@@ -2581,13 +2572,11 @@ export default function Header() {
                   {renderMobileTreatmentItem('/dental-care/prosthodontic-care/dental-crowns-bridges', 'Crowns & Bridges', 'dental-crown-bridge.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/prosthodontic-care/removable-partial-dentures', 'Removable Partials', 'denture.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/prosthodontic-care/fixed-partial-dentures', 'Fixed Partials', 'fixed-partial-dentures.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/prosthodontic-care/metal-post-core', 'Metal Post & Core', 'teeth-post-core.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/prosthodontic-care/fibre-post-core', 'Fibre Post & Core', 'teeth-post-core.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Endodontic Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/endodontic-care"
                   onClick={handleLinkClick}
@@ -2609,7 +2598,7 @@ export default function Header() {
               </div>
 
               {/* Geriatric Dentistry */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/geriatric-dentistry"
                   onClick={handleLinkClick}
@@ -2630,7 +2619,7 @@ export default function Header() {
               </div>
 
               {/* Periodontal / Gum Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/periodontal-gum-care"
                   onClick={handleLinkClick}
@@ -2648,12 +2637,12 @@ export default function Header() {
                   {renderMobileTreatmentItem('/dental-care/periodontal-gum-care/scaling-and-curettage', 'Deep Scaling & Curettage', 'deep-teeth-cleaning.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/periodontal-gum-care/flap-surgery', 'Flap Surgery', 'gum-surgery.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/periodontal-gum-care/bone-tissue-grafting', 'Bone Grafting', 'gum-grafting.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/periodontal-gum-care/crown-lengthening', 'Crown Lengthening', 'crown-lengthening.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/periodontal-gum-care/crown-lengthening', 'Crown Lengthening', 'gum-surgery.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Oral & Maxillofacial Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/oral-maxillofacial-care"
                   onClick={handleLinkClick}
@@ -2662,7 +2651,7 @@ export default function Header() {
                   <div className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brandSky group-hover/hdr:scale-125 transition-transform"></span>
                     <h5 className="font-headline font-bold text-xs uppercase tracking-wider text-slate-200 group-hover/hdr:text-brandSky transition-colors">
-                      Oral & Maxillofacial Care
+                      Oral &amp; Maxillofacial Care
                     </h5>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
@@ -2676,7 +2665,7 @@ export default function Header() {
               </div>
 
               {/* Oral Medicine */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/oral-medicine"
                   onClick={handleLinkClick}
@@ -2691,7 +2680,7 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/oral-medicine/oral-disease-management', 'Disease Management', 'pediatric-dental-care.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/oral-medicine/oral-disease-management', 'Disease Management', 'gum-disease.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/oral-medicine/oral-health-evaluation', 'Oral Health Evaluation', 'pediatric-dental-care.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/oral-medicine/precancerous-lesion-management', 'Precancerous Lesions', 'oral-cancer-screen.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/oral-medicine/oral-pathology-screening', 'Pathology Screening', 'oral-cancer-screen.webp', 'dental', handleLinkClick)}
@@ -2699,7 +2688,7 @@ export default function Header() {
               </div>
 
               {/* Dental Radiology */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/radiology"
                   onClick={handleLinkClick}
@@ -2714,15 +2703,15 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/radiology/cbct-3d', 'CBCT 3D Cone Beam', 'cbct-3d.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/opg', 'OPG Panoramic X-Ray', 'opg.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo Views', 'cephalo-frontal-view.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/water-s-view', 'Water’s Sinus View', 'water-s-view.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/cbct-3d', 'CBCT 3D Cone Beam', 'jaw-surgery.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/opg', 'OPG Panoramic X-Ray', 'dental-implant.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo Views', 'jaw-surgery.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/water-s-view', 'Water’s Sinus View', 'cleft-lip-palate.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* TMJ Care */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/tmj-care"
                   onClick={handleLinkClick}
@@ -2737,14 +2726,14 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/tmj-care/tmj-diagnosis-treatment', 'TMJ Diagnosis & Treatment', 'soft-splints.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/tmj-care/night-guards', 'Night Guards', 'night-guards.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/tmj-care/botox-treatment', 'Botox Treatment', 'botox-treatment.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/tmj-care/tmj-diagnosis-treatment', 'TMJ Diagnosis & Treatment', 'jaw-surgery.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/tmj-care/tmj-appliances', 'TMJ Appliances', 'clear-aligner.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/tmj-care/botox-treatment', 'Botox Treatment', 'jaw-surgery.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
               {/* Community Dentistry */}
-              <div className="mb-3.5">
+              <div className="mb-4">
                 <Link
                   to="/dental-care/community-dentistry"
                   onClick={handleLinkClick}
@@ -2759,9 +2748,9 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/community-dentistry/dental-health-camps', 'Dental Health Camps', 'dental-health-camps.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/community-dentistry/dental-health-camps', 'Dental Health Camps', 'deep-teeth-cleaning.webp', 'dental', handleLinkClick)}
                   {renderMobileTreatmentItem('/dental-care/community-dentistry/oral-cancer-screening', 'Oral Cancer Screening', 'oral-cancer-screen.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/community-dentistry/oral-health-care', 'Community Oral Care', 'oral-health-care.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/community-dentistry/oral-health-care', 'Community Oral Care', 'tooth-colored-fillings.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
@@ -2783,15 +2772,15 @@ export default function Header() {
           {currentScreen === 'services-skin' && (
             <div className="jerush-mobile-screen py-1">
               {/* Department Header Banner */}
-              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-white/[0.07] border border-white/10 backdrop-blur-md">
-                <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-gradient-to-r from-white/[0.09] via-white/[0.06] to-sky-500/[0.08] border border-white/15 backdrop-blur-md shadow-[0_6px_20px_rgba(2,6,23,0.3)]">
+                <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_10px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
                   <img src="/gifs/cosmetic.gif" alt="Skin & Laser" className="w-full h-full object-cover scale-110" />
                 </span>
-                <div>
-                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide">
-                    Skin & Laser Treatments
+                <div className="min-w-0">
+                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide leading-snug">
+                    Skin &amp; Laser Treatments
                   </h4>
-                  <p className="text-[11px] text-slate-400 font-medium">Cosmetic Dermatology & Advanced Laser Technology</p>
+                  <p className="text-[11px] text-slate-300 font-medium mt-0.5 leading-snug">Cosmetic Dermatology &amp; Advanced Laser Technology</p>
                 </div>
               </div>
 
@@ -2937,15 +2926,15 @@ export default function Header() {
           {currentScreen === 'services-hair' && (
             <div className="jerush-mobile-screen py-1">
               {/* Department Header Banner */}
-              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-white/[0.07] border border-white/10 backdrop-blur-md">
-                <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-gradient-to-r from-white/[0.09] via-white/[0.06] to-amber-500/[0.08] border border-white/15 backdrop-blur-md shadow-[0_6px_20px_rgba(2,6,23,0.3)]">
+                <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-amber-400/60 shadow-[0_0_10px_rgba(245,158,11,0.35)] overflow-hidden shrink-0">
                   <img src="/gifs/hair.gif" alt="Hair Restoration" className="w-full h-full object-cover scale-110" />
                 </span>
-                <div>
-                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide">
+                <div className="min-w-0">
+                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide leading-snug">
                     Hair Restoration
                   </h4>
-                  <p className="text-[11px] text-slate-400 font-medium">Transplants, Regenerative Therapies & Scalp Care</p>
+                  <p className="text-[11px] text-slate-300 font-medium mt-0.5 leading-snug">Transplants, Regenerative Therapies &amp; Scalp Care</p>
                 </div>
               </div>
 
@@ -3014,15 +3003,15 @@ export default function Header() {
           {currentScreen === 'services-body' && (
             <div className="jerush-mobile-screen py-1">
               {/* Department Header Banner */}
-              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-white/[0.07] border border-white/10 backdrop-blur-md">
-                <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-slate-950 border border-brandSky/60 shadow-[0_0_8px_rgba(30,151,212,0.35)] overflow-hidden shrink-0">
+              <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-gradient-to-r from-white/[0.09] via-white/[0.06] to-emerald-500/[0.08] border border-white/15 backdrop-blur-md shadow-[0_6px_20px_rgba(2,6,23,0.3)]">
+                <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 border border-emerald-400/60 shadow-[0_0_10px_rgba(16,185,129,0.35)] overflow-hidden shrink-0">
                   <img src="/gifs/body-reduction.gif" alt="Body Contouring" className="w-full h-full object-cover scale-110" />
                 </span>
-                <div>
-                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide">
-                    Body Contouring & Wellness
+                <div className="min-w-0">
+                  <h4 className="font-headline font-bold text-sm text-white uppercase tracking-wide leading-snug">
+                    Body Contouring &amp; Wellness
                   </h4>
-                  <p className="text-[11px] text-slate-400 font-medium">Non-Invasive Sculpting & Pelvic Rehabilitation</p>
+                  <p className="text-[11px] text-slate-300 font-medium mt-0.5 leading-snug">Non-Invasive Sculpting &amp; Pelvic Rehabilitation</p>
                 </div>
               </div>
 
@@ -3093,6 +3082,9 @@ export default function Header() {
                   Hair Regrowth Cases
                 </Link>
                 <Link to="/events" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
+                  Jerush Events &amp; Celebrations
+                </Link>
+                <Link to="/events" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Hospital Facilities
                 </Link>
 
@@ -3105,6 +3097,32 @@ export default function Header() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Sticky Bottom Book Appointment Footer Inside Mobile Drawer */}
+        <div className="px-4 sm:px-5 py-3 border-t border-white/10 bg-[#071324]/95 backdrop-blur-xl shrink-0">
+          <Link
+            to="/contact"
+            onClick={handleLinkClick}
+            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brandSky via-[#198BC8] to-brandBlue hover:from-[#25a9ea] hover:to-[#2853A4] text-white flex items-center justify-between border border-white/20 shadow-[0_6px_22px_rgba(30,151,212,0.38)] active:scale-[0.98] transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-lg bg-white/20 border border-white/25 flex items-center justify-center shrink-0">
+                <Calendar className="w-4 h-4 text-white" />
+              </span>
+              <div className="text-left">
+                <span className="block font-headline font-black text-[13.5px] tracking-wider uppercase text-white leading-tight">
+                  Book Appointment
+                </span>
+                <span className="block text-[10px] font-medium text-sky-100/90 mt-0.5">
+                  Instant Online Confirmation
+                </span>
+              </div>
+            </div>
+            <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:translate-x-0.5 transition-transform">
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+            </span>
+          </Link>
         </div>
       </div>
     </div>
