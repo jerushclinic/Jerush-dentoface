@@ -12,6 +12,9 @@ export default function TreatmentSectionNav({ tabs, activeSection, activeTab, on
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const canScrollLeftRef = useRef(false);
+  const canScrollRightRef = useRef(false);
+  const isScrolledRef = useRef(false);
 
   // Normalize current active ID in case caller passed string, object, or activeTab
   const currentActiveId =
@@ -25,8 +28,17 @@ export default function TreatmentSectionNav({ tabs, activeSection, activeTab, on
     if (!el) return;
 
     const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 6);
-    setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 6);
+    const nextLeft = scrollLeft > 6;
+    const nextRight = scrollLeft < scrollWidth - clientWidth - 6;
+
+    if (nextLeft !== canScrollLeftRef.current) {
+      canScrollLeftRef.current = nextLeft;
+      setCanScrollLeft(nextLeft);
+    }
+    if (nextRight !== canScrollRightRef.current) {
+      canScrollRightRef.current = nextRight;
+      setCanScrollRight(nextRight);
+    }
   }, []);
 
   // Monitor scroll and window resize
@@ -36,10 +48,20 @@ export default function TreatmentSectionNav({ tabs, activeSection, activeTab, on
 
     checkScrollState();
     el.addEventListener('scroll', checkScrollState, { passive: true });
-    window.addEventListener('resize', checkScrollState);
+    window.addEventListener('resize', checkScrollState, { passive: true });
 
+    let ticking = false;
     const handleWindowScroll = () => {
-      setIsScrolled(window.scrollY > 160);
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const nextScrolled = window.scrollY > 160;
+        if (nextScrolled !== isScrolledRef.current) {
+          isScrolledRef.current = nextScrolled;
+          setIsScrolled(nextScrolled);
+        }
+        ticking = false;
+      });
     };
     window.addEventListener('scroll', handleWindowScroll, { passive: true });
 
@@ -108,10 +130,10 @@ export default function TreatmentSectionNav({ tabs, activeSection, activeTab, on
 
   return (
     <div
-      className={`jerush-sticky-subnav py-2.5 sm:py-3 z-30 transition-all duration-300 ${
+      className={`jerush-sticky-subnav py-2.5 sm:py-3 z-30 transition-shadow duration-300 ${
         isScrolled
-          ? 'bg-white/95 backdrop-blur-xl border-y border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)]'
-          : 'bg-white/90 backdrop-blur-md border-y border-slate-200/70 shadow-xs'
+          ? 'bg-white/[0.98] border-y border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)]'
+          : 'bg-white/[0.96] border-y border-slate-200/70 shadow-xs'
       }`}
     >
       <div className="max-w-7xl mx-auto px-2 sm:px-6 relative">

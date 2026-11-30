@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import HeroSection from '../components/home/HeroSection.jsx';
 import UpcomingEventsSection from '../components/home/UpcomingEventsSection.jsx';
 import WelcomeSection from '../components/home/WelcomeSection.jsx';
@@ -53,11 +52,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-    >
+    <div className="w-full">
       {/* Hero section rendered at true 100% viewport height with zero vertical offset */}
       <HeroSection />
 
@@ -105,6 +100,6 @@ export default function HomePage() {
       <SectionReveal>
         <ContactSection />
       </SectionReveal>
-    </motion.div>
+    </div>
   );
 }

@@ -48,25 +48,20 @@ h1, h2,
   line-height: 1.4 !important;
 }
 
-/* Doctor Card Portrait Rendering & Anti-Aliasing (eliminates subpixel shimmering/glitching) */
+/* Doctor Card Portrait Rendering & Anti-Aliasing (promotes GPU layer only when interacting to save VRAM) */
 .jerush-doctor-card {
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  isolation: isolate;
+  contain: layout style;
 }
 
 .jerush-doctor-card img,
 .jerush-doctor-modal-img {
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  image-rendering: -webkit-optimize-contrast;
+  -webkit-backface-visibility: hidden;
   image-rendering: auto;
-  will-change: transform;
 }
 
 .jerush-doctor-card:hover img {
+  will-change: transform;
   transform: scale(1.05) translateZ(0);
   -webkit-transform: scale(1.05) translateZ(0);
 }
@@ -2019,6 +2014,8 @@ html {
   margin-top: 0 !important;
   padding-top: 0 !important;
   width: 100%;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -2026,6 +2023,7 @@ body {
   position: static !important;
   margin-top: 0 !important;
   width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .boxed_wrapper {
@@ -4125,12 +4123,12 @@ span.wpcf7-not-valid-tip {
     padding-top: 110px !important;
   }
 
-  /* Solid header background on mobile for non-home pages */
+  /* Solid crisp header background on mobile for non-home pages (matches desktop zero-blur scroll speed) */
   .jerush-header.non-home-header {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.6) !important;
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.75) !important;
   }
 
   /* Ensure elements inside non-home-header are visible and not transparent on mobile */
@@ -4197,8 +4195,40 @@ span.wpcf7-not-valid-tip {
 }
 
 .marquee-row-1:hover .animate-marquee-left,
-.marquee-row-2:hover .animate-marquee-right {
-  animation-play-state: paused;
+.marquee-row-2:hover .animate-marquee-right,
+.marquee-paused .animate-marquee-left,
+.marquee-paused .animate-marquee-right {
+  animation-play-state: paused !important;
+}
+
+.marquee-paused .animate-marquee-left,
+.marquee-paused .animate-marquee-right {
+  will-change: auto;
+}
+
+/* Safe GPU Blur Cap for Mobile, Tablet & Integrated GPUs (keeps visual ambience with fraction of VRAM fill-rate) */
+@media (max-width: 1024px) {
+  .blur-3xl,
+  .blur-\[90px\],
+  .blur-\[100px\],
+  .blur-\[110px\],
+  .blur-\[120px\],
+  .blur-\[130px\],
+  .blur-\[140px\] {
+    filter: blur(28px) !important;
+    will-change: auto !important;
+  }
+}
+
+/* Reduced Motion Respect for Accessibility & Ultra-Low-Power Modes */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+    will-change: auto !important;
+  }
 }
 
 /* Hide default password reveal eye icon in Edge & Chrome */

@@ -11,16 +11,25 @@ export default function WelcomeSection() {
 
   return (
     <section id="jerush-about-welcome" className="w-full py-16 lg:py-20 bg-slate-50 font-body relative overflow-hidden text-left">
-      {/* Decorative Background Elements */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brandSky/5 rounded-full blur-3xl pointer-events-none -mr-40 -mt-20"></div>
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brandBlue/5 rounded-full blur-3xl pointer-events-none -ml-60 -mb-40"></div>
+      {/* Decorative Background Elements (zero-blur radial gradients) */}
+      <div
+        className="absolute -top-20 -right-40 w-[440px] h-[440px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute -bottom-40 -left-40 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+      />
       <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:30px_30px]"></div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Column: Stylized Doctor Image and Floating Glass Badge */}
+          {/* Left Column: Stylized Doctor Image */}
           <div className="lg:col-span-5 relative flex justify-center">
-            <div className="absolute -inset-4 bg-gradient-to-tr from-brandBlue/10 to-brandSky/10 rounded-[2.5rem] blur-2xl opacity-75 pointer-events-none"></div>
+            <div
+              className="absolute -inset-6 rounded-[3rem] opacity-75 pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.12) 0%, transparent 72%)' }}
+            />
 
             <div className="relative w-full max-w-md min-h-[560px] rounded-[2rem] lg:rounded-tl-[80px] lg:rounded-br-[80px] overflow-hidden shadow-2xl border border-slate-100 bg-white p-3 group">
               <div className="w-full h-full rounded-[1.5rem] lg:rounded-tl-[70px] lg:rounded-br-[70px] overflow-hidden relative">
@@ -29,6 +38,7 @@ export default function WelcomeSection() {
                   alt="Dr. Bladbin & Dr. Binila - Directors"
                   className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-40"></div>
               </div>

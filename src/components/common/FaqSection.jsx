@@ -110,9 +110,15 @@ export default function FaqSection() {
 
   return (
     <section className="w-full py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/30 relative overflow-hidden text-left border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
-      {/* Decorative Blur Elements */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brandSky/5 rounded-full blur-3xl pointer-events-none -mr-40 -mt-20"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-brandBlue/5 rounded-full blur-3xl pointer-events-none -ml-40 -mb-20"></div>
+      {/* Decorative ambient glows (zero-blur radial gradients) */}
+      <div
+        className="absolute -top-20 -right-40 w-[440px] h-[440px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute -bottom-20 -left-40 w-[440px] h-[440px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         

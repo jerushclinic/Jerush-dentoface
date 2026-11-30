@@ -6,8 +6,10 @@ import DoctorCard from '../common/DoctorCard';
 export default function DoctorsTeam({ doctors }) {
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [localDoctors, setLocalDoctors] = useState([]);
+  const sectionRef = useRef(null);
   const containerRef = useRef(null);
   const isPausedRef = useRef(false);
+  const isInViewRef = useRef(false);
 
   useEffect(() => {
     if (doctors) {
@@ -63,24 +65,42 @@ export default function DoctorsTeam({ doctors }) {
     }
   }, []);
 
-  // Auto-scroll on ALL devices — every 5 seconds, pause on hover or touch
+  // Auto-scroll ONLY when section is visible and tab is active (prevents offscreen layout/scroll churn)
   useEffect(() => {
+    const el = sectionRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isInViewRef.current = Boolean(entry?.isIntersecting);
+            },
+            { rootMargin: '150px 0px' }
+          )
+        : null;
+    if (observer && el) observer.observe(el);
+
     const timer = setInterval(() => {
-      if (!isPausedRef.current) {
+      if (isInViewRef.current && !isPausedRef.current && !document.hidden) {
         scrollNext();
       }
     }, 5000);
-    return () => clearInterval(timer);
+    return () => {
+      if (observer) observer.disconnect();
+      clearInterval(timer);
+    };
   }, [scrollNext]);
 
   const handleMouseEnter = () => { isPausedRef.current = true; };
   const handleMouseLeave = () => { isPausedRef.current = false; };
 
   return (
-    <section id="jerush-doctors" className="w-full py-16 lg:py-20 bg-white font-body relative overflow-hidden text-left">
+    <section ref={sectionRef} id="jerush-doctors" className="w-full py-16 lg:py-20 bg-white font-body relative overflow-hidden text-left">
 
-      {/* Decorative gradients */}
-      <div className="absolute top-0 left-0 w-[300px] h-[300px] bg-brandBlue/5 rounded-full blur-3xl pointer-events-none"></div>
+      {/* Decorative gradients (zero-blur radial gradient) */}
+      <div
+        className="absolute -top-20 -left-20 w-[380px] h-[380px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}

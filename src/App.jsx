@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, useLocation, Routes, Route } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import Header from './layout/Header.jsx';
 import Footer from './layout/Footer.jsx';
 import BackToTop from './layout/BackToTop.jsx';
 import FloatingActions from './layout/FloatingActions.jsx';
 import AppRoutes from './routes/AppRoutes.jsx';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext.jsx';
-import AdminRoutes from './admin/routes/AdminRoutes.jsx';
+
+const AdminRoutes = lazy(() => import('./admin/routes/AdminRoutes.jsx'));
+
+const AdminFallback = () => (
+  <div className="min-h-screen w-full flex items-center justify-center bg-slate-950">
+    <div className="w-8 h-8 rounded-full border-2 border-brandSky/30 border-t-brandSky animate-spin" />
+  </div>
+);
 
 function AppContent() {
   const location = useLocation();
@@ -46,9 +53,11 @@ function AppContent() {
   if (isAdmin) {
     return (
       <AdminAuthProvider>
-        <Routes>
-          <Route path="/admin/*" element={<AdminRoutes />} />
-        </Routes>
+        <Suspense fallback={<AdminFallback />}>
+          <Routes>
+            <Route path="/admin/*" element={<AdminRoutes />} />
+          </Routes>
+        </Suspense>
       </AdminAuthProvider>
     );
   }
@@ -84,10 +93,12 @@ import ScrollToTop from './components/common/ScrollToTop.jsx';
 
 function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <AppContent />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <AppContent />
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

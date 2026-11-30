@@ -63,10 +63,19 @@ export default function BlogPreviewSection({ blogs }) {
 
   return (
     <section id="blog-preview" className="w-full py-20 lg:py-28 bg-gradient-to-b from-slate-50/60 via-white to-slate-50/40 text-slate-800 font-body relative overflow-hidden text-left">
-      {/* Decorative ambient background glows */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-brandSky/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/2 -right-32 w-96 h-96 bg-brandBlue/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-brandSky/5 rounded-full blur-[90px] pointer-events-none" />
+      {/* Decorative ambient background glows (zero-blur radial gradients) */}
+      <div
+        className="absolute -top-32 -left-32 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.11) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute top-1/2 -right-32 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.11) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-0 left-1/3 w-80 h-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
@@ -171,6 +180,7 @@ export default function BlogPreviewSection({ blogs }) {
                       src={featuredImage}
                       alt={blog.title}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
                       onError={(e) => {
                         e.target.src = '/images/jerush-banner1.webp';

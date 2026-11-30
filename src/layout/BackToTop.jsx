@@ -1,33 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 
 export default function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const isVisibleRef = useRef(false);
+  const progressCircleRef = useRef(null);
 
   useEffect(() => {
     let ticking = false;
 
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollY = window.scrollY;
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const scrollY = window.scrollY;
+        const nextVisible = scrollY > 400;
 
-          // Toggle visibility
-          setIsVisible(scrollY > 400);
+        if (nextVisible !== isVisibleRef.current) {
+          isVisibleRef.current = nextVisible;
+          setIsVisible(nextVisible);
+        }
 
-          // Calculate scroll progress percentage (throttled)
+        // Direct DOM update on strokeDashoffset avoids React re-renders during scroll
+        if (progressCircleRef.current && nextVisible) {
           const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
           if (totalHeight > 0) {
-            const progress = (scrollY / totalHeight) * 100;
-            setScrollProgress(prev => Math.abs(prev - progress) > 0.5 ? progress : prev);
+            const progress = Math.min(100, Math.max(0, (scrollY / totalHeight) * 100));
+            progressCircleRef.current.style.strokeDashoffset = String(119.38 - (119.38 * progress) / 100);
           }
+        }
 
-          ticking = false;
-        });
-        ticking = true;
-      }
+        ticking = false;
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -67,6 +72,7 @@ export default function BackToTop() {
             />
             {/* Progress circle */}
             <circle
+              ref={progressCircleRef}
               cx="22"
               cy="22"
               r="19"
@@ -74,7 +80,7 @@ export default function BackToTop() {
               stroke="#38bdf8"
               strokeWidth="2.5"
               strokeDasharray={119.38}
-              strokeDashoffset={119.38 - (119.38 * scrollProgress) / 100}
+              strokeDashoffset={119.38}
               strokeLinecap="round"
               className="jerush-back-to-top-ring"
             />

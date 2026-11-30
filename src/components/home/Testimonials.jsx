@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Play, Star, X } from 'lucide-react';
 
 const ROW_1_CARDS = [
@@ -174,6 +174,38 @@ const parseVideoLink = (url, type) => {
 export default function Testimonials({ reviews = [] }) {
   const [activeVideoId, setActiveVideoId] = useState(null);
   const [activeInstaReelId, setActiveInstaReelId] = useState(null);
+  const [marqueeRunning, setMarqueeRunning] = useState(false);
+  const sectionRef = useRef(null);
+
+  // Pause infinite marquee CSS animations when section is scrolled out of view or tab hidden
+  useEffect(() => {
+    const el = sectionRef.current;
+    let inViewport = false;
+    const syncRunning = () => setMarqueeRunning(inViewport && !document.hidden);
+
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inViewport = Boolean(entry?.isIntersecting);
+              syncRunning();
+            },
+            { rootMargin: '250px 0px' }
+          )
+        : null;
+
+    if (observer && el) observer.observe(el);
+    else {
+      inViewport = true;
+      syncRunning();
+    }
+
+    document.addEventListener('visibilitychange', syncRunning);
+    return () => {
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', syncRunning);
+    };
+  }, []);
 
   const openVideo = (videoId) => {
     setActiveVideoId(videoId);
@@ -293,15 +325,13 @@ export default function Testimonials({ reviews = [] }) {
     const uniqueKey = `${prefix}-${card.id}`;
     if (card.type === 'text') {
       return (
-        <div key={uniqueKey} className="w-[230px] h-[400px] bg-gradient-to-br from-[#f0f7ff] via-[#e8f4fd] to-[#dbeeff] border border-brandSky/15 hover:border-brandSky/35 rounded-2xl p-5 shrink-0 flex flex-col justify-between shadow-[0_8px_30px_-10px_rgba(14,165,233,0.15)] hover:shadow-[0_15px_40px_-8px_rgba(14,165,233,0.25)] transition-all duration-300 relative overflow-hidden">
-          {/* Subtle decorative glow */}
-          <div className="absolute -top-12 -right-12 w-24 h-24 bg-brandSky/8 rounded-full blur-2xl pointer-events-none"></div>
+        <div key={uniqueKey} className="w-[230px] h-[400px] bg-gradient-to-br from-[#f0f7ff] via-[#e8f4fd] to-[#dbeeff] border border-brandSky/15 hover:border-brandSky/35 rounded-2xl p-5 shrink-0 flex flex-col justify-between shadow-[0_8px_30px_-10px_rgba(14,165,233,0.15)] hover:shadow-[0_15px_40px_-8px_rgba(14,165,233,0.25)] transition-colors duration-300 relative overflow-hidden">
           <div className="flex-grow flex flex-col justify-between h-full relative z-10">
             <div className="flex-1 flex flex-col">
               <div className="flex items-center gap-2.5 mb-3">
                 <div className="w-11 h-11 rounded-full overflow-hidden border border-white bg-slate-100 shrink-0 select-none shadow-sm">
                   {card.image ? (
-                    <img src={card.image} alt={card.name} className="w-full h-full object-cover" />
+                    <img src={card.image} alt={card.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-tr from-brandBlue to-brandSky flex items-center justify-center text-white text-xs font-extrabold font-headline">
                       {card.name.charAt(0)}
@@ -357,7 +387,7 @@ export default function Testimonials({ reviews = [] }) {
 
           {/* Portrait Video/Image Container */}
           <div className="flex-grow w-full overflow-hidden bg-slate-950 relative rounded-xl border border-blue-100/10">
-            <img src={card.thumbnail} alt={card.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <img src={card.thumbnail} alt={card.title} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/30 transition-colors duration-300 flex items-center justify-center">
               <span className="w-11 h-11 rounded-full bg-white/95 text-brandBlue flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 duration-300">
                 <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
@@ -378,9 +408,9 @@ export default function Testimonials({ reviews = [] }) {
 
     if (card.type === 'photo') {
       return (
-        <div key={uniqueKey} className="w-[230px] h-[400px] bg-white border border-slate-200/90 rounded-2xl overflow-hidden shrink-0 flex flex-col justify-between shadow-sm hover:shadow-md transition-all group p-1.5">
+        <div key={uniqueKey} className="w-[230px] h-[400px] bg-white border border-slate-200/90 rounded-2xl overflow-hidden shrink-0 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow group p-1.5">
           <div className="flex-grow w-full overflow-hidden relative rounded-xl shrink-0 bg-slate-100">
-            <img src={card.image} alt={card.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <img src={card.image} alt={card.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent z-10"></div>
             <div className="absolute bottom-2.5 inset-x-3 z-20 text-left">
               <span className="text-[8px] text-brandSky font-extrabold uppercase tracking-widest block">{card.treatment}</span>
@@ -399,10 +429,16 @@ export default function Testimonials({ reviews = [] }) {
   };
 
   return (
-    <section id="testimonials" className="w-full py-16 lg:py-20 bg-slate-50 text-slate-800 font-body relative overflow-hidden text-left border-t border-slate-100">
-      {/* Decorative glows */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brandSky/5 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-brandBlue/5 rounded-full blur-3xl pointer-events-none"></div>
+    <section ref={sectionRef} id="testimonials" className="w-full py-16 lg:py-20 bg-slate-50 text-slate-800 font-body relative overflow-hidden text-left border-t border-slate-100">
+      {/* Decorative glows (zero-blur radial gradients) */}
+      <div
+        className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute -bottom-20 -left-20 w-[440px] h-[440px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
@@ -427,8 +463,8 @@ export default function Testimonials({ reviews = [] }) {
           </p>
         </div>
 
-        {/* Infinite Scrolling Marquee Container */}
-        <div className="space-y-6 overflow-hidden py-4 select-none">
+        {/* Infinite Scrolling Marquee Container (pauses automatically when scrolled offscreen) */}
+        <div className={`space-y-6 overflow-hidden py-4 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}>
           {/* Row 1: Right to Left */}
           <div className="marquee-row-1 relative flex overflow-hidden">
             <div className="animate-marquee-left flex gap-6 pr-6">

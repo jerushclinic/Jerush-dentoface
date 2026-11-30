@@ -7,25 +7,20 @@ export default function DoctorCard({ doctor, onClick, className = '' }) {
   return (
     <div
       onClick={onClick}
-      className={`jerush-doctor-card group relative bg-white rounded-3xl p-5 border border-slate-200/70 hover:border-brandSky/40 shadow-[0_4px_20px_rgba(40,83,164,0.05)] hover:shadow-[0_16px_36px_rgba(40,83,164,0.11)] hover:-translate-y-1 transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden cursor-pointer ${className}`}
+      className={`jerush-doctor-card group relative bg-white rounded-3xl p-5 border border-slate-200/70 hover:border-brandSky/40 shadow-[0_4px_20px_rgba(40,83,164,0.05)] hover:shadow-[0_16px_36px_rgba(40,83,164,0.11)] hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-300 ease-out flex flex-col justify-between overflow-hidden cursor-pointer ${className}`}
     >
       {/* Soft atmospheric blue glow in top corner */}
-      <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-sky-100/50 group-hover:bg-gradient-to-br group-hover:from-brandBlue/15 group-hover:to-brandSky/25 group-hover:scale-125 transition-all duration-500 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-sky-100/50 group-hover:bg-gradient-to-br group-hover:from-brandBlue/15 group-hover:to-brandSky/25 group-hover:scale-125 transition-transform duration-500 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col">
         {/* Clean Photo Container — no floating badges or icons over face */}
-        <div className="aspect-[4/5] rounded-2xl overflow-hidden mb-4 bg-slate-100/70 relative border border-slate-200/50 isolate transform-gpu [contain:paint]">
+        <div className="aspect-[4/5] rounded-2xl overflow-hidden mb-4 bg-slate-100/70 relative border border-slate-200/50">
           <img
             src={doctor.image || doctor.fallbackImg}
             alt={doctor.name}
-            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105 transform-gpu [transform:translateZ(0)] [backface-visibility:hidden] will-change-transform"
-            style={{
-              transform: 'translateZ(0)',
-              WebkitBackfaceVisibility: 'hidden',
-              backfaceVisibility: 'hidden',
-              imageRendering: 'auto'
-            }}
+            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
+            decoding="async"
             onError={(e) => {
               if (doctor.fallbackImg && e.target.src !== doctor.fallbackImg) {
                 e.target.src = doctor.fallbackImg;

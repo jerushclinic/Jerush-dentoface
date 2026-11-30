@@ -190,9 +190,15 @@ export default function TreatmentAppointmentForm({
           {/* Right Column: Clean Gradient Form Card */}
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#071324] via-[#0E2752] to-[#071324] text-white border border-white/15 shadow-2xl shadow-slate-900/25 overflow-hidden">
-              {/* Ambient Glows */}
-              <div className="absolute -top-16 -right-16 w-52 h-52 bg-brandSky/20 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-16 -left-16 w-52 h-52 bg-brandBlue/35 rounded-full blur-3xl pointer-events-none" />
+              {/* Ambient Glows (zero-blur radial gradients) */}
+              <div
+                className="absolute -top-16 -right-16 w-60 h-60 rounded-full pointer-events-none"
+                style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.22) 0%, transparent 70%)' }}
+              />
+              <div
+                className="absolute -bottom-16 -left-16 w-60 h-60 rounded-full pointer-events-none"
+                style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.35) 0%, transparent 70%)' }}
+              />
 
               <div className="relative z-10 text-left">
                 {/* Form Header - Clean and free of unwanted pills */}

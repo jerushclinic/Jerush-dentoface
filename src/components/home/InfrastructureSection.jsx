@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 const INFRASTRUCTURE_ITEMS = [
   {
     number: '01',
-    title: 'Inpatient & Outpatient Facilities',
+    title: 'Modern Outpatient Facilities',
     image: '/images/infrastructure/ip-op-facilities.webp'
   },
   {
@@ -14,8 +14,8 @@ const INFRASTRUCTURE_ITEMS = [
   },
   {
     number: '03',
-    title: 'Inpatient Suites',
-    image: '/images/infrastructure/bed-facility.webp'
+    title: 'Sterile Operatory Suites',
+    image: '/images/infrastructure/sterile-operatory-suites.webp'
   },
   {
     number: '04',
@@ -27,9 +27,15 @@ const INFRASTRUCTURE_ITEMS = [
 export default function InfrastructureSection() {
   return (
     <section id="clinical-infrastructure" className="w-full py-16 sm:py-20 lg:py-24 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 relative overflow-hidden transition-colors duration-300 text-left">
-      {/* Subtle ambient lighting glows with GPU layer promotion */}
-      <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-brandSky/6 rounded-full blur-[90px] pointer-events-none -mr-40 transform-gpu will-change-transform"></div>
-      <div className="absolute bottom-1/4 left-0 w-[500px] h-[500px] bg-brandBlue/6 rounded-full blur-[90px] pointer-events-none -ml-40 transform-gpu will-change-transform"></div>
+      {/* Subtle ambient lighting glows (zero-blur radial gradients for low-GPU speed) */}
+      <div
+        className="absolute top-1/4 -right-40 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.09) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-1/4 -left-40 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.09) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -79,7 +85,7 @@ export default function InfrastructureSection() {
                 height="1000"
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 will-change-transform"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
 
               {/* Enhanced Crystal-Clear Gradient Scrim */}

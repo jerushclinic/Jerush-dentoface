@@ -23,9 +23,15 @@ export default function DentalAppointmentBanner({
     <section className={`w-full py-10 px-4 sm:px-6 lg:px-8 font-body select-none ${className}`}>
       <div className="max-w-7xl mx-auto relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#071324] via-[#0E2752] to-[#071324] border border-white/10 shadow-[0_20px_50px_rgba(7,19,36,0.5)]">
 
-        {/* Background Decorative Lighting & Mesh Effects */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-brandSky/15 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-brandBlue/25 rounded-full blur-[120px] pointer-events-none" />
+        {/* Background Decorative Lighting & Mesh Effects (zero-blur radial gradients) */}
+        <div
+          className="absolute -top-24 -left-24 w-96 h-96 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.18) 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.28) 0%, transparent 70%)' }}
+        />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.15)_0%,transparent_70%)] pointer-events-none" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center p-6 sm:p-10 lg:p-14">
@@ -129,11 +135,16 @@ export default function DentalAppointmentBanner({
             className="lg:col-span-5 relative flex items-center justify-center lg:justify-end mt-4 lg:mt-0"
           >
             {/* Glowing Backdrop Circle */}
-            <div className="absolute w-64 h-64 sm:w-80 sm:h-80 bg-gradient-to-tr from-brandSky/30 to-brandBlue/40 rounded-full blur-3xl pointer-events-none" />
+            <div
+              className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.28) 0%, rgba(40,83,164,0.25) 45%, transparent 72%)' }}
+            />
 
             <img
               src={imageSrc}
               alt={imageAlt}
+              loading="lazy"
+              decoding="async"
               className="relative z-10 w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[460px] object-contain drop-shadow-[0_15px_35px_rgba(0,0,0,0.6)] transform hover:scale-[1.02] transition-transform duration-500"
             />
           </motion.div>

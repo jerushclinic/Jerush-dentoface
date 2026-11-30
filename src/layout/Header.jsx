@@ -333,24 +333,40 @@ export default function Header() {
   const [selectedLang, setSelectedLang] = useState('en');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isNavHidden, setIsNavHidden] = useState(false);
+  const isScrolledRef = useRef(false);
+  const isNavHiddenRef = useRef(false);
   const lastScrollY = useRef(0);
   const headerRef = useRef(null);
 
-  // Dynamically measure header and topbar heights and set CSS variables
+  // Dynamically measure header and topbar heights and set CSS variables cleanly (without thrashing mid-scroll)
   useEffect(() => {
+    let prevHeaderH = -1;
+    let prevTopbarH = -1;
+    let measureRaf = 0;
+
     const updateHeaderHeights = () => {
-      if (headerRef.current) {
-        const height = headerRef.current.offsetHeight;
-        document.documentElement.style.setProperty('--header-height', `${height}px`);
-      }
-      const topbarEl = document.querySelector('.jerush-topbar');
-      if (topbarEl && window.innerWidth >= 1280) {
-        const measured = topbarEl.offsetHeight;
-        const topbarHeight = measured > 10 ? measured : 44;
-        document.documentElement.style.setProperty('--topbar-height', `${topbarHeight}px`);
-      } else {
-        document.documentElement.style.setProperty('--topbar-height', '0px');
-      }
+      if (measureRaf) return;
+      measureRaf = window.requestAnimationFrame(() => {
+        measureRaf = 0;
+        if (headerRef.current) {
+          const height = Math.round(headerRef.current.offsetHeight);
+          if (height > 0 && height !== prevHeaderH) {
+            prevHeaderH = height;
+            document.documentElement.style.setProperty('--header-height', `${height}px`);
+          }
+        }
+        const topbarEl = document.querySelector('.jerush-topbar');
+        const nextTopbarH =
+          topbarEl && window.innerWidth >= 1280
+            ? topbarEl.offsetHeight > 10
+              ? Math.round(topbarEl.offsetHeight)
+              : 44
+            : 0;
+        if (nextTopbarH !== prevTopbarH) {
+          prevTopbarH = nextTopbarH;
+          document.documentElement.style.setProperty('--topbar-height', `${nextTopbarH}px`);
+        }
+      });
     };
 
     updateHeaderHeights();
@@ -362,9 +378,10 @@ export default function Header() {
       const topbarEl = document.querySelector('.jerush-topbar');
       if (topbarEl) resizeObserver.observe(topbarEl);
     }
-    window.addEventListener('resize', updateHeaderHeights);
+    window.addEventListener('resize', updateHeaderHeights, { passive: true });
 
     return () => {
+      if (measureRaf) window.cancelAnimationFrame(measureRaf);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', updateHeaderHeights);
     };
@@ -373,7 +390,7 @@ export default function Header() {
   // Desktop Megamenu Category tabs state
   const [aboutActiveTab, setAboutActiveTab] = useState('about-legacy');
   const [treatmentsActiveTab, setTreatmentsActiveTab] = useState('dental-services');
-  const [galleryActiveTab, setGalleryActiveTab] = useState('gallery-cases');
+  const [galleryActiveTab, setGalleryActiveTab] = useState('gallery-media');
   const [activeHoverMenu, setActiveHoverMenu] = useState(null);
   const hoverTimeoutRef = useRef(null);
 
@@ -416,6 +433,7 @@ export default function Header() {
   // Listen for programmatic subnav scroll events to immediately hide header
   useEffect(() => {
     const handleHideNav = () => {
+      isNavHiddenRef.current = true;
       setIsNavHidden(true);
       document.documentElement.classList.add('nav-hidden');
     };
@@ -430,19 +448,21 @@ export default function Header() {
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          const safeScrollY = Math.max(0, currentScrollY);
+          const safeScrollY = Math.max(0, window.scrollY);
 
-          // Scrolled state: main navbar turns fixed & solid white when past top contact bar
-          if (safeScrollY > 40) {
-            setIsScrolled(true);
-          } else {
-            setIsScrolled(false);
+          // Scrolled state: update React state ONLY when boolean crosses threshold
+          const nextScrolled = safeScrollY > 40;
+          if (nextScrolled !== isScrolledRef.current) {
+            isScrolledRef.current = nextScrolled;
+            setIsScrolled(nextScrolled);
           }
 
           // If mobile menu is open, keep navbar visible
           if (isMobileMenuOpen) {
-            setIsNavHidden(false);
+            if (isNavHiddenRef.current) {
+              isNavHiddenRef.current = false;
+              setIsNavHidden(false);
+            }
             lastScrollY.current = safeScrollY;
             ticking = false;
             return;
@@ -450,12 +470,18 @@ export default function Header() {
 
           // When near the top of the page, always show navbar
           if (safeScrollY <= 60) {
-            setIsNavHidden(false);
+            if (isNavHiddenRef.current) {
+              isNavHiddenRef.current = false;
+              setIsNavHidden(false);
+            }
             lastScrollY.current = safeScrollY;
           } else {
             // If programmatic subnav scrolling is active, maintain hidden header
             if (window.__jerush_subnav_scrolling) {
-              setIsNavHidden(true);
+              if (!isNavHiddenRef.current) {
+                isNavHiddenRef.current = true;
+                setIsNavHidden(true);
+              }
               lastScrollY.current = safeScrollY;
               ticking = false;
               return;
@@ -467,15 +493,21 @@ export default function Header() {
 
             // Scroll down: hide navbar smoothly once past banner threshold
             if (scrollDelta > 8 && safeScrollY > 90) {
-              setIsNavHidden(true);
+              if (!isNavHiddenRef.current) {
+                isNavHiddenRef.current = true;
+                setIsNavHidden(true);
+                setActiveHoverMenu(null);
+                setLangDropdownOpen(false);
+                setMobileLangOpen(false);
+              }
               lastScrollY.current = safeScrollY;
-              setActiveHoverMenu(null);
-              setLangDropdownOpen(false);
-              setMobileLangOpen(false);
             }
             // Scroll up: reveal navbar smoothly unless bouncing at page bottom
             else if (scrollDelta < -6 && !isNearBottom) {
-              setIsNavHidden(false);
+              if (isNavHiddenRef.current) {
+                isNavHiddenRef.current = false;
+                setIsNavHidden(false);
+              }
               lastScrollY.current = safeScrollY;
             }
           }
@@ -506,7 +538,7 @@ export default function Header() {
         setIsMobileMenuOpen(false);
       }
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
@@ -514,6 +546,8 @@ export default function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
     resetNav();
+    isScrolledRef.current = false;
+    isNavHiddenRef.current = false;
     setIsScrolled(false);
     setIsNavHidden(false);
     setActiveHoverMenu(null);
@@ -959,7 +993,9 @@ export default function Header() {
                                   <li><Link to="/about/milestones-legacy" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Milestones & Legacy</Link></li>
                                   <li><Link to="/technologies" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Advanced Technologies</Link></li>
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Modern Facilities</Link></li>
+                                  {/* Temporarily disabled for future re-enable
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Precision Diagnostics</Link></li>
+                                  */}
                                 </ul>
                               </div>
 
@@ -978,9 +1014,11 @@ export default function Header() {
                                 <h5 className="font-headline font-bold text-sm text-primary mb-3 pb-2 border-b border-slate-200/80">Doctors & Team</h5>
                                 <ul className="space-y-2">
                                   <li><Link to="/find-doctors" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Find Doctors</Link></li>
+                                  {/* Temporarily disabled for future re-enable
                                   <li><Link to="/meet-our-team" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Clinical & Support Team</Link></li>
                                   <li><Link to="/careers" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Careers at Jerush</Link></li>
                                   <li><Link to="/events" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Events & Seminars</Link></li>
+                                  */}
                                 </ul>
                               </div>
 
@@ -1226,7 +1264,7 @@ export default function Header() {
                                     <ul>
                                       <li>{renderDentalIconItem('/dental-care/radiology/cbct-3d', 'CBCT 3D Cone Beam Imaging', 'cbct-3d.webp', handleLinkClick)}</li>
                                       <li>{renderDentalIconItem('/dental-care/radiology/opg', 'OPG Panoramic Digital X-Ray', 'opg.webp', handleLinkClick)}</li>
-                                      <li>{renderDentalIconItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo & Sinus Views', 'cephalo-frontal-view.webp', handleLinkClick)}</li>
+                                      <li>{renderDentalIconItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo Frontal View', 'cephalo-frontal-view.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
@@ -1554,6 +1592,7 @@ export default function Header() {
                         <div className="jerush-megamenu-inner">
                           {/* Left Sidebar Categories */}
                           <div className="jerush-megamenu-sidebar">
+                            {/* Temporarily disabled Transformations tab for future re-enable
                             <button
                               className={`jerush-category-tab ${galleryActiveTab === 'gallery-cases' ? 'active' : ''}`}
                               onMouseEnter={() => setGalleryActiveTab('gallery-cases')}
@@ -1561,6 +1600,7 @@ export default function Header() {
                               Transformations
                               <span className="jerush-tab-arrow"></span>
                             </button>
+                            */}
                             <button
                               className={`jerush-category-tab ${galleryActiveTab === 'gallery-media' ? 'active' : ''}`}
                               onMouseEnter={() => setGalleryActiveTab('gallery-media')}
@@ -1579,7 +1619,7 @@ export default function Header() {
 
                           {/* Right Content Panel */}
                           <div className="jerush-megamenu-content">
-                            {/* Transformations Pane */}
+                            {/* Temporarily disabled Transformations Pane for future re-enable
                             <div className={`jerush-megamenu-pane ${galleryActiveTab === 'gallery-cases' ? 'active' : ''}`}>
                               <h4 className="jerush-pane-title">Before & After Results</h4>
                               <div className="jerush-grid-3cols">
@@ -1599,6 +1639,7 @@ export default function Header() {
                                 </div>
                               </div>
                             </div>
+                            */}
 
                             {/* Media & Tours Pane */}
                             <div className={`jerush-megamenu-pane ${galleryActiveTab === 'gallery-media' ? 'active' : ''}`}>
@@ -1615,9 +1656,12 @@ export default function Header() {
                                   <h5>Celebrations & Events</h5>
                                   <ul>
                                     <li><Link to="/events" state={{ reset: Date.now() }} onClick={handleLinkClick} className="font-semibold text-brandBlue">Jerush Events & Celebrations</Link></li>
+                                    {/* Temporarily disabled for future re-enable
                                     <li><Link to="/events" onClick={handleLinkClick}>Flagship Exhibitions</Link></li>
+                                    */}
                                   </ul>
                                 </div>
+                                {/* Temporarily disabled Community & Outreach for future re-enable
                                 <div className="jerush-grid-column">
                                   <h5>Community & Outreach</h5>
                                   <ul>
@@ -1625,6 +1669,7 @@ export default function Header() {
                                     <li><Link to="/events" onClick={handleLinkClick}>Wellness Seminars</Link></li>
                                   </ul>
                                 </div>
+                                */}
                               </div>
                             </div>
 
@@ -1636,7 +1681,9 @@ export default function Header() {
                                   <h5>Direct Reviews</h5>
                                   <ul>
                                     <li><Link to="/video-testimonials" onClick={handleLinkClick}>Video Testimonials</Link></li>
+                                    {/* Temporarily disabled for future re-enable
                                     <li><Link to="/smile-transformations" onClick={handleLinkClick}>Photo Stories</Link></li>
+                                    */}
                                   </ul>
                                 </div>
                                 <div className="jerush-grid-column">
@@ -1676,15 +1723,17 @@ export default function Header() {
                 </Link>
               </div>
 
-              {/* Desktop Right Wing (4 Tabs): Medical Insights, Careers, Jerush Events, Contact Us */}
+              {/* Desktop Right Wing: Careers, Medical Tourism, Contact Us (Medical Insights temporarily disabled) */}
               <div className="hidden xl:flex jerush-nav-wing jerush-nav-wing-right">
                 <nav className="jerush-nav" aria-label="Main Navigation Right Wing" onMouseLeave={handleMenuLeave}>
                   <ul className="jerush-nav-list">
+                    {/* Temporarily disabled Medical Insights for future re-enable
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
                       <NavLink to="/blog" className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
                         Medical Insights
                       </NavLink>
                     </li>
+                    */}
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
                       <NavLink to="/careers" className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
                         Careers
@@ -1931,8 +1980,9 @@ export default function Header() {
                     { to: '/', label: 'Home', icon: Home, end: true },
                     { to: '/medical-tourism', label: 'Medical Tourism', icon: Plane },
                     { to: '/find-doctors', label: 'Find Doctors', icon: Users },
-                    { to: '/meet-our-team', label: 'Clinical Team', icon: Sparkles },
-                    { to: '/blog', label: 'Medical Insights', icon: BookOpen },
+                    // Temporarily disabled for future re-enable
+                    // { to: '/meet-our-team', label: 'Clinical Team', icon: Sparkles },
+                    // { to: '/blog', label: 'Medical Insights', icon: BookOpen },
                     { to: '/careers', label: 'Careers', icon: Briefcase }
                   ].map((navItem) => {
                     const ItemIcon = navItem.icon;
@@ -2231,6 +2281,7 @@ export default function Header() {
                   <div className="text-xs text-brandSky font-medium mt-0.5">Chief Executive Officer</div>
                 </Link>
 
+                {/* Temporarily disabled for future re-enable
                 <Link
                   to="/meet-our-team"
                   onClick={handleLinkClick}
@@ -2239,8 +2290,10 @@ export default function Header() {
                   <div>Specialist Faculty</div>
                   <div className="text-xs text-brandSky font-medium mt-0.5">Clinical Leadership</div>
                 </Link>
+                */}
               </div>
 
+              {/* Temporarily disabled for future re-enable
               <div className="mt-6 pt-3.5 border-t border-white/10">
                 <Link
                   to="/meet-our-team"
@@ -2251,6 +2304,7 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
+              */}
             </div>
           )}
 
@@ -2285,6 +2339,7 @@ export default function Header() {
                   <div className="text-xs text-slate-400 mt-0.5">Transplants & Bio-PRP</div>
                 </Link>
 
+                {/* Temporarily disabled for future re-enable
                 <Link
                   to="/meet-our-team"
                   onClick={handleLinkClick}
@@ -2293,6 +2348,7 @@ export default function Header() {
                   <div>Clinical Care Team</div>
                   <div className="text-xs text-slate-400 mt-0.5">4 Regional Centres</div>
                 </Link>
+                */}
               </div>
 
               <div className="mt-6 pt-3.5 border-t border-white/10">
@@ -2703,10 +2759,9 @@ export default function Header() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/hdr:text-brandSky transition-colors" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/dental-care/radiology/cbct-3d', 'CBCT 3D Cone Beam', 'jaw-surgery.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/opg', 'OPG Panoramic X-Ray', 'dental-implant.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo Views', 'jaw-surgery.webp', 'dental', handleLinkClick)}
-                  {renderMobileTreatmentItem('/dental-care/radiology/water-s-view', 'Water’s Sinus View', 'cleft-lip-palate.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/cbct-3d', 'CBCT 3D Cone Beam Imaging', 'jaw-surgery.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/opg', 'OPG Panoramic Digital X-Ray', 'dental-implant.webp', 'dental', handleLinkClick)}
+                  {renderMobileTreatmentItem('/dental-care/radiology/cephalo-frontal-view', 'Cephalo Frontal View', 'jaw-surgery.webp', 'dental', handleLinkClick)}
                 </div>
               </div>
 
@@ -3064,23 +3119,29 @@ export default function Header() {
           {currentScreen === 'stories' && (
             <div className="jerush-mobile-screen py-2">
               <div className="grid grid-cols-2 gap-x-5 gap-y-3.5">
+                {/* Temporarily disabled Transformations & Community Outreach for future re-enable
                 <Link to="/smile-transformations" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Smile Transformations
                 </Link>
+                */}
                 <Link to="/video-testimonials" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Video Testimonials
                 </Link>
 
+                {/*
                 <Link to="/cosmetic-resurfacing" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Cosmetic Resurfacing
                 </Link>
+                */}
                 <Link to="/reviews" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Google Reviews Feed
                 </Link>
 
+                {/*
                 <Link to="/hair-regrowth-results" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Hair Regrowth Cases
                 </Link>
+                */}
                 <Link to="/events" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Jerush Events &amp; Celebrations
                 </Link>
@@ -3088,12 +3149,14 @@ export default function Header() {
                   Hospital Facilities
                 </Link>
 
+                {/*
                 <Link to="/body-contouring-cases" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Body Contouring Cases
                 </Link>
                 <Link to="/camps" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Community Outreach
                 </Link>
+                */}
               </div>
             </div>
           )}

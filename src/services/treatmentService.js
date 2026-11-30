@@ -1,25 +1,103 @@
 import { apiClient } from "./api";
 import { treatments } from "../data/treatments";
 
-const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v7';
+const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v8';
+const TREATMENTS_SIGNATURE_KEY = 'jerush_treatments_catalogue_sig_v8';
+const LEGACY_STORAGE_KEYS = [
+  'jerush_treatments_catalogue',
+  'jerush_treatments_catalogue_v1',
+  'jerush_treatments_catalogue_v2',
+  'jerush_treatments_catalogue_v3',
+  'jerush_treatments_catalogue_v4',
+  'jerush_treatments_catalogue_v5',
+  'jerush_treatments_catalogue_v6',
+  'jerush_treatments_catalogue_v7',
+];
+
+function computeCatalogueSignature(list) {
+  let hash = 2166136261;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const str = `${item.id}|${item.title}|${item.subcategory || ''}|${item.image || ''}|${item.desc || ''}`;
+    for (let j = 0; j < str.length; j++) {
+      hash ^= str.charCodeAt(j);
+      hash = Math.imul(hash, 16777619);
+    }
+  }
+  return `${list.length}:${(hash >>> 0).toString(36)}`;
+}
+
+const CANONICAL_SIGNATURE = computeCatalogueSignature(treatments);
+const CANONICAL_MAP = new Map(treatments.map(t => [t.id, t]));
+
+/**
+ * Merges canonical static catalogue entries with API records so newly added
+ * local entries and updated imagery/copy are never omitted or overwritten by stale rows.
+ */
+function mergeWithCanonical(sourceList) {
+  const sourceMap = new Map((sourceList || []).filter(Boolean).map(t => [t.id, t]));
+
+  const merged = treatments.map(canon => {
+    const remoteItem =
+      sourceMap.get(canon.id) ||
+      (canon.id === 'single-visit-root-canal-treatment' ? sourceMap.get('root-canal') : null);
+    if (!remoteItem) return canon;
+    return {
+      ...remoteItem,
+      ...canon,
+      id: canon.id,
+      title: canon.title,
+      subcategory: canon.subcategory || remoteItem.subcategory,
+      iconFile: canon.iconFile !== undefined ? canon.iconFile : remoteItem.iconFile,
+      image: canon.image || remoteItem.image,
+    };
+  });
+
+  const seenIds = new Set(merged.map(m => m.id));
+  for (const item of sourceList || []) {
+    if (!item || !item.id) continue;
+    if (item.id === 'root-canal' && seenIds.has('single-visit-root-canal-treatment')) continue;
+    if (!seenIds.has(item.id)) {
+      merged.push(item);
+      seenIds.add(item.id);
+    }
+  }
+
+  return merged;
+}
+
+function purgeLegacyCaches() {
+  LEGACY_STORAGE_KEYS.forEach(k => {
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
+}
 
 function getLocalTreatments() {
   try {
     // Purge legacy storage keys to ensure clients get updated catalogue & subcategories
-    ['jerush_treatments_catalogue', 'jerush_treatments_catalogue_v1', 'jerush_treatments_catalogue_v2', 'jerush_treatments_catalogue_v3', 'jerush_treatments_catalogue_v4', 'jerush_treatments_catalogue_v5', 'jerush_treatments_catalogue_v6'].forEach(k => {
-      try { localStorage.removeItem(k); } catch (e) {}
-    });
+    purgeLegacyCaches();
 
+    const savedSig = localStorage.getItem(TREATMENTS_SIGNATURE_KEY);
     const raw = localStorage.getItem(TREATMENTS_STORAGE_KEY);
     if (!raw) {
       localStorage.setItem(TREATMENTS_STORAGE_KEY, JSON.stringify(treatments));
+      localStorage.setItem(TREATMENTS_SIGNATURE_KEY, CANONICAL_SIGNATURE);
       return treatments;
     }
+
     const parsed = JSON.parse(raw);
+    const parsedIds = new Set(Array.isArray(parsed) ? parsed.map(t => t?.id) : []);
+    const hasMissingCanonical = treatments.some(t => !parsedIds.has(t.id));
     const hasMissingSubcategory = Array.isArray(parsed) && parsed.some(t => (t.id === 'single-visit-root-canal-treatment' || t.id === 'root-canal') && !t.subcategory);
-    if (!Array.isArray(parsed) || parsed.length < treatments.length || hasMissingSubcategory) {
-      localStorage.setItem(TREATMENTS_STORAGE_KEY, JSON.stringify(treatments));
-      return treatments;
+
+    if (!Array.isArray(parsed) || parsed.length < treatments.length || hasMissingSubcategory || hasMissingCanonical || savedSig !== CANONICAL_SIGNATURE) {
+      const customExtras = Array.isArray(parsed)
+        ? parsed.filter(t => t && t.id && !CANONICAL_MAP.has(t.id) && t.id !== 'root-canal')
+        : [];
+      const refreshed = customExtras.length > 0 ? [...treatments, ...customExtras] : treatments;
+      localStorage.setItem(TREATMENTS_STORAGE_KEY, JSON.stringify(refreshed));
+      localStorage.setItem(TREATMENTS_SIGNATURE_KEY, CANONICAL_SIGNATURE);
+      return refreshed;
     }
     return parsed;
   } catch (e) {
@@ -29,7 +107,9 @@ function getLocalTreatments() {
 
 function saveLocalTreatments(list) {
   try {
+    purgeLegacyCaches();
     localStorage.setItem(TREATMENTS_STORAGE_KEY, JSON.stringify(list));
+    localStorage.setItem(TREATMENTS_SIGNATURE_KEY, CANONICAL_SIGNATURE);
   } catch (e) {
     console.error("Failed writing treatments to localStorage:", e);
   }
@@ -39,46 +119,8 @@ export const treatmentService = {
   getTreatments: async () => {
     try {
       const apiData = await apiClient.get('/treatments.php');
-      const canonicalMap = new Map(treatments.map(t => [t.id, t]));
-
-      if (Array.isArray(apiData) && apiData.length >= treatments.length) {
-        const enrichedApiData = apiData.map(t => {
-          const canon = canonicalMap.get(t.id) || (t.id === 'root-canal' ? canonicalMap.get('single-visit-root-canal-treatment') : null);
-          return {
-            ...t,
-            id: (t.id === 'root-canal' && canon) ? 'single-visit-root-canal-treatment' : t.id,
-            title: canon ? canon.title : t.title,
-            subcategory: t.subcategory || canon?.subcategory,
-            iconFile: t.iconFile || canon?.iconFile,
-            image: t.image || canon?.image
-          };
-        });
-        saveLocalTreatments(enrichedApiData);
-        return enrichedApiData;
-      } else if (Array.isArray(apiData) && apiData.length > 0) {
-        const local = getLocalTreatments();
-        const apiMap = new Map(apiData.map(t => [t.id, t]));
-        const merged = local.map(t => {
-          const apiItem = apiMap.get(t.id) || (t.id === 'single-visit-root-canal-treatment' ? apiMap.get('root-canal') : null);
-          if (!apiItem) return t;
-          return {
-            ...t,
-            ...apiItem,
-            id: t.id,
-            title: t.title,
-            subcategory: apiItem.subcategory || t.subcategory,
-            iconFile: apiItem.iconFile || t.iconFile,
-            image: t.image || apiItem.image
-          };
-        });
-        apiData.forEach(t => {
-          if (t.id === 'root-canal' && merged.some(m => m.id === 'single-visit-root-canal-treatment')) {
-            return;
-          }
-          if (!merged.some(m => m.id === t.id)) {
-            merged.push(t);
-          }
-        });
+      if (Array.isArray(apiData) && apiData.length > 0) {
+        const merged = mergeWithCanonical(apiData);
         saveLocalTreatments(merged);
         return merged;
       }
@@ -97,14 +139,8 @@ export const treatmentService = {
   },
 
   getTreatmentById: async (id) => {
-    try {
-      const res = await apiClient.get(`/treatments.php?id=${id}`);
-      if (res && res.id) return res;
-    } catch (e) {
-      console.warn(`API failed or bypassed for treatment id ${id}:`, e);
-    }
-    
-    // Check local treatments list
+    // Check canonical & local treatments first so updated static entries and
+    // newly added procedures take precedence over stale backend seed rows.
     const list = getLocalTreatments();
     const cleanId = String(id).toLowerCase();
     const treatment = list.find(t => {
@@ -151,6 +187,17 @@ export const treatmentService = {
         (cleanId === 'fiber-post' && tid === 'fibre-post') ||
         (cleanId === 'post-core-fibre-post' && tid === 'fibre-post');
     });
+    if (treatment && CANONICAL_MAP.has(treatment.id)) {
+      return treatment;
+    }
+
+    try {
+      const res = await apiClient.get(`/treatments.php?id=${id}`);
+      if (res && res.id) return res;
+    } catch (e) {
+      console.warn(`API failed or bypassed for treatment id ${id}:`, e);
+    }
+
     if (treatment) return treatment;
 
     // Smart fallback for any new SEO treatment slug:

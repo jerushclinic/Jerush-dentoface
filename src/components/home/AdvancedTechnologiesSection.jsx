@@ -16,9 +16,15 @@ export default function AdvancedTechnologiesSection() {
       id="advanced-technologies"
       className="w-full py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white via-slate-50/70 to-white relative overflow-hidden font-body text-left select-none border-t border-slate-100"
     >
-      {/* Soft atmospheric ambient glows */}
-      <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-brandBlue/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-brandSky/5 rounded-full blur-[140px] pointer-events-none" />
+      {/* Soft atmospheric ambient glows (zero-blur radial gradients) */}
+      <div
+        className="absolute top-10 left-1/4 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-10 right-10 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
@@ -52,8 +58,9 @@ export default function AdvancedTechnologiesSection() {
               <img
                 src={tech.image}
                 alt={tech.title}
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108 will-change-transform"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108"
                 loading="lazy"
+                decoding="async"
               />
 
               {/* Blackish Bottom Fader Gradient Overlay */}

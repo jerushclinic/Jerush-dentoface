@@ -76,99 +76,107 @@ const REGIONAL_CENTRES = [
 
 // Doctor to Regional Hospital Centres Mapping
 const DOCTOR_CENTRES = {
-  // Dr. A. Bladbin (Chairman & Chief Maxillofacial Surgeon - All Centres, HQ Thuckalay - Kanyakumari)
+  // Dr. A. Bladbin (All 4 Regional Centres)
   1: ['thuckalay', 'chennai', 'trichy', 'dubai'],
-  // Dr. C. Binila Bladbin (Director & Oral Surgeon - Thuckalay - Kanyakumari HQ, Chennai, Dubai)
-  2: ['thuckalay', 'chennai', 'dubai'],
-  // Dr. Sherine Ponraj (Prosthodontist - Thuckalay - Kanyakumari & Trichy)
-  3: ['thuckalay', 'trichy'],
-  // Dr. S. Brindha (Prosthodontist & Implantologist - Thuckalay - Kanyakumari & Trichy)
-  4: ['thuckalay', 'trichy'],
-  // Dr. U. Nivedan (Dental Surgeon & Cosmetologist - Thuckalay - Kanyakumari & Chennai)
-  5: ['thuckalay', 'chennai'],
-  // Dr. V. Jasmin Shamili (Endodontist - Thuckalay - Kanyakumari & Chennai)
-  6: ['thuckalay', 'chennai'],
-  // Dr. C. J. Aishwarya (Dental Surgeon - Thuckalay - Kanyakumari HQ)
+  // Dr. C. Binila Bladbin (All 4 Regional Centres)
+  2: ['thuckalay', 'chennai', 'trichy', 'dubai'],
+  // Dr. Sherine Ponraj (Thuckalay HQ)
+  3: ['thuckalay'],
+  // Dr. S. Brindha (Chennai Centre)
+  4: ['chennai'],
+  // Dr. U. Nivedan / Nivedhan (Chennai Centre)
+  5: ['chennai'],
+  // Dr. V. Jasmin Shamili (Thuckalay HQ)
+  6: ['thuckalay'],
+  // Dr. C. J. Aishwarya (Thuckalay HQ)
   7: ['thuckalay'],
-  // Dr. L. V. Saru Padma (Aesthetic Medicine Specialist - Chennai & Thuckalay - Kanyakumari)
-  8: ['thuckalay', 'chennai'],
-  // Dr. S. Geetha Priya (Dental Surgeon & Regenerative Cosmetologist - Thuckalay - Kanyakumari & Trichy)
-  9: ['thuckalay', 'trichy'],
-  // Dr. T. Ameega Jolly (Cosmetologist - Thuckalay - Kanyakumari HQ)
+  // Dr. L. V. Saru Padma (Chennai Centre)
+  8: ['chennai'],
+  // Dr. S. Geetha Priya (Trichy Centre)
+  9: ['trichy'],
+  // Dr. T. Ameega Jolly (Thuckalay HQ)
   10: ['thuckalay'],
-  // Dr. S. Abiram Prasaanth (Dental Surgeon & Implantologist - Thuckalay - Kanyakumari & Trichy)
-  11: ['thuckalay', 'trichy'],
-  // Dr. A. Vijayalakshmi (Cosmetologist - Thuckalay - Kanyakumari HQ)
+  // Dr. S. Abiram Prasaanth (Chennai Centre)
+  11: ['chennai'],
+  // Dr. A. Vijayalakshmi (Thuckalay HQ)
   12: ['thuckalay'],
-  // Dr. R. Ranisha (Cosmetologist - Thuckalay - Kanyakumari HQ)
+  // Dr. R. Ranisha (Thuckalay HQ)
   13: ['thuckalay'],
-  // Dr. Priyadharshini (Dental Surgeon - Thuckalay - Kanyakumari HQ)
+  // Dr. Priyadharshini (Thuckalay HQ)
   14: ['thuckalay'],
-  // Dr. P. G. Suryambika (Dental Surgeon - Thuckalay - Kanyakumari HQ)
+  // Dr. P. G. Suryambika (Thuckalay HQ)
   15: ['thuckalay'],
-  // Dr. C. Monicka (Radiologist & Implantologist - Chennai Clinic Lead)
+  // Dr. C. Monicka (Chennai Centre)
   16: ['chennai'],
-  // Dr. E. S. Jincy (Resident Dental Surgeon - Jerush Dubai)
+  // Dr. E. S. Jincy (Dubai Centre)
   17: ['dubai']
 };
 
+const NAME_CENTRE_RULES = [
+  { match: (n) => n.includes('BLADBIN') && !n.includes('BINILA'), centres: ['thuckalay', 'chennai', 'trichy', 'dubai'] },
+  { match: (n) => n.includes('BINILA'), centres: ['thuckalay', 'chennai', 'trichy', 'dubai'] },
+  { match: (n) => n.includes('SHERINE'), centres: ['thuckalay'] },
+  { match: (n) => n.includes('JASMIN'), centres: ['thuckalay'] },
+  { match: (n) => n.includes('BRINDHA'), centres: ['chennai'] },
+  { match: (n) => n.includes('NIVEDAN') || n.includes('NIVETHAN') || n.includes('NIVEDHAN'), centres: ['chennai'] },
+  { match: (n) => n.includes('SARU') || n.includes('SAARU'), centres: ['chennai'] },
+  { match: (n) => n.includes('GEETHA'), centres: ['trichy'] },
+  { match: (n) => n.includes('ABIRAM'), centres: ['chennai'] },
+  { match: (n) => n.includes('NERANJANA') || n.includes('NIRANJANA'), centres: ['chennai'] },
+  { match: (n) => n.includes('MONICKA'), centres: ['chennai'] },
+  { match: (n) => n.includes('JINCY'), centres: ['dubai'] }
+];
+
 const getDoctorCentres = (doc) => {
   if (!doc) return ['thuckalay'];
-  
-  // Explicit branch string from backend if present
-  const branchStr = (doc.branch || doc.centre || doc.location || '').toLowerCase();
-  const res = new Set();
-  
-  if (branchStr) {
-    if (branchStr.includes('thuckalay') || branchStr.includes('kanyakumari')) res.add('thuckalay');
-    if (branchStr.includes('chennai')) res.add('chennai');
-    if (branchStr.includes('trichy')) res.add('trichy');
-    if (branchStr.includes('dubai') || branchStr.includes('uae')) res.add('dubai');
-  }
 
-  // Pre-configured mappings by ID
-  if (DOCTOR_CENTRES[doc.id]) {
-    DOCTOR_CENTRES[doc.id].forEach(c => res.add(c));
-  }
-
-  // Name based heuristics fallback
   const name = (doc.name || '').toUpperCase();
-  if (name.includes('BLADBIN') && !name.includes('BINILA')) {
-    return ['thuckalay', 'chennai', 'trichy', 'dubai'];
-  }
-  if (name.includes('BINILA')) {
-    return ['thuckalay', 'chennai', 'dubai'];
-  }
-  if (name.includes('MONICKA')) {
-    return ['chennai'];
-  }
-  if (name.includes('JINCY')) {
-    return ['dubai'];
-  }
-  if (name.includes('SHERINE') || name.includes('BRINDHA') || name.includes('GEETHA') || name.includes('ABIRAM')) {
-    return ['thuckalay', 'trichy'];
-  }
-  if (name.includes('NIVEDAN') || name.includes('NIVETHAN') || name.includes('JASMIN') || name.includes('SARU')) {
-    return ['thuckalay', 'chennai'];
+  const matchedRule = NAME_CENTRE_RULES.find((rule) => rule.match(name));
+  if (matchedRule) return matchedRule.centres;
+
+  if (DOCTOR_CENTRES[doc.id]) {
+    return DOCTOR_CENTRES[doc.id];
   }
 
-  if (res.size > 0) return Array.from(res);
+  const branchStr = (doc.branch || doc.centre || doc.location || '').toLowerCase();
+  const parsed = new Set();
+  if (branchStr) {
+    if (branchStr.includes('thuckalay') || branchStr.includes('kanyakumari')) parsed.add('thuckalay');
+    if (branchStr.includes('chennai')) parsed.add('chennai');
+    if (branchStr.includes('trichy')) parsed.add('trichy');
+    if (branchStr.includes('dubai') || branchStr.includes('uae')) parsed.add('dubai');
+  }
+  if (parsed.size > 0) return Array.from(parsed);
+
   return ['thuckalay'];
 };
 
-const getDoctorCentreBadge = (doc, currentActiveCentre) => {
-  if (currentActiveCentre === 'trichy') return 'Trichy Centre';
-  if (currentActiveCentre === 'chennai') return 'Chennai Centre';
-  if (currentActiveCentre === 'dubai') return 'Dubai Centre';
-  if (currentActiveCentre === 'thuckalay') return 'Thuckalay (HQ)';
+const CENTRE_SHORT_LABELS = {
+  thuckalay: 'Thuckalay (HQ)',
+  chennai: 'Chennai Centre',
+  trichy: 'Trichy Centre',
+  dubai: 'Dubai Centre'
+};
 
-  if (doc.id === 1) return 'All 4 Regional Centres';
-  if (doc.id === 2) return 'Thuckalay, Chennai & Dubai';
-  if (doc.id === 17) return 'Dubai Centre';
-  if (doc.id === 16) return 'Chennai Centre';
-  if (doc.id === 8 || doc.id === 5 || doc.id === 6) return 'Chennai & Thuckalay';
-  if (doc.id === 3 || doc.id === 4 || doc.id === 9 || doc.id === 11) return 'Thuckalay & Trichy';
-  return 'Thuckalay (HQ)';
+const CENTRE_COMPACT_NAMES = {
+  thuckalay: 'Thuckalay',
+  chennai: 'Chennai',
+  trichy: 'Trichy',
+  dubai: 'Dubai'
+};
+
+const getDoctorCentreBadge = (doc, currentActiveCentre) => {
+  if (CENTRE_SHORT_LABELS[currentActiveCentre]) {
+    return CENTRE_SHORT_LABELS[currentActiveCentre];
+  }
+
+  const centres = getDoctorCentres(doc);
+  if (centres.length === 4) return 'All 4 Regional Centres';
+  if (centres.length === 1) return CENTRE_SHORT_LABELS[centres[0]] || 'Thuckalay (HQ)';
+
+  const names = centres.map((c) => CENTRE_COMPACT_NAMES[c] || c);
+  if (names.length === 2) return `${names[0]} & ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
 };
 
 // Specialty Categories for Filtering (Dental / Hair / Skin / Body focus)
@@ -183,54 +191,49 @@ const SPECIALTY_CATEGORIES = [
   { id: 'endo', label: 'Endodontics (Root Canal)' }
 ];
 
-// Dedicated Transparent Cutout Images for All Specialists
-const DOCTOR_CUTOUTS = {
-  1: '/images/doctors/dr-bladbin-portrait.webp',
-  2: '/images/doctors/dr-binila-portrait.webp',
-  3: '/images/doctors/dr-sherine-ponraj-prosthodontist.webp',
-  4: '/images/doctors/brindha2.webp',
-  5: '/images/doctors/nivethan2.webp',
-  6: '/images/doctors/dr-jasmin-endodontist.webp',
-  7: '/images/doctors/aishwarya2.webp',
-  8: '/images/doctors/saaru2.webp',
-  9: '/images/doctors/geetha-priya2.webp',
-  10: '/images/doctors/ameega2.webp',
-  11: '/images/doctors/abiram2.webp',
-  12: '/images/doctors/viji2.webp',
-  13: '/images/doctors/renisha2.webp',
-  14: '/images/doctors/priya2.webp',
-  15: '/images/doctors/suryambika2.webp',
-  16: '/images/doctors/monicka2.webp',
-  17: '/images/doctors/jincy2.webp'
-};
+// Unified 4:5 corridor portrait fallbacks matching DoctorCard and DoctorProfileModal.
+// Admin-updated doc.image always takes precedence on both card and modal.
+const STOCK_PORTRAIT_FALLBACKS = [
+  { id: 1, match: (n) => n.includes('BLADBIN') && !n.includes('BINILA'), portrait: '/images/doctors/bladbin1.webp' },
+  { id: 2, match: (n) => n.includes('BINILA'), portrait: '/images/doctors/binila1.webp' },
+  { id: 3, match: (n) => n.includes('SHERINE'), portrait: '/images/doctors/sherine-ponraj-prosthodontist.webp' },
+  { id: 4, match: (n) => n.includes('BRINDHA'), portrait: '/images/doctors/brindha1.webp' },
+  { id: 5, match: (n) => n.includes('NIVEDAN') || n.includes('NIVETHAN') || n.includes('NIVEDHAN'), portrait: '/images/doctors/nivethan1.webp' },
+  { id: 6, match: (n) => n.includes('JASMIN'), portrait: '/images/doctors/jasmin1.webp' },
+  { id: 7, match: (n) => n.includes('AISHWARYA'), portrait: '/images/doctors/aishwarya1.webp' },
+  { id: 8, match: (n) => n.includes('SARU') || n.includes('SAARU'), portrait: '/images/doctors/saaru1.webp' },
+  { id: 9, match: (n) => n.includes('GEETHA'), portrait: '/images/doctors/geetha-priya1.webp' },
+  { id: 10, match: (n) => n.includes('AMEEGA'), portrait: '/images/doctors/ameega1.webp' },
+  { id: 11, match: (n) => n.includes('ABIRAM'), portrait: '/images/doctors/abiram1.webp' },
+  { id: 12, match: (n) => n.includes('VIJAYA') || n.includes('VIJI'), portrait: '/images/doctors/viji1.webp' },
+  { id: 13, match: (n) => n.includes('RANISHA') || n.includes('RENISHA'), portrait: '/images/doctors/renisha1.webp' },
+  { id: 14, match: (n) => n.includes('PRIYADHARSHINI') || (n.includes('PRIYA') && !n.includes('GEETHA') && !n.includes('NERANJANA') && !n.includes('NIRANJANA')), portrait: '/images/doctors/dr-priya-dental-surgeon.webp' },
+  { id: 15, match: (n) => n.includes('SURYAMBIKA'), portrait: '/images/doctors/suryambika1.webp' },
+  { id: 16, match: (n) => n.includes('MONICKA'), portrait: '/images/doctors/dr-monicka-dental-surgeon.webp' },
+  { id: 17, match: (n) => n.includes('JINCY'), portrait: '/images/doctors/jincy1.webp' },
+  { id: 18, match: (n) => n.includes('AJAI') || n.includes('SHALU'), portrait: '/images/doctors/ajaishalu-periodontologist.webp' },
+  { id: 19, match: (n) => n.includes('NERANJANA') || n.includes('NIRANJANA'), portrait: '/images/doctors/dr-niranjana-orthodontist.webp' },
+  { id: 20, match: (n) => n.includes('SHANIKA'), portrait: '/images/doctors/dr-shanika-dental-surgeon.webp' },
+  { id: 21, match: (n) => n.includes('IVILIN'), portrait: '/images/doctors/dr-ivilin-dental-surgeon.webp' },
+  { id: 22, match: (n) => n.includes('AAHINA'), portrait: '/images/doctors/aahina-david-dental-surgeon.webp' }
+];
 
-const getDoctorCutout = (doc) => {
-  if (!doc) return '/images/doctors/dr-bladbin-portrait.webp';
-  if (DOCTOR_CUTOUTS[doc.id]) return DOCTOR_CUTOUTS[doc.id];
+const LEGACY_MISSING_IMAGE_PATHS = new Set(['/images/doctors/sherine1.webp', '/images/doctors/priya1.webp']);
+
+const resolveDoctorPortrait = (doc) => {
+  if (!doc) return '/images/doctors/bladbin1.webp';
+
   const name = (doc.name || '').toUpperCase();
-  if (name.includes('BLADBIN') && !name.includes('BINILA')) return '/images/doctors/dr-bladbin-portrait.webp';
-  if (name.includes('BINILA')) return '/images/doctors/dr-binila-portrait.webp';
-  if (name.includes('SHERINE')) return '/images/doctors/dr-sherine-ponraj-prosthodontist.webp';
-  if (name.includes('BRINDHA')) return '/images/doctors/brindha2.webp';
-  if (name.includes('NIVEDAN') || name.includes('NIVETHAN')) return '/images/doctors/nivethan2.webp';
-  if (name.includes('JASMIN')) return '/images/doctors/dr-jasmin-endodontist.webp';
-  if (name.includes('AISHWARYA')) return '/images/doctors/aishwarya2.webp';
-  if (name.includes('SARU') || name.includes('SAARU')) return '/images/doctors/saaru2.webp';
-  if (name.includes('GEETHA')) return '/images/doctors/geetha-priya2.webp';
-  if (name.includes('AMEEGA')) return '/images/doctors/ameega2.webp';
-  if (name.includes('ABIRAM')) return '/images/doctors/abiram2.webp';
-  if (name.includes('VIJAYA') || name.includes('VIJI')) return '/images/doctors/viji2.webp';
-  if (name.includes('RANISHA') || name.includes('RENISHA')) return '/images/doctors/renisha2.webp';
-  if (name.includes('PRIYA') || name.includes('PRIYADHARSHINI')) return '/images/doctors/priya2.webp';
-  if (name.includes('SURYAMBIKA')) return '/images/doctors/suryambika2.webp';
-  if (name.includes('MONICKA')) return '/images/doctors/monicka2.webp';
-  if (name.includes('JINCY')) return '/images/doctors/jincy2.webp';
-  if (name.includes('AJAI') || name.includes('SHALU')) return '/images/doctors/dr-ajaishalu-periodontologist.webp';
-  if (name.includes('NERANJANA') || name.includes('NIRANJANA')) return '/images/doctors/neranjana2.webp';
-  if (name.includes('SHANIKA')) return '/images/doctors/shanika2.webp';
-  if (name.includes('IVILIN')) return '/images/doctors/ivilin2.webp';
-  if (name.includes('AAHINA')) return '/images/doctors/dr-aahina-david-dental-surgeon.webp';
-  return doc.image || '/images/doctors/dr-bladbin-portrait.webp';
+  const profile =
+    STOCK_PORTRAIT_FALLBACKS.find((p) => p.match(name)) ||
+    STOCK_PORTRAIT_FALLBACKS.find((p) => String(p.id) === String(doc.id));
+
+  const rawImage = (doc.image || '').trim();
+  if (rawImage && !LEGACY_MISSING_IMAGE_PATHS.has(rawImage.toLowerCase())) {
+    return rawImage;
+  }
+
+  return profile?.portrait || doc.fallbackImg || '/images/doctors/bladbin1.webp';
 };
 
 export default function DoctorsPage() {
@@ -839,6 +842,7 @@ export default function DoctorsPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
             {filteredDoctors.map((doc, idx) => {
+              const cardSrc = resolveDoctorPortrait(doc);
               return (
                 <motion.div
                   key={doc.id}
@@ -865,31 +869,30 @@ export default function DoctorsPage() {
                       </p>
                     </div>
 
-                    {/* Photo Stage: Clinical Hospital Suite Background with Doctor Cutout (Clean, unobstructed frame) */}
+                    {/* Photo Stage: Uniform 4:5 Portrait Framing Across All Specialists & Admin Photos */}
                     <div
                       onClick={() => setSelectedDoctor(doc)}
-                      className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden flex items-end justify-center cursor-pointer my-2 border border-slate-200/70 shadow-inner group-hover:border-brandSky/50 transition-all bg-slate-100"
+                      className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden cursor-pointer my-2 border border-slate-200/70 shadow-inner group-hover:border-brandSky/50 transition-all bg-slate-100"
                     >
-                      {/* Clinical Hospital Room Backdrop (background.webp) */}
+                      {/* Clinical Corridor Fallback Backdrop behind transparent assets */}
                       <img
                         src="/images/doctors/background.webp"
-                        alt="Clinical Suite"
-                        className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
                         loading="lazy"
                       />
 
-                      {/* Ambient gradient vignette for depth */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent pointer-events-none" />
-
-                      {/* Transparent Doctor Cutout Image */}
+                      {/* Unified Specialist Portrait (matches Card Modal & Admin image) */}
                       <img
-                        src={getDoctorCutout(doc)}
+                        src={cardSrc}
                         alt={doc.name}
-                        className="relative z-10 h-[92%] sm:h-[95%] w-auto max-w-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out filter drop-shadow-[0_12px_24px_rgba(14,39,82,0.20)]"
+                        className="relative z-10 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
                         loading="lazy"
                         onError={(e) => {
-                          if (doc.image && e.target.src !== doc.image) {
-                            e.target.src = doc.image;
+                          const fallback = doc.fallbackImg || '/images/doctors/bladbin1.webp';
+                          if (e.target.src !== fallback) {
+                            e.target.src = fallback;
                           }
                         }}
                       />

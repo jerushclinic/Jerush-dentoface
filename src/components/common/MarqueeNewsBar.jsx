@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Radio, X, ArrowRight, ExternalLink, Volume2, Sparkles, AlertCircle } from 'lucide-react';
 import { marqueeService, MARQUEE_UPDATE_EVENT } from '../../services/marqueeService';
@@ -8,6 +8,8 @@ export default function MarqueeNewsBar() {
   const [settings, setSettings] = useState(null);
   const [dismissed, setDismissed] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const barRef = useRef(null);
 
   const loadData = async () => {
     try {
@@ -35,6 +37,30 @@ export default function MarqueeNewsBar() {
       window.removeEventListener('storage', handleUpdate);
     };
   }, []);
+
+  useEffect(() => {
+    const el = barRef.current;
+    let inViewport = true;
+    const syncVisibility = () => setIsVisible(inViewport && !document.hidden);
+
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inViewport = Boolean(entry?.isIntersecting);
+              syncVisibility();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    if (observer && el) observer.observe(el);
+    document.addEventListener('visibilitychange', syncVisibility);
+
+    return () => {
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, [dismissed, settings, items.length]);
 
   if (dismissed || !settings || !settings.enabled || items.length === 0) {
     return null;
@@ -64,7 +90,7 @@ export default function MarqueeNewsBar() {
   const displayItems = [...items, ...items, ...items];
 
   return (
-    <div className={`relative z-[100] w-full text-xs font-body overflow-hidden transition-all duration-300 ${selectedTheme}`}>
+    <div ref={barRef} className={`relative z-[100] w-full text-xs font-body overflow-hidden transition-colors duration-300 ${selectedTheme}`}>
       <div className="max-w-full mx-auto flex items-center h-9 sm:h-10 px-3 sm:px-4">
         
         {/* Left Fixed Badge: LIVE UPDATES */}
@@ -88,10 +114,11 @@ export default function MarqueeNewsBar() {
           onMouseLeave={() => setIsHovered(false)}
         >
           <div
-            className="flex items-center gap-8 sm:gap-12 whitespace-nowrap will-change-transform"
+            className="flex items-center gap-8 sm:gap-12 whitespace-nowrap"
             style={{
               animation: `marquee-left ${animDuration} linear infinite`,
-              animationPlayState: isHovered && settings.pauseOnHover !== false ? 'paused' : 'running',
+              animationPlayState:
+                !isVisible || (isHovered && settings.pauseOnHover !== false) ? 'paused' : 'running',
             }}
           >
             {displayItems.map((item, idx) => {

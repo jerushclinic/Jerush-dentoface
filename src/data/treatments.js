@@ -1133,28 +1133,28 @@ export const treatments = [
     "title": "CBCT 3D",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized CBCT 3D procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision CBCT 3D with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "High-resolution 3D Cone Beam Computed Tomography imaging for implants, nerve mapping, impacted teeth, and maxillofacial planning.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, 3D CBCT scanning delivers cross-sectional volumetric views of teeth, bone density, sinuses, and critical nerve pathways with controlled radiation exposure.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "3D volumetric diagnostic clarity",
+      "Implant & surgical nerve mapping",
+      "Fast chairside digital scan"
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/oral-maxillofacial-care/cyst-tumour-surgery/panoramic-dental-X-Ray.webp"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/image-capture.webp"
   },
   {
     "id": "opg",
     "title": "OPG",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized OPG procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision OPG with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Wide-view Orthopantomogram panoramic digital X-ray capturing the entire upper and lower jaws, teeth, and surrounding bone in one image.",
+    "details": "Digital OPG imaging provides clinicians with a fast, comfortable baseline view of wisdom teeth, root paths, jaw joints, and overall dental development.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Full upper & lower arch overview",
+      "Wisdom tooth & root assessment",
+      "Instant digital X-ray review"
     ],
     "iconName": "Activity",
     "iconFile": null,
@@ -1165,12 +1165,12 @@ export const treatments = [
     "title": "Cephalo Frontal View",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized Cephalo Frontal View procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Cephalo Frontal View with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Standardised postero-anterior cephalometric projection evaluating craniofacial symmetry, midline alignment, and skeletal balance.",
+    "details": "Essential for orthodontic, facial asymmetry, and orthognathic treatment planning—measuring transverse jaw width, nasal septum alignment, and dental midline relationship.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Facial asymmetry & midline analysis",
+      "Orthodontic & jaw surgery planning",
+      "Standardised low-dose capture"
     ],
     "iconName": "Activity",
     "iconFile": null,
@@ -1181,12 +1181,12 @@ export const treatments = [
     "title": "Towen’s View",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized Towen’s View procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Towen’s View with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Specialised Towne's anteroposterior radiographic projection highlighting the mandibular condyles, subcondylar necks, and cranial base.",
+    "details": "Ordered in oral and maxillofacial evaluation to detect condylar head shifts, traumatic subcondylar fractures, and bony TMJ symmetry without superimposition.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Clear bilateral condyle assessment",
+      "Trauma & fracture screening",
+      "Precision maxillofacial positioning"
     ],
     "iconName": "Activity",
     "iconFile": null,
@@ -1197,32 +1197,80 @@ export const treatments = [
     "title": "Water’s View",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized Water’s View procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Water’s View with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Occipitomental radiographic projection specifically angled to visualise the maxillary sinuses, zygomatic arches, and orbital floors cleanly.",
+    "details": "Separates petrous temporal shadows away from the maxillary sinus floors so clinicians can evaluate sinus clarity, facial bone continuity, and midface trauma.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Maxillary sinus & midface clarity",
+      "Orbital rim & zygoma evaluation",
+      "Targeted non-invasive imaging"
     ],
     "iconName": "Activity",
     "iconFile": null,
-    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/facial-growth.webp"
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/image-review.webp"
   },
   {
     "id": "submentovertex-view",
     "title": "Submentovertex View",
     "category": "dental",
     "subcategory": "Radiology",
-    "desc": "Specialized Submentovertex View procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Submentovertex View with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Axial cranial-base projection used to examine the zygomatic arches, mandibular symmetry, and angulation of the condylar long axes.",
+    "details": "Provides an axial view from beneath the chin towards the vertex to evaluate zygomatic arch integrity, basal asymmetry, and individualized TMJ radiography orientation.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Zygomatic arch & basal symmetry",
+      "Condylar axis orientation mapping",
+      "Pre-surgical diagnostic support"
     ],
     "iconName": "Activity",
     "iconFile": null,
     "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/jaw-alignment.webp"
+  },
+  {
+    "id": "tmj-frontal-view",
+    "title": "TMJ Frontal View",
+    "category": "dental",
+    "subcategory": "Radiology",
+    "desc": "Frontal temporomandibular joint radiograph comparing both left and right condylar heads, glenoid fossae, and joint spaces simultaneously.",
+    "details": "Supports clinicians investigating unilateral jaw deviation, asymmetric condylar enlargement, or joint surface flattening across both temporomandibular joints in one coronal view.",
+    "benefits": [
+      "Bilateral TMJ symmetry comparison",
+      "Coronal condylar surface detail",
+      "Guides conservative TMJ care"
+    ],
+    "iconName": "Activity",
+    "iconFile": null,
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/dental-midline.webp"
+  },
+  {
+    "id": "tmj-lateral-view",
+    "title": "TMJ Lateral View",
+    "category": "dental",
+    "subcategory": "Radiology",
+    "desc": "Lateral open-and-closed temporomandibular joint projection assessing condylar head position and forward translation along the articular eminence.",
+    "details": "Helps clinicians compare resting versus wide-open condylar mobility, joint space narrowing, and degenerative cortical contours on each side.",
+    "benefits": [
+      "Open & closed joint mobility check",
+      "Condyle-to-fossa spatial view",
+      "Supports jaw locking evaluation"
+    ],
+    "iconName": "Activity",
+    "iconFile": null,
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/orthodontic-concerns.webp"
+  },
+  {
+    "id": "maxillary-sinus-view",
+    "title": "Maxillary Sinus View",
+    "category": "dental",
+    "subcategory": "Radiology",
+    "desc": "Dedicated radiographic assessment of the maxillary sinuses, sinus floor contours, and posterior upper tooth root proximity.",
+    "details": "Vital prior to upper molar extractions, sinus lift grafting, and posterior implant placement, as well as evaluating odontogenic sinus inflammation or root fragments.",
+    "benefits": [
+      "Sinus floor & molar root mapping",
+      "Pre-implant & grafting evaluation",
+      "High-clarity digital imaging"
+    ],
+    "iconName": "Activity",
+    "iconFile": null,
+    "image": "/images/medical-services/dental-care/radiology/cephalo-frontal-view/when-x-ray-recommended.webp"
   },
   {
     "id": "tmj-diagnosis-treatment",

@@ -67,8 +67,11 @@ export default function ChairmansDesk() {
 
   return (
     <section className="w-full py-16 lg:py-20 bg-sky-50/70 font-body relative overflow-hidden text-left">
-      {/* Decorative backdrop */}
-      <div className="absolute top-1/2 left-1/2 w-[600px] h-[600px] bg-brandSky/5 rounded-full blur-3xl pointer-events-none -translate-x-1/2 -translate-y-1/2"></div>
+      {/* Decorative backdrop (zero-blur radial gradient) */}
+      <div
+        className="absolute top-1/2 left-1/2 w-[620px] h-[620px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10 space-y-24">
         {/* Section Header */}
@@ -97,7 +100,10 @@ export default function ChairmansDesk() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left: Image Column */}
           <div className="lg:col-span-5 relative flex justify-center">
-            <div className="absolute -inset-4 bg-gradient-to-tr from-brandBlue/10 to-brandSky/10 rounded-3xl blur-2xl opacity-75 pointer-events-none"></div>
+            <div
+              className="absolute -inset-6 rounded-3xl opacity-75 pointer-events-none"
+              style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.11) 0%, transparent 70%)' }}
+            />
             <div className="relative w-full max-w-sm rounded-2xl overflow-hidden shadow-xl border border-slate-100 bg-white p-3 group">
               <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-brandSky/5 group-hover:bg-gradient-to-br group-hover:from-brandBlue/20 group-hover:to-brandSky/30 group-hover:scale-125 transition-all duration-500 pointer-events-none -translate-y-10 translate-x-10" />
               <div className="aspect-[4/5] rounded-xl overflow-hidden relative">
@@ -106,6 +112,7 @@ export default function ChairmansDesk() {
                   alt="DR. A. BLADBIN"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     e.target.src = 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400';
                   }}

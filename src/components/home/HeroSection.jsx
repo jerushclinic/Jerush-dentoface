@@ -1,21 +1,68 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function HeroSection() {
   const navigate = useNavigate();
   const [isSticky, setIsSticky] = useState(false);
+  const isStickyRef = useRef(false);
+  const sectionRef = useRef(null);
+  const videoRef = useRef(null);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      // Trigger sticky state when scrolled past 400px
-      if (window.scrollY > 400) {
-        setIsSticky(true);
-      } else {
-        setIsSticky(false);
-      }
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const nextSticky = window.scrollY > 400;
+        if (nextSticky !== isStickyRef.current) {
+          isStickyRef.current = nextSticky;
+          setIsSticky(nextSticky);
+        }
+        ticking = false;
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Pause hero background video decoder when scrolled offscreen or tab hidden to save GPU/battery
+  useEffect(() => {
+    const heroEl = sectionRef.current;
+    const vidEl = videoRef.current;
+    if (!heroEl || !vidEl) return;
+
+    let isIntersectingHero = true;
+
+    const syncPlayback = () => {
+      if (isIntersectingHero && !document.hidden) {
+        const playPromise = vidEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      } else {
+        vidEl.pause();
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isIntersectingHero = entry ? entry.isIntersecting : true;
+              syncPlayback();
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+
+    if (observer) observer.observe(heroEl);
+    document.addEventListener('visibilitychange', syncPlayback);
+
+    return () => {
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
   }, []);
 
   const handleActionClick = (target, e) => {
@@ -33,12 +80,14 @@ export default function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="jerush-hero"
       className="w-full relative overflow-hidden font-body bg-slate-950 text-left"
     >
       {/* HTML5 Background Video */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none" style={{ transform: 'translate3d(0, 0, 0)' }}>
         <video
+          ref={videoRef}
           className="absolute top-1/2 left-1/2 min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover opacity-100"
           autoPlay
           loop
@@ -55,14 +104,14 @@ export default function HeroSection() {
 
       {/* Enclosed Capsule Quick Actions Bar (Desktop Only) */}
       <div
-        className={`hidden lg:block z-[999] transition-all duration-500 ease-out px-4 sm:px-6 ${isSticky
+        className={`hidden lg:block z-[999] transition-transform duration-300 ease-out px-4 sm:px-6 ${isSticky
             ? 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl'
             : 'absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl'
           }`}
       >
-        <div className={`grid grid-cols-4 divide-x divide-slate-800/80 overflow-hidden transform transition-all duration-300 ${isSticky
-            ? 'bg-slate-950/95 backdrop-blur-2xl border-t border-x border-b-0 border-brandSky/40 rounded-t-2xl ring-1 ring-white/10 hover:border-brandSky/60 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]'
-            : 'bg-slate-950/90 backdrop-blur-xl border border-b-0 border-brandSky/30 rounded-t-2xl hover:border-brandSky/50'
+        <div className={`grid grid-cols-4 divide-x divide-slate-800/80 overflow-hidden transition-[border-color,box-shadow,background-color] duration-300 ${isSticky
+            ? 'bg-slate-950/[0.96] border-t border-x border-b-0 border-brandSky/40 rounded-t-2xl ring-1 ring-white/10 hover:border-brandSky/60 shadow-[0_-4px_12px_rgba(15,23,42,0.16)]'
+            : 'bg-slate-950/[0.92] border border-b-0 border-brandSky/30 rounded-t-2xl hover:border-brandSky/50'
           }`}>
           {/* Action 1: Book Appointment */}
           <a

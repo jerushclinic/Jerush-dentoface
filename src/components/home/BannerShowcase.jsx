@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const SLIDES = [
@@ -63,12 +63,32 @@ const SLIDES = [
 export default function BannerShowcase() {
   const navigate = useNavigate();
   const [currentSlide, setCurrentSlide] = useState(0);
+  const sectionRef = useRef(null);
+  const isVisibleRef = useRef(true);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisibleRef.current = Boolean(entry?.isIntersecting);
+            },
+            { rootMargin: '150px 0px' }
+          )
+        : null;
+    if (observer && el) observer.observe(el);
+
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
+      if (isVisibleRef.current && !document.hidden) {
+        setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
+      }
     }, 6000);
-    return () => clearInterval(timer);
+
+    return () => {
+      if (observer) observer.disconnect();
+      clearInterval(timer);
+    };
   }, []);
 
   const handleCtaClick = (e) => {
@@ -78,9 +98,12 @@ export default function BannerShowcase() {
   };
 
   return (
-    <section id="jerush-banner-showcase" className="w-full py-12 sm:py-16 lg:py-24 bg-gradient-to-b from-white to-slate-50/50 overflow-hidden text-left relative">
-      {/* Decorative background glow */}
-      <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-brandSky/5 rounded-full blur-3xl pointer-events-none"></div>
+    <section ref={sectionRef} id="jerush-banner-showcase" className="w-full py-12 sm:py-16 lg:py-24 bg-gradient-to-b from-white to-slate-50/50 overflow-hidden text-left relative">
+      {/* Decorative background glow (zero-blur radial gradient) */}
+      <div
+        className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-[1300px] mx-auto px-4 sm:px-6">
         {/* Banner Slider Container */}

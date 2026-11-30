@@ -1,88 +1,97 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from '../pages/HomePage.jsx';
-import AboutPage from '../pages/AboutPage.jsx';
-import MilestonesLegacyPage from '../pages/MilestonesLegacyPage.jsx';
-import ClinicalExcellencePage from '../pages/ClinicalExcellencePage.jsx';
-import EthicalHealthcarePage from '../pages/EthicalHealthcarePage.jsx';
-import DoctorsPage from '../pages/DoctorsPage.jsx';
-import TreatmentsPage from '../pages/TreatmentsPage.jsx';
-import OralPathologyPage from '../pages/OralPathologyPage.jsx';
-import FractionalCo2LaserPage from '../pages/FractionalCo2LaserPage.jsx';
-import GfcHairPage from '../pages/GfcHairPage.jsx';
-import CryoSculptingPage from '../pages/CryoSculptingPage.jsx';
-import HairTransplantPage from '../pages/HairTransplantPage.jsx';
-import MedicalTourismPage from '../pages/MedicalTourismPage.jsx';
-import EventsPage from '../pages/EventsPage.jsx';
-import BlogsPage from '../pages/BlogsPage.jsx';
-import BlogDetailsPage from '../pages/BlogDetailsPage.jsx';
-import ReviewsPage from '../pages/ReviewsPage.jsx';
-import VideoTestimonialsPage from '../pages/VideoTestimonialsPage.jsx';
-import CareersPage from '../pages/CareersPage.jsx';
-import ContactPage from '../pages/ContactPage.jsx';
-import DrBladbinPage from '../pages/leadership/DrBladbinPage.jsx';
-import DrBinilaPage from '../pages/leadership/DrBinilaPage.jsx';
-import DrPrabinPage from '../pages/leadership/DrPrabinPage.jsx';
-import TreatmentDetailPage from '../pages/TreatmentDetailPage.jsx';
-import DentalImplantsPage from '../pages/DentalImplantsPage.jsx';
-import RootCanalTreatmentPage from '../pages/RootCanalTreatmentPage.jsx';
-import TeamPage from '../pages/TeamPage.jsx';
 
-import CrownsBridgesPage from '../pages/CrownsBridgesPage.jsx';
-import SmileStoriesPage from '../pages/SmileStoriesPage.jsx';
-import SmileTransformationsPage from '../pages/SmileTransformationsPage.jsx';
-import CosmeticResurfacingPage from '../pages/CosmeticResurfacingPage.jsx';
-import HairRegrowthResultsPage from '../pages/HairRegrowthResultsPage.jsx';
-import BodyContouringCasesPage from '../pages/BodyContouringCasesPage.jsx';
-import DentalCampsPage from '../pages/DentalCampsPage.jsx';
-import JerushalignePage from '../pages/JerushalignePage.jsx';
-import MetalBracesPage from '../pages/MetalBracesPage.jsx';
-import AdminStaffProfiles from '../admin/pages/AdminStaffProfiles.jsx';
-import EditorialStandardsPage from '../pages/EditorialStandardsPage.jsx';
-import TermsConditionsPage from '../pages/TermsConditionsPage.jsx';
-import PrivacyPolicyPage from '../pages/PrivacyPolicyPage.jsx';
-import TechnologiesPage from '../pages/TechnologiesPage.jsx';
-import RemovablePartialDenturesPage from '../pages/RemovablePartialDenturesPage.jsx';
-import PediatricDentalCarePage from '../pages/PediatricDentalCarePage.jsx';
-import PedoExtractionsPage from '../pages/PedoExtractionsPage.jsx';
-import PitFissureSealantsPage from '../pages/PitFissureSealantsPage.jsx';
-import ToothJewelleryPage from '../pages/ToothJewelleryPage.jsx';
-import CeramicBracesPage from '../pages/CeramicBracesPage.jsx';
-import LingualBracesPage from '../pages/LingualBracesPage.jsx';
-import SelfLigatingBracesPage from '../pages/SelfLigatingBracesPage.jsx';
-import SmileDesigningPage from '../pages/SmileDesigningPage.jsx';
-import VeneersLaminatesPage from '../pages/VeneersLaminatesPage.jsx';
-import MetalPostCorePage from '../pages/MetalPostCorePage.jsx';
-import HabitBreakingAppliancesPage from '../pages/HabitBreakingAppliancesPage.jsx';
-import GeriatricDentalCarePage from '../pages/GeriatricDentalCarePage.jsx';
-import DenturesPage from '../pages/DenturesPage.jsx';
-import FixedPartialDenturesPage from '../pages/FixedPartialDenturesPage.jsx';
-import OralCancerScreeningPage from '../pages/OralCancerScreeningPage.jsx';
-import ScalingCurettagePage from '../pages/ScalingCurettagePage.jsx';
-import FlapSurgeryPage from '../pages/FlapSurgeryPage.jsx';
-import FibrePostCorePage from '../pages/FibrePostCorePage.jsx';
-import BoneGraftingPage from '../pages/BoneGraftingPage.jsx';
-import CrownLengtheningPage from '../pages/CrownLengtheningPage.jsx';
-import CystTumourSurgeryPage from '../pages/CystTumourSurgeryPage.jsx';
-import WisdomToothRemovalPage from '../pages/WisdomToothRemovalPage.jsx';
-import CleftLipPalateSurgeryPage from '../pages/CleftLipPalateSurgeryPage.jsx';
-import TmjDiagnosisTreatmentPage from '../pages/TmjDiagnosisTreatmentPage.jsx';
-import TmjAppliancesPage from '../pages/TmjAppliancesPage.jsx';
-import SoftSplintsPage from '../pages/SoftSplintsPage.jsx';
-import HardSplintsPage from '../pages/HardSplintsPage.jsx';
-import NightGuardsPage from '../pages/NightGuardsPage.jsx';
-import BotoxTmjDisordersPage from '../pages/BotoxTmjDisordersPage.jsx';
-import OralDiseaseManagementPage from '../pages/OralDiseaseManagementPage.jsx';
-import PrecancerousOralLesionsPage from '../pages/PrecancerousOralLesionsPage.jsx';
-import SurgicalExtrusionPage from '../pages/SurgicalExtrusionPage.jsx';
-import ApexificationPage from '../pages/ApexificationPage.jsx';
-import MultipleVisitRootCanalPage from '../pages/MultipleVisitRootCanalPage.jsx';
-import DentalHealthCampsPage from '../pages/DentalHealthCampsPage.jsx';
-import OralHealthCarePage from '../pages/OralHealthCarePage.jsx';
+const AboutPage = lazy(() => import('../pages/AboutPage.jsx'));
+const MilestonesLegacyPage = lazy(() => import('../pages/MilestonesLegacyPage.jsx'));
+const ClinicalExcellencePage = lazy(() => import('../pages/ClinicalExcellencePage.jsx'));
+const EthicalHealthcarePage = lazy(() => import('../pages/EthicalHealthcarePage.jsx'));
+const DoctorsPage = lazy(() => import('../pages/DoctorsPage.jsx'));
+const TreatmentsPage = lazy(() => import('../pages/TreatmentsPage.jsx'));
+const OralPathologyPage = lazy(() => import('../pages/OralPathologyPage.jsx'));
+const FractionalCo2LaserPage = lazy(() => import('../pages/FractionalCo2LaserPage.jsx'));
+const GfcHairPage = lazy(() => import('../pages/GfcHairPage.jsx'));
+const CryoSculptingPage = lazy(() => import('../pages/CryoSculptingPage.jsx'));
+const HairTransplantPage = lazy(() => import('../pages/HairTransplantPage.jsx'));
+const MedicalTourismPage = lazy(() => import('../pages/MedicalTourismPage.jsx'));
+const EventsPage = lazy(() => import('../pages/EventsPage.jsx'));
+const BlogsPage = lazy(() => import('../pages/BlogsPage.jsx'));
+const BlogDetailsPage = lazy(() => import('../pages/BlogDetailsPage.jsx'));
+const ReviewsPage = lazy(() => import('../pages/ReviewsPage.jsx'));
+const VideoTestimonialsPage = lazy(() => import('../pages/VideoTestimonialsPage.jsx'));
+const CareersPage = lazy(() => import('../pages/CareersPage.jsx'));
+const ContactPage = lazy(() => import('../pages/ContactPage.jsx'));
+const DrBladbinPage = lazy(() => import('../pages/leadership/DrBladbinPage.jsx'));
+const DrBinilaPage = lazy(() => import('../pages/leadership/DrBinilaPage.jsx'));
+const DrPrabinPage = lazy(() => import('../pages/leadership/DrPrabinPage.jsx'));
+const TreatmentDetailPage = lazy(() => import('../pages/TreatmentDetailPage.jsx'));
+const DentalImplantsPage = lazy(() => import('../pages/DentalImplantsPage.jsx'));
+const RootCanalTreatmentPage = lazy(() => import('../pages/RootCanalTreatmentPage.jsx'));
+const TeamPage = lazy(() => import('../pages/TeamPage.jsx'));
+
+const CrownsBridgesPage = lazy(() => import('../pages/CrownsBridgesPage.jsx'));
+const SmileStoriesPage = lazy(() => import('../pages/SmileStoriesPage.jsx'));
+const SmileTransformationsPage = lazy(() => import('../pages/SmileTransformationsPage.jsx'));
+const CosmeticResurfacingPage = lazy(() => import('../pages/CosmeticResurfacingPage.jsx'));
+const HairRegrowthResultsPage = lazy(() => import('../pages/HairRegrowthResultsPage.jsx'));
+const BodyContouringCasesPage = lazy(() => import('../pages/BodyContouringCasesPage.jsx'));
+const DentalCampsPage = lazy(() => import('../pages/DentalCampsPage.jsx'));
+const JerushalignePage = lazy(() => import('../pages/JerushalignePage.jsx'));
+const MetalBracesPage = lazy(() => import('../pages/MetalBracesPage.jsx'));
+const AdminStaffProfiles = lazy(() => import('../admin/pages/AdminStaffProfiles.jsx'));
+const EditorialStandardsPage = lazy(() => import('../pages/EditorialStandardsPage.jsx'));
+const TermsConditionsPage = lazy(() => import('../pages/TermsConditionsPage.jsx'));
+const PrivacyPolicyPage = lazy(() => import('../pages/PrivacyPolicyPage.jsx'));
+const TechnologiesPage = lazy(() => import('../pages/TechnologiesPage.jsx'));
+const RemovablePartialDenturesPage = lazy(() => import('../pages/RemovablePartialDenturesPage.jsx'));
+const PediatricDentalCarePage = lazy(() => import('../pages/PediatricDentalCarePage.jsx'));
+const PedoExtractionsPage = lazy(() => import('../pages/PedoExtractionsPage.jsx'));
+const PitFissureSealantsPage = lazy(() => import('../pages/PitFissureSealantsPage.jsx'));
+const ToothJewelleryPage = lazy(() => import('../pages/ToothJewelleryPage.jsx'));
+const CeramicBracesPage = lazy(() => import('../pages/CeramicBracesPage.jsx'));
+const LingualBracesPage = lazy(() => import('../pages/LingualBracesPage.jsx'));
+const SelfLigatingBracesPage = lazy(() => import('../pages/SelfLigatingBracesPage.jsx'));
+const SmileDesigningPage = lazy(() => import('../pages/SmileDesigningPage.jsx'));
+const VeneersLaminatesPage = lazy(() => import('../pages/VeneersLaminatesPage.jsx'));
+const MetalPostCorePage = lazy(() => import('../pages/MetalPostCorePage.jsx'));
+const HabitBreakingAppliancesPage = lazy(() => import('../pages/HabitBreakingAppliancesPage.jsx'));
+const GeriatricDentalCarePage = lazy(() => import('../pages/GeriatricDentalCarePage.jsx'));
+const DenturesPage = lazy(() => import('../pages/DenturesPage.jsx'));
+const FixedPartialDenturesPage = lazy(() => import('../pages/FixedPartialDenturesPage.jsx'));
+const OralCancerScreeningPage = lazy(() => import('../pages/OralCancerScreeningPage.jsx'));
+const ScalingCurettagePage = lazy(() => import('../pages/ScalingCurettagePage.jsx'));
+const FlapSurgeryPage = lazy(() => import('../pages/FlapSurgeryPage.jsx'));
+const FibrePostCorePage = lazy(() => import('../pages/FibrePostCorePage.jsx'));
+const BoneGraftingPage = lazy(() => import('../pages/BoneGraftingPage.jsx'));
+const CrownLengtheningPage = lazy(() => import('../pages/CrownLengtheningPage.jsx'));
+const CystTumourSurgeryPage = lazy(() => import('../pages/CystTumourSurgeryPage.jsx'));
+const WisdomToothRemovalPage = lazy(() => import('../pages/WisdomToothRemovalPage.jsx'));
+const CleftLipPalateSurgeryPage = lazy(() => import('../pages/CleftLipPalateSurgeryPage.jsx'));
+const TmjDiagnosisTreatmentPage = lazy(() => import('../pages/TmjDiagnosisTreatmentPage.jsx'));
+const TmjAppliancesPage = lazy(() => import('../pages/TmjAppliancesPage.jsx'));
+const SoftSplintsPage = lazy(() => import('../pages/SoftSplintsPage.jsx'));
+const HardSplintsPage = lazy(() => import('../pages/HardSplintsPage.jsx'));
+const NightGuardsPage = lazy(() => import('../pages/NightGuardsPage.jsx'));
+const BotoxTmjDisordersPage = lazy(() => import('../pages/BotoxTmjDisordersPage.jsx'));
+const OralDiseaseManagementPage = lazy(() => import('../pages/OralDiseaseManagementPage.jsx'));
+const PrecancerousOralLesionsPage = lazy(() => import('../pages/PrecancerousOralLesionsPage.jsx'));
+const SurgicalExtrusionPage = lazy(() => import('../pages/SurgicalExtrusionPage.jsx'));
+const ApexificationPage = lazy(() => import('../pages/ApexificationPage.jsx'));
+const MultipleVisitRootCanalPage = lazy(() => import('../pages/MultipleVisitRootCanalPage.jsx'));
+const DentalHealthCampsPage = lazy(() => import('../pages/DentalHealthCampsPage.jsx'));
+const OralHealthCarePage = lazy(() => import('../pages/OralHealthCarePage.jsx'));
+const CephaloFrontalViewPage = lazy(() => import('../pages/CephaloFrontalViewPage.jsx'));
+
+const PageRouteFallback = () => (
+  <div className="min-h-[85vh] w-full flex items-center justify-center bg-white">
+    <div className="w-8 h-8 rounded-full border-2 border-brandSky/25 border-t-brandBlue animate-spin" />
+  </div>
+);
 
 export default function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<PageRouteFallback />}>
+      <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/about/milestones-legacy" element={<MilestonesLegacyPage />} />
@@ -521,10 +530,21 @@ export default function AppRoutes() {
       <Route path="/dental-care/radiology/opg/" element={<TreatmentDetailPage />} />
       <Route path="/treatments/opg" element={<Navigate to="/dental-care/radiology/opg" replace />} />
 
-      <Route path="/dental-care/radiology/cephalo-frontal-view" element={<TreatmentDetailPage />} />
-      <Route path="/dental-care/radiology/cephalo-frontal-view/" element={<TreatmentDetailPage />} />
+      <Route path="/dental-care/radiology/cephalo-frontal-view" element={<CephaloFrontalViewPage />} />
+      <Route path="/dental-care/radiology/cephalo-frontal-view/" element={<CephaloFrontalViewPage />} />
       <Route path="/treatments/cephalo-frontal-view" element={<Navigate to="/dental-care/radiology/cephalo-frontal-view" replace />} />
+      <Route path="/dental-care/radiology/towen-s-view" element={<TreatmentDetailPage />} />
+      <Route path="/treatments/towen-s-view" element={<Navigate to="/dental-care/radiology/towen-s-view" replace />} />
+      <Route path="/dental-care/radiology/water-s-view" element={<TreatmentDetailPage />} />
       <Route path="/treatments/water-s-view" element={<Navigate to="/dental-care/radiology/water-s-view" replace />} />
+      <Route path="/dental-care/radiology/submentovertex-view" element={<TreatmentDetailPage />} />
+      <Route path="/treatments/submentovertex-view" element={<Navigate to="/dental-care/radiology/submentovertex-view" replace />} />
+      <Route path="/dental-care/radiology/tmj-frontal-view" element={<TreatmentDetailPage />} />
+      <Route path="/treatments/tmj-frontal-view" element={<Navigate to="/dental-care/radiology/tmj-frontal-view" replace />} />
+      <Route path="/dental-care/radiology/tmj-lateral-view" element={<TreatmentDetailPage />} />
+      <Route path="/treatments/tmj-lateral-view" element={<Navigate to="/dental-care/radiology/tmj-lateral-view" replace />} />
+      <Route path="/dental-care/radiology/maxillary-sinus-view" element={<TreatmentDetailPage />} />
+      <Route path="/treatments/maxillary-sinus-view" element={<Navigate to="/dental-care/radiology/maxillary-sinus-view" replace />} />
 
       {/* TMJ Care */}
       <Route path="/dental-care/tmj-care/tmj-diagnosis-treatment" element={<TmjDiagnosisTreatmentPage />} />
@@ -670,7 +690,8 @@ export default function AppRoutes() {
       <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
       {/* Fallback route */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

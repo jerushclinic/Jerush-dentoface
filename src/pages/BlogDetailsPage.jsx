@@ -89,14 +89,24 @@ export default function BlogDetailsPage() {
     }
   }, [post]);
 
-  // Reading progress tracker
+  // Reading progress tracker (rAF-throttled)
   useEffect(() => {
+    let ticking = false;
+    let prevProgress = -1;
     const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const progress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(progress);
-      }
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (totalHeight > 0) {
+          const progress = Math.round((window.scrollY / totalHeight) * 100);
+          if (progress !== prevProgress) {
+            prevProgress = progress;
+            setScrollProgress(progress);
+          }
+        }
+        ticking = false;
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -245,7 +255,7 @@ export default function BlogDetailsPage() {
     }
   };
 
-  // Active section highlights on scroll using a robust scroll listener
+  // Active section highlights on scroll (rAF-throttled without listener rebind churn)
   useEffect(() => {
     if (!post) return;
 
@@ -259,7 +269,10 @@ export default function BlogDetailsPage() {
       }
     });
 
-    const handleScroll = () => {
+    let lastTrackedId = '';
+    let ticking = false;
+
+    const updateActiveHeading = () => {
       const scrollPosition = window.scrollY + 140; // 140px offset for sticky header
       let currentActiveId = '';
 
@@ -273,19 +286,26 @@ export default function BlogDetailsPage() {
         }
       }
 
-      if (currentActiveId && currentActiveId !== activeId) {
+      if (currentActiveId && currentActiveId !== lastTrackedId) {
+        lastTrackedId = currentActiveId;
         setActiveId(currentActiveId);
       }
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateActiveHeading);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    // Run once initially to set the active ID
-    handleScroll();
+    updateActiveHeading();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [post, activeId]);
+  }, [post]);
 
   // Scroll to section click handler
   const handleTocClick = (id, e) => {
