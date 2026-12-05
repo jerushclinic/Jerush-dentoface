@@ -203,31 +203,31 @@ const REGIONAL_LOCATION_TAGS = [
 const FAQS = [
   {
     q: 'At what age might a child need a habit-breaking appliance?',
-    a: 'There is no single age that applies to every child. The dentist considers the habit\'s frequency, intensity, and duration, the child\'s dental and emotional development, and whether the teeth or bite are already being affected. Most interventions are considered between ages 4 and 7 when the habit persists despite supportive home guidance and permanent teeth are nearing eruption.'
+    a: "There is no single age that applies to every child. The dentist considers the habit's frequency and duration, the child's development, and whether the teeth or bite are being affected."
   },
   {
     q: 'Are habit-breaking appliances painful?',
-    a: 'No, habit-breaking appliances are designed to be smooth and passive. Children may experience temporary mild pressure, an unfamiliar sensation, or slight tongue tiredness during the first few days as their mouth adjusts. Persistent pain, sores, or difficulty eating should always be discussed with the dentist for prompt relief.'
+    a: 'Children may experience temporary pressure or mild discomfort as they adjust. Persistent pain, sores, or difficulty eating should be discussed with the dentist.'
   },
   {
     q: 'Can thumb sucking affect the teeth?',
-    a: 'Yes. Prolonged, frequent thumb sucking can contribute to significant changes in tooth position and bite development. The effects depend on factors such as the intensity, duration, and frequency of the habit. It commonly leads to flared upper front teeth, inward-tilted lower teeth, a high narrow palate, and an anterior open bite where front teeth cannot touch.'
+    a: 'Prolonged, frequent thumb sucking can contribute to changes in tooth position and bite development. The effects depend on factors such as the intensity and duration of the habit.'
   },
   {
     q: 'Does every child who sucks their thumb need an appliance?',
-    a: 'No. Many children naturally stop the habit with time, patient home encouragement, and gentle supportive guidance. An appliance is considered only when the habit persists past the typical milestone age and clinical evaluation shows that dental alignment or jaw development is beginning to be altered.'
+    a: 'No. Many children stop the habit with time and supportive guidance. An appliance is considered when the habit persists and there is a clinical reason for intervention.'
   },
   {
     q: 'How long does a habit-breaking appliance need to be worn?',
-    a: 'The duration depends on the specific appliance, the habit, and the child\'s response. While the habit often stops within weeks, the appliance is typically kept in place for approximately 6 to 10 months to prevent relapse and ensure the habit is completely outgrown. The dentist will provide an individual treatment plan and review schedule.'
+    a: "The duration depends on the appliance, the habit, and the child's progress. The dentist will provide an individual treatment plan and review schedule."
   },
   {
     q: 'Can a habit-breaking appliance correct crooked teeth?',
-    a: 'Its main purpose is to discourage the habit and remove the continuous deforming pressure from the teeth and jaws. If the habit has already affected tooth position or the bite, natural spontaneous improvement often occurs once the habit ceases. However, if significant bite misalignments or crowding remain, additional orthodontic treatment may be planned once permanent teeth erupt.'
+    a: 'Its main purpose is to discourage the habit. If the habit has already affected tooth position or the bite, additional orthodontic treatment may be needed.'
   },
   {
     q: 'What should parents do if the child refuses to wear the appliance?',
-    a: 'Speak with the dentist rather than forcing the appliance or disciplining the child. Understanding the child\'s concerns and using gentle encouragement can help tremendously. Our paediatric team uses child-friendly communication and reward charts. In cases of persistent resistance with removable appliances, a comfortable fixed appliance may be recommended to remove daily compliance struggles.'
+    a: "Speak with the dentist rather than forcing the appliance. Understanding the child's concerns and using encouragement can help, and the dentist may suggest adjustments or an alternative approach."
   }
 ];
 

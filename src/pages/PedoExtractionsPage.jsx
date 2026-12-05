@@ -219,32 +219,32 @@ const RECOVERY_GUIDELINES = [
 // 7 Complete FAQs from PDF
 const FAQS = [
   {
-    q: 'Do all baby teeth need to be extracted when they become loose?',
-    a: 'No. Most baby teeth fall out naturally as their roots resorb and permanent teeth push through. Extraction is only considered when there is a clear clinical reason, such as deep infection, severe trauma, significant damage, or when the baby tooth interferes with the normal development and eruption of permanent teeth.'
+    q: '1. Do all baby teeth need to be extracted when they become loose?',
+    a: 'No. Most baby teeth fall out naturally. Extraction is considered when there is a clinical reason, such as infection, significant damage, or interference with normal tooth development.'
   },
   {
-    q: 'Is tooth extraction painful for children?',
-    a: 'Local anaesthesia helps numb the area completely during the procedure, so the child does not experience pain. They may feel mild pressure or gentle wiggling movements. Afterward, any tenderness is typically mild and easily managed with the dentist\'s recommended pain relief and aftercare instructions.'
+    q: '2. Is tooth extraction painful for children?',
+    a: "Local anaesthesia helps numb the area during the procedure. The child may experience some tenderness afterward, which can usually be managed with the dentist's aftercare advice."
   },
   {
-    q: 'How long does a paediatric tooth extraction take?',
-    a: 'A simple extraction is generally brief and often takes only a few minutes once the tooth is thoroughly numbed. However, the overall appointment may take longer if the child needs extra time to get comfortable, if imaging is required, or if multiple teeth are being treated.'
+    q: '3. How long does a paediatric tooth extraction take?',
+    a: 'A simple extraction is generally brief, but the appointment may take longer if the child needs additional preparation, imaging, or more complex treatment.'
   },
   {
-    q: 'Will my child need an X-ray before extraction?',
-    a: 'Not always. The dentist recommends an X-ray when it is needed to evaluate the tooth roots, check the surrounding bone and gums, or examine the position and developmental stage of the underlying permanent tooth.'
+    q: '4. Will my child need an X-ray before extraction?',
+    a: 'Not always. The dentist recommends an X-ray when it is needed to evaluate the tooth roots, surrounding structures, or developing permanent teeth.'
   },
   {
-    q: 'Can a badly decayed baby tooth be saved?',
-    a: 'Sometimes. Depending on the extent of decay and the tooth\'s condition, a filling, paediatric pulp treatment (pulpotomy or pulpectomy), or crown may be possible. Extraction is recommended only when the tooth cannot be predictably restored or when keeping it poses a risk of infection.'
+    q: '5. Can a badly decayed baby tooth be saved?',
+    a: "Sometimes. Depending on the extent of decay and the tooth's condition, a filling, pulp treatment, or crown may be possible. Extraction may be recommended when the tooth cannot be predictably restored."
   },
   {
-    q: 'Does every child need a space maintainer after extraction?',
-    a: 'No. The need for a space maintainer depends on which tooth was removed, the child\'s age, how close the permanent tooth is to erupting, and the available space in the dental arch. Not every extraction requires one, so follow-up assessment with the dentist is important.'
+    q: '6. Does every child need a space maintainer after extraction?',
+    a: "No. It depends on the tooth removed, the child's dental development, and the risk of losing space for the permanent tooth."
   },
   {
-    q: 'When can my child return to normal activities?',
-    a: 'Many children can return to usual light activities shortly after a simple extraction once the numbness wears off and they feel comfortable. Strenuous sports or high-impact exercise should generally be avoided for the rest of the day, following the dentist\'s personalized advice.'
+    q: '7. When can my child return to normal activities?',
+    a: "Many children can return to usual activities after a simple extraction once they feel comfortable. Follow the dentist's instructions regarding eating, physical activity, and oral hygiene."
   }
 ];
 

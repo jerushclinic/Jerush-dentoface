@@ -280,31 +280,31 @@ const REGIONAL_LOCATIONS = [
 const FAQS = [
   {
     q: 'Are veneers and laminates the same?',
-    a: 'The terms are often used interchangeably to describe thin coverings placed on the front surfaces of teeth. In clinical practice, "laminates" often refers specifically to ultra-thin porcelain shells (0.3–0.5 mm) requiring minimal tooth preparation, while "veneers" is the broader category encompassing both porcelain and direct composite options.'
+    a: 'The terms are often used interchangeably to describe thin coverings placed on the front surfaces of teeth. The exact material and preparation method can vary.'
   },
   {
     q: 'Do veneers look natural?',
-    a: 'Yes. Modern dental porcelain closely replicates the optical properties of natural tooth enamel, including its translucency, depth, and light reflection. When the shade, shape, surface texture, and proportions are carefully matched to your facial features and adjacent teeth, veneers blend seamlessly.'
+    a: 'They can look natural when the shade, shape, surface texture, and proportions are carefully planned. The result depends on the material, clinical technique and individual dental features.'
   },
   {
     q: 'Is veneer treatment painful?',
-    a: 'Veneer treatment is generally very well tolerated. If conservative enamel preparation is required, local anaesthesia is used to ensure complete comfort throughout the procedure. Some patients experience mild, temporary sensitivity to hot or cold foods for a few days after placement, which quickly subsides.'
+    a: 'Treatment is generally well tolerated. If tooth preparation is required, local anaesthesia may be used when appropriate. Some temporary sensitivity can occur.'
   },
   {
     q: 'Do all veneers require shaving the teeth?',
-    a: 'No. Some selected cases qualify for minimal-preparation or "no-prep" veneers, where little to no enamel is removed. However, no-prep veneers are not suitable for everyone; placing veneers over bulky or forward-angled teeth without proper space creation can result in an unnatural, over-contoured appearance.'
+    a: 'No. Some selected cases may qualify for minimal-preparation or no-preparation veneers, but these are not suitable for everyone. Adding veneers without sufficient space can create bulky-looking teeth.'
   },
   {
-    q: 'How long do dental veneers last?',
-    a: 'High-quality porcelain veneers typically last 10 to 15 years or longer with excellent oral hygiene and routine check-ups. Composite veneers generally last 5 to 8 years and may require periodic repolishing or minor chip repairs over time. Neither treatment lasts indefinitely.'
+    q: 'How long do veneers last?',
+    a: 'Their lifespan varies with the material, bite forces, oral hygiene and maintenance. Both porcelain and composite veneers can require repair or replacement over time.'
   },
   {
     q: 'Can veneers fix crooked teeth?',
-    a: 'Veneers can improve the aesthetic appearance of minor irregularities, slight rotations, or small overlaps without braces. However, they do not physically move your natural teeth. For moderate to severe misalignment or bite issues, orthodontic treatment (such as Jerushaligne clear aligners or braces) is recommended prior to or instead of veneers.'
+    a: 'They may improve the appearance of minor irregularities, but they do not move teeth into new positions. Braces or clear aligners may be more appropriate for significant misalignment or bite problems.'
   },
   {
     q: 'Are veneers better than teeth whitening?',
-    a: 'Neither option is universally "better"—they serve different clinical purposes. Professional whitening is non-invasive and ideal for natural teeth with surface or age-related staining. Veneers are indicated when discoloration does not respond to whitening (such as fluorosis or tetracycline stains) or when tooth shape, chipped edges, or gaps also need correction.'
+    a: 'Neither option is best for everyone. Whitening may be suitable for healthy natural teeth with discolouration, while veneers may be considered for selected concerns involving colour, shape, or surface irregularities. Your dentist can explain the least invasive suitable option.'
   }
 ];
 

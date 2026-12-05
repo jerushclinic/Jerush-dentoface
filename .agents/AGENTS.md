@@ -40,3 +40,9 @@
 
 ## Hero Image Aspect Ratio Convention
 - **Ratio Requirement**: The top first image section (Hero image card) on all treatment pages MUST ALWAYS use the signature `aspect-square` ratio (`aspect-square` inner container with `w-full h-full object-cover object-center`, wrapped in a `rounded-3xl` white border card with subtle backdrop glow), exactly as exemplified in `Pit & Fissure Sealants` and `Pedo Extractions`. Never use short or wide landscape ratios (e.g. `16:9` or `16:10`) for the top hero image card.
+
+## Neat & Animated Treatment Page Standard
+- **Visual Cleanliness & Animation Craft**: All current and future treatment pages MUST be designed to look neat, clean, balanced, and smoothly animated:
+  - Use consistent Framer Motion choreography (`ease: [0.22, 1, 0.36, 1]`, staggered `whileInView` reveals with `viewport={{ once: true, amount: 0.12 }}`, tactile hover lifts `whileHover={{ y: -4 }}` / `whileHover={{ y: -6 }}`, and smooth `AnimatePresence mode="wait"` content transitions).
+  - Use shared-element `layoutId` spring indicators on interactive tabs, zone explorers, comparison switches, and filters so active states glide smoothly.
+  - Keep grids balanced and compact (zero stretched vertical gaps next to tall cards, zero orphan gaps, clean whitespace rhythm, and distinct section structures across sibling pages).

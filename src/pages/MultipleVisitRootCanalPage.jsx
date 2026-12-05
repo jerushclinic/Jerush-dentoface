@@ -215,32 +215,32 @@ const RELATED_TREATMENTS = [
 // FAQs from PDF
 const FAQS = [
   {
-    q: 'Why does my root canal treatment require more than one visit?',
+    q: '1. Why does my root canal treatment require more than one visit?',
     a: 'Some teeth have extensive infection, persistent symptoms or complex root canal anatomy. Additional appointments allow the dentist to continue disinfection and assess the tooth before completing treatment.'
   },
   {
-    q: 'What is placed inside the tooth between visits?',
-    a: 'In selected cases, an intracanal medication (such as calcium hydroxide or antibacterial paste) is placed inside the cleaned root canals to help control microbial activity. The tooth is then sealed with a temporary filling.'
+    q: '2. What is placed inside the tooth between visits?',
+    a: 'In selected cases, an intracanal medication is placed inside the cleaned root canals to help control microbial activity. The tooth is then sealed with a temporary filling.'
   },
   {
-    q: 'Will I experience pain between appointments?',
-    a: 'Some tenderness may occur after treatment, but it usually improves within 24 to 48 hours. Follow your dentist\'s instructions and seek advice if pain becomes severe, persists or is accompanied by swelling.'
+    q: '3. Will I experience pain between appointments?',
+    a: "Some tenderness may occur after treatment, but it usually improves. Follow your dentist's instructions and seek advice if pain becomes severe, persists or is accompanied by swelling."
   },
   {
-    q: 'What happens if my temporary filling falls out?',
-    a: 'Contact your dentist as soon as possible. The temporary filling helps protect the tooth between visits, so it should not be left unsealed to prevent bacterial saliva contamination.'
+    q: '4. What happens if my temporary filling falls out?',
+    a: 'Contact your dentist as soon as possible. The temporary filling helps protect the tooth between visits, so it should not be left unsealed.'
   },
   {
-    q: 'Can I eat normally between root canal appointments?',
-    a: 'You can generally eat soft foods, but avoid hard or sticky foods on the treated tooth until the permanent restoration is completed to protect the temporary seal and fragile tooth structure.'
+    q: '5. Can I eat normally between root canal appointments?',
+    a: 'You can generally eat soft foods, but avoid hard or sticky foods on the treated tooth until the permanent restoration is completed.'
   },
   {
-    q: 'Does every root canal-treated tooth need a crown?',
-    a: 'Not necessarily. The need for a crown depends on how much natural tooth structure remains, the tooth\'s location and its expected chewing load. Your dentist will recommend the appropriate restoration.'
+    q: '6. Does every root canal-treated tooth need a crown?',
+    a: "Not necessarily. The need for a crown depends on how much natural tooth structure remains, the tooth's location and its expected chewing load. Your dentist will recommend the appropriate restoration."
   },
   {
-    q: 'What happens if I delay the next appointment?',
-    a: 'Delaying treatment may leave the tooth vulnerable to leakage, contamination or further problems. Follow the appointment schedule recommended by your dentist to ensure optimal long-term success.'
+    q: '7. What happens if I delay the next appointment?',
+    a: 'Delaying treatment may leave the tooth vulnerable to leakage, contamination or further problems. Follow the appointment schedule recommended by your dentist.'
   }
 ];
 

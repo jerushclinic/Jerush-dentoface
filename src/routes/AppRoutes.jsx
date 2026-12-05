@@ -9,14 +9,13 @@ const EthicalHealthcarePage = lazy(() => import('../pages/EthicalHealthcarePage.
 const DoctorsPage = lazy(() => import('../pages/DoctorsPage.jsx'));
 const TreatmentsPage = lazy(() => import('../pages/TreatmentsPage.jsx'));
 const OralPathologyPage = lazy(() => import('../pages/OralPathologyPage.jsx'));
-const FractionalCo2LaserPage = lazy(() => import('../pages/FractionalCo2LaserPage.jsx'));
 const GfcHairPage = lazy(() => import('../pages/GfcHairPage.jsx'));
-const CryoSculptingPage = lazy(() => import('../pages/CryoSculptingPage.jsx'));
 const HairTransplantPage = lazy(() => import('../pages/HairTransplantPage.jsx'));
 const MedicalTourismPage = lazy(() => import('../pages/MedicalTourismPage.jsx'));
 const EventsPage = lazy(() => import('../pages/EventsPage.jsx'));
-const BlogsPage = lazy(() => import('../pages/BlogsPage.jsx'));
-const BlogDetailsPage = lazy(() => import('../pages/BlogDetailsPage.jsx'));
+// Temporarily disabled Medical Insights routes for future re-enable
+// const BlogsPage = lazy(() => import('../pages/BlogsPage.jsx'));
+// const BlogDetailsPage = lazy(() => import('../pages/BlogDetailsPage.jsx'));
 const ReviewsPage = lazy(() => import('../pages/ReviewsPage.jsx'));
 const VideoTestimonialsPage = lazy(() => import('../pages/VideoTestimonialsPage.jsx'));
 const CareersPage = lazy(() => import('../pages/CareersPage.jsx'));
@@ -81,6 +80,31 @@ const MultipleVisitRootCanalPage = lazy(() => import('../pages/MultipleVisitRoot
 const DentalHealthCampsPage = lazy(() => import('../pages/DentalHealthCampsPage.jsx'));
 const OralHealthCarePage = lazy(() => import('../pages/OralHealthCarePage.jsx'));
 const CephaloFrontalViewPage = lazy(() => import('../pages/CephaloFrontalViewPage.jsx'));
+const AcneTreatmentPage = lazy(() => import('../pages/AcneTreatmentPage.jsx'));
+const MelasmaTreatmentPage = lazy(() => import('../pages/MelasmaTreatmentPage.jsx'));
+const UnevenSkinTonePage = lazy(() => import('../pages/UnevenSkinTonePage.jsx'));
+const FrecklesRemovalPage = lazy(() => import('../pages/FrecklesRemovalPage.jsx'));
+const CryolipolysisFatReductionPage = lazy(() => import('../pages/CryolipolysisFatReductionPage.jsx'));
+const EmsculptBodyContouringPage = lazy(() => import('../pages/EmsculptBodyContouringPage.jsx'));
+const BotoxTreatmentPage = lazy(() => import('../pages/BotoxTreatmentPage.jsx'));
+const DermalFillersPage = lazy(() => import('../pages/DermalFillersPage.jsx'));
+const HifuSkinTighteningPage = lazy(() => import('../pages/HifuSkinTighteningPage.jsx'));
+const WrinkleCorrectionPage = lazy(() => import('../pages/WrinkleCorrectionPage.jsx'));
+const CarbonPeelLaserPage = lazy(() => import('../pages/CarbonPeelLaserPage.jsx'));
+const ChemicalPeelPage = lazy(() => import('../pages/ChemicalPeelPage.jsx'));
+const Co2FractionalLaserPage = lazy(() => import('../pages/Co2FractionalLaserPage.jsx'));
+const HydraFacialPage = lazy(() => import('../pages/HydraFacialPage.jsx'));
+const MoleRemovalPage = lazy(() => import('../pages/MoleRemovalPage.jsx'));
+const SkinTagRemovalPage = lazy(() => import('../pages/SkinTagRemovalPage.jsx'));
+const WartRemovalPage = lazy(() => import('../pages/WartRemovalPage.jsx'));
+const XanthelasmaRemovalPage = lazy(() => import('../pages/XanthelasmaRemovalPage.jsx'));
+const FacialSurgeryPage = lazy(() => import('../pages/FacialSurgeryPage.jsx'));
+const RhinoplastyPage = lazy(() => import('../pages/RhinoplastyPage.jsx'));
+const LipCorrectionSurgeryPage = lazy(() => import('../pages/LipCorrectionSurgeryPage.jsx'));
+const ScarRevisionSurgeryPage = lazy(() => import('../pages/ScarRevisionSurgeryPage.jsx'));
+const PsoriasisTreatmentPage = lazy(() => import('../pages/PsoriasisTreatmentPage.jsx'));
+const VitiligoTreatmentPage = lazy(() => import('../pages/VitiligoTreatmentPage.jsx'));
+const ExcimerLaserTherapyPage = lazy(() => import('../pages/ExcimerLaserTherapyPage.jsx'));
 
 const PageRouteFallback = () => (
   <div className="min-h-[85vh] w-full flex items-center justify-center bg-white">
@@ -595,12 +619,207 @@ export default function AppRoutes() {
       <Route path="/oral-health-care" element={<Navigate to="/dental-care/community-dentistry/oral-health-care" replace />} />
 
       {/* ─── SKIN CARE HIERARCHICAL ROUTES ─── */}
-      <Route path="/skin-care/laser-treatments/fractional-co2-laser" element={<FractionalCo2LaserPage />} />
-      <Route path="/skin-care/laser-treatments/fractional-co2-laser/" element={<FractionalCo2LaserPage />} />
-      <Route path="/skin-care/acne-scar-revision/fractional-co2-laser" element={<FractionalCo2LaserPage />} />
-      <Route path="/cosmetic-care/laser-treatments/fractional-co2-laser" element={<FractionalCo2LaserPage />} />
-      <Route path="/cosmetic-dermatology-laser-treatments/fractional-co2-laser" element={<Navigate to="/skin-care/laser-treatments/fractional-co2-laser" replace />} />
-      <Route path="/fractional-co2-laser" element={<Navigate to="/skin-care/laser-treatments/fractional-co2-laser" replace />} />
+      <Route path="/skin-care/acne-and-pigmentation/acne-treatment" element={<AcneTreatmentPage />} />
+      <Route path="/skin-care/acne-and-pigmentation/acne-treatment/" element={<AcneTreatmentPage />} />
+      <Route path="/skin-care/acne-pigmentation-pimple-care/acne-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/acne-treatment" replace />} />
+      <Route path="/treatments/acne-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/acne-treatment" replace />} />
+      <Route path="/treatments/acne-treatment/" element={<Navigate to="/skin-care/acne-and-pigmentation/acne-treatment" replace />} />
+      <Route path="/acne-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/acne-treatment" replace />} />
+
+      <Route path="/skin-care/acne-and-pigmentation/melasma-treatment" element={<MelasmaTreatmentPage />} />
+      <Route path="/skin-care/acne-and-pigmentation/melasma-treatment/" element={<MelasmaTreatmentPage />} />
+      <Route path="/skin-care/acne-pigmentation-pimple-care/melasma-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+      <Route path="/skin-care/acne-pigmentation-pimple-care/pigmentation-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+      <Route path="/treatments/melasma-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+      <Route path="/treatments/melasma-treatment/" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+      <Route path="/treatments/pigmentation-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+      <Route path="/melasma-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/melasma-treatment" replace />} />
+
+      <Route path="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" element={<UnevenSkinTonePage />} />
+      <Route path="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment/" element={<UnevenSkinTonePage />} />
+      <Route path="/skin-care/acne-pigmentation-pimple-care/uneven-skin-tone" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+      <Route path="/treatments/uneven-skin-tone" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+      <Route path="/treatments/uneven-skin-tone/" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+      <Route path="/treatments/uneven-skin-tone-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+      <Route path="/uneven-skin-tone" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+      <Route path="/uneven-skin-tone-treatment" element={<Navigate to="/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment" replace />} />
+
+      <Route path="/skin-care/acne-and-pigmentation/freckles-removal" element={<FrecklesRemovalPage />} />
+      <Route path="/skin-care/acne-and-pigmentation/freckles-removal/" element={<FrecklesRemovalPage />} />
+      <Route path="/skin-care/acne-pigmentation-pimple-care/freckles-removal" element={<Navigate to="/skin-care/acne-and-pigmentation/freckles-removal" replace />} />
+      <Route path="/treatments/freckles-removal" element={<Navigate to="/skin-care/acne-and-pigmentation/freckles-removal" replace />} />
+      <Route path="/treatments/freckles-removal/" element={<Navigate to="/skin-care/acne-and-pigmentation/freckles-removal" replace />} />
+      <Route path="/freckles-removal" element={<Navigate to="/skin-care/acne-and-pigmentation/freckles-removal" replace />} />
+
+      {/* Skin Care — Anti-Ageing & Aesthetics */}
+      <Route path="/skin-care/anti-ageing-and-aesthetics" element={<Navigate to="/treatments?category=cosmetic&sub=Anti-Ageing%20%26%20Aesthetics" replace />} />
+      <Route path="/skin-care/anti-ageing-and-aesthetics/" element={<Navigate to="/treatments?category=cosmetic&sub=Anti-Ageing%20%26%20Aesthetics" replace />} />
+
+      <Route path="/skin-care/anti-ageing-and-aesthetics/botox-treatment" element={<BotoxTreatmentPage />} />
+      <Route path="/skin-care/anti-ageing-and-aesthetics/botox-treatment/" element={<BotoxTreatmentPage />} />
+      <Route path="/skin-care/anti-ageing-aesthetics/botox" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/botox-treatment" replace />} />
+      <Route path="/treatments/botox" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/botox-treatment" replace />} />
+      <Route path="/treatments/botox/" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/botox-treatment" replace />} />
+      <Route path="/treatments/botox-fillers" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/botox-treatment" replace />} />
+      <Route path="/botox" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/botox-treatment" replace />} />
+
+      <Route path="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" element={<DermalFillersPage />} />
+      <Route path="/skin-care/anti-ageing-and-aesthetics/dermal-fillers/" element={<DermalFillersPage />} />
+      <Route path="/skin-care/anti-ageing-aesthetics/dermal-fillers" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" replace />} />
+      <Route path="/treatments/dermal-fillers" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" replace />} />
+      <Route path="/treatments/dermal-fillers/" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" replace />} />
+      <Route path="/treatments/botox-fillers-1" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" replace />} />
+      <Route path="/dermal-fillers" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/dermal-fillers" replace />} />
+
+      <Route path="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening" element={<HifuSkinTighteningPage />} />
+      <Route path="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening/" element={<HifuSkinTighteningPage />} />
+      <Route path="/skin-care/anti-ageing-aesthetics/hifu-skin-tightening" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening" replace />} />
+      <Route path="/treatments/hifu-skin-tightening" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening" replace />} />
+      <Route path="/treatments/hifu-skin-tightening/" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening" replace />} />
+      <Route path="/hifu-skin-tightening" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening" replace />} />
+
+      <Route path="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" element={<WrinkleCorrectionPage />} />
+      <Route path="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction/" element={<WrinkleCorrectionPage />} />
+      <Route path="/skin-care/anti-ageing-aesthetics/wrinkle-correction" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" replace />} />
+      <Route path="/treatments/wrinkle-correction" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" replace />} />
+      <Route path="/treatments/wrinkle-correction/" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" replace />} />
+      <Route path="/treatments/wrinkle-treatment" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" replace />} />
+      <Route path="/wrinkle-correction" element={<Navigate to="/skin-care/anti-ageing-and-aesthetics/wrinkle-correction" replace />} />
+
+      {/* Skin Care — Skin Glow & Rejuvenation */}
+      <Route path="/skin-care/skin-glow-and-rejuvenation" element={<Navigate to="/treatments?category=cosmetic&sub=Skin%20Glow%20%26%20Rejuvenation" replace />} />
+      <Route path="/skin-care/skin-glow-and-rejuvenation/" element={<Navigate to="/treatments?category=cosmetic&sub=Skin%20Glow%20%26%20Rejuvenation" replace />} />
+
+      <Route path="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" element={<CarbonPeelLaserPage />} />
+      <Route path="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser/" element={<CarbonPeelLaserPage />} />
+      <Route path="/skin-care/skin-glow-rejuvenation/carbon-peel-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" replace />} />
+      <Route path="/treatments/carbon-peel-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" replace />} />
+      <Route path="/treatments/carbon-peel-laser/" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" replace />} />
+      <Route path="/treatments/carbon-peel-laser-treatment" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" replace />} />
+      <Route path="/carbon-peel-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser" replace />} />
+
+      <Route path="/skin-care/skin-glow-and-rejuvenation/chemical-peel" element={<ChemicalPeelPage />} />
+      <Route path="/skin-care/skin-glow-and-rejuvenation/chemical-peel/" element={<ChemicalPeelPage />} />
+      <Route path="/skin-care/skin-glow-rejuvenation/chemical-peel" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/chemical-peel" replace />} />
+      <Route path="/treatments/chemical-peel" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/chemical-peel" replace />} />
+      <Route path="/treatments/chemical-peel/" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/chemical-peel" replace />} />
+      <Route path="/treatments/chemical-peels" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/chemical-peel" replace />} />
+      <Route path="/chemical-peel" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/chemical-peel" replace />} />
+
+      <Route path="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" element={<Co2FractionalLaserPage />} />
+      <Route path="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy/" element={<Co2FractionalLaserPage />} />
+      <Route path="/skin-care/skin-glow-rejuvenation/co2-fractional-laser-therapy" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/treatments/co2-fractional-laser-therapy" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/treatments/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/skin-care/laser-treatments/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/skin-care/laser-treatments/fractional-co2-laser/" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/skin-care/acne-scar-revision/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/cosmetic-care/laser-treatments/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/cosmetic-dermatology-laser-treatments/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/fractional-co2-laser" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+      <Route path="/co2-fractional-laser-therapy" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy" replace />} />
+
+      <Route path="/skin-care/skin-glow-and-rejuvenation/hydrafacial" element={<HydraFacialPage />} />
+      <Route path="/skin-care/skin-glow-and-rejuvenation/hydrafacial/" element={<HydraFacialPage />} />
+      <Route path="/skin-care/skin-glow-rejuvenation/hydrafacial" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/hydrafacial" replace />} />
+      <Route path="/treatments/hydrafacial" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/hydrafacial" replace />} />
+      <Route path="/treatments/hydrafacial/" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/hydrafacial" replace />} />
+      <Route path="/hydrafacial" element={<Navigate to="/skin-care/skin-glow-and-rejuvenation/hydrafacial" replace />} />
+
+      {/* Skin Care — Mole & Skin Growth Removal */}
+      <Route path="/skin-care/mole-and-skin-growth-removal" element={<Navigate to="/treatments?category=cosmetic&sub=Mole%20%26%20Skin%20Growth%20Removal" replace />} />
+      <Route path="/skin-care/mole-and-skin-growth-removal/" element={<Navigate to="/treatments?category=cosmetic&sub=Mole%20%26%20Skin%20Growth%20Removal" replace />} />
+
+      <Route path="/skin-care/mole-and-skin-growth-removal/mole-removal" element={<MoleRemovalPage />} />
+      <Route path="/skin-care/mole-and-skin-growth-removal/mole-removal/" element={<MoleRemovalPage />} />
+      <Route path="/skin-care/mole-skin-growth-removal/mole-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/mole-removal" replace />} />
+      <Route path="/treatments/mole-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/mole-removal" replace />} />
+      <Route path="/treatments/mole-removal/" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/mole-removal" replace />} />
+      <Route path="/mole-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/mole-removal" replace />} />
+
+      <Route path="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" element={<SkinTagRemovalPage />} />
+      <Route path="/skin-care/mole-and-skin-growth-removal/skin-tag-removal/" element={<SkinTagRemovalPage />} />
+      <Route path="/skin-care/mole-skin-growth-removal/skin-tag-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" replace />} />
+      <Route path="/treatments/skin-tag-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" replace />} />
+      <Route path="/treatments/skin-tag-removal/" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" replace />} />
+      <Route path="/treatments/mole-removal-1" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" replace />} />
+      <Route path="/skin-tag-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/skin-tag-removal" replace />} />
+
+      <Route path="/skin-care/mole-and-skin-growth-removal/wart-removal" element={<WartRemovalPage />} />
+      <Route path="/skin-care/mole-and-skin-growth-removal/wart-removal/" element={<WartRemovalPage />} />
+      <Route path="/skin-care/mole-skin-growth-removal/wart-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/wart-removal" replace />} />
+      <Route path="/treatments/wart-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/wart-removal" replace />} />
+      <Route path="/treatments/wart-removal/" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/wart-removal" replace />} />
+      <Route path="/wart-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/wart-removal" replace />} />
+
+      <Route path="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal" element={<XanthelasmaRemovalPage />} />
+      <Route path="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal/" element={<XanthelasmaRemovalPage />} />
+      <Route path="/skin-care/mole-skin-growth-removal/xanthelasma-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal" replace />} />
+      <Route path="/treatments/xanthelasma-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal" replace />} />
+      <Route path="/treatments/xanthelasma-removal/" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal" replace />} />
+      <Route path="/xanthelasma-removal" element={<Navigate to="/skin-care/mole-and-skin-growth-removal/xanthelasma-removal" replace />} />
+
+      {/* Skin Care — Cosmetic Surgery */}
+      <Route path="/skin-care/cosmetic-surgery" element={<Navigate to="/treatments?category=cosmetic&sub=Cosmetic%20Surgery" replace />} />
+      <Route path="/skin-care/cosmetic-surgery/" element={<Navigate to="/treatments?category=cosmetic&sub=Cosmetic%20Surgery" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery" element={<Navigate to="/treatments?category=cosmetic&sub=Cosmetic%20Surgery" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/" element={<Navigate to="/treatments?category=cosmetic&sub=Cosmetic%20Surgery" replace />} />
+
+      <Route path="/skin-care/cosmetic-surgery/facial-surgery" element={<FacialSurgeryPage />} />
+      <Route path="/skin-care/cosmetic-surgery/facial-surgery/" element={<FacialSurgeryPage />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/facial-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/facial-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+      <Route path="/treatments/facial-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+      <Route path="/treatments/facial-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+      <Route path="/treatments/facial-surgery-treatment" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+      <Route path="/facial-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/facial-surgery" replace />} />
+
+      <Route path="/skin-care/cosmetic-surgery/rhinoplasty" element={<RhinoplastyPage />} />
+      <Route path="/skin-care/cosmetic-surgery/rhinoplasty/" element={<RhinoplastyPage />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/rhinoplasty" element={<Navigate to="/skin-care/cosmetic-surgery/rhinoplasty" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/rhinoplasty/" element={<Navigate to="/skin-care/cosmetic-surgery/rhinoplasty" replace />} />
+      <Route path="/treatments/rhinoplasty" element={<Navigate to="/skin-care/cosmetic-surgery/rhinoplasty" replace />} />
+      <Route path="/treatments/rhinoplasty/" element={<Navigate to="/skin-care/cosmetic-surgery/rhinoplasty" replace />} />
+      <Route path="/rhinoplasty" element={<Navigate to="/skin-care/cosmetic-surgery/rhinoplasty" replace />} />
+
+      <Route path="/skin-care/cosmetic-surgery/lip-correction-surgery" element={<LipCorrectionSurgeryPage />} />
+      <Route path="/skin-care/cosmetic-surgery/lip-correction-surgery/" element={<LipCorrectionSurgeryPage />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/lip-correction-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/lip-correction-surgery" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/lip-correction-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/lip-correction-surgery" replace />} />
+      <Route path="/treatments/lip-correction-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/lip-correction-surgery" replace />} />
+      <Route path="/treatments/lip-correction-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/lip-correction-surgery" replace />} />
+      <Route path="/lip-correction-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/lip-correction-surgery" replace />} />
+
+      <Route path="/skin-care/cosmetic-surgery/scar-revision-surgery" element={<ScarRevisionSurgeryPage />} />
+      <Route path="/skin-care/cosmetic-surgery/scar-revision-surgery/" element={<ScarRevisionSurgeryPage />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/scar-revision-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+      <Route path="/cosmetic-care/cosmetic-surgery/scar-revision-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+      <Route path="/treatments/scar-revision-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+      <Route path="/treatments/scar-revision-surgery/" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+      <Route path="/treatments/rhinoplasty-1" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+      <Route path="/scar-revision-surgery" element={<Navigate to="/skin-care/cosmetic-surgery/scar-revision-surgery" replace />} />
+
+      {/* Skin Care — Medical Skin Care */}
+      <Route path="/skin-care/medical-skin-care" element={<Navigate to="/treatments?category=cosmetic&sub=Medical%20Skin%20Care" replace />} />
+      <Route path="/skin-care/medical-skin-care/" element={<Navigate to="/treatments?category=cosmetic&sub=Medical%20Skin%20Care" replace />} />
+
+      <Route path="/skin-care/medical-skin-care/psoriasis-treatment" element={<PsoriasisTreatmentPage />} />
+      <Route path="/skin-care/medical-skin-care/psoriasis-treatment/" element={<PsoriasisTreatmentPage />} />
+      <Route path="/treatments/psoriasis-treatment" element={<Navigate to="/skin-care/medical-skin-care/psoriasis-treatment" replace />} />
+      <Route path="/treatments/psoriasis-treatment/" element={<Navigate to="/skin-care/medical-skin-care/psoriasis-treatment" replace />} />
+      <Route path="/psoriasis-treatment" element={<Navigate to="/skin-care/medical-skin-care/psoriasis-treatment" replace />} />
+
+      <Route path="/skin-care/medical-skin-care/vitiligo-treatment" element={<VitiligoTreatmentPage />} />
+      <Route path="/skin-care/medical-skin-care/vitiligo-treatment/" element={<VitiligoTreatmentPage />} />
+      <Route path="/treatments/vitiligo-treatment" element={<Navigate to="/skin-care/medical-skin-care/vitiligo-treatment" replace />} />
+      <Route path="/treatments/vitiligo-treatment/" element={<Navigate to="/skin-care/medical-skin-care/vitiligo-treatment" replace />} />
+      <Route path="/vitiligo-treatment" element={<Navigate to="/skin-care/medical-skin-care/vitiligo-treatment" replace />} />
+
+      <Route path="/skin-care/medical-skin-care/excimer-laser-therapy" element={<ExcimerLaserTherapyPage />} />
+      <Route path="/skin-care/medical-skin-care/excimer-laser-therapy/" element={<ExcimerLaserTherapyPage />} />
+      <Route path="/treatments/excimer-laser-therapy" element={<Navigate to="/skin-care/medical-skin-care/excimer-laser-therapy" replace />} />
+      <Route path="/treatments/excimer-laser-therapy/" element={<Navigate to="/skin-care/medical-skin-care/excimer-laser-therapy" replace />} />
+      <Route path="/excimer-laser-therapy" element={<Navigate to="/skin-care/medical-skin-care/excimer-laser-therapy" replace />} />
 
       {/* ─── HAIR CARE HIERARCHICAL ROUTES ─── */}
       <Route path="/hair-care/growth-factor-therapy/gfc-hair" element={<GfcHairPage />} />
@@ -615,25 +834,46 @@ export default function AppRoutes() {
       <Route path="/hair-restoration-treatments/hair-transplant" element={<Navigate to="/hair-care/hair-transplant/fue-hair-transplant" replace />} />
       <Route path="/hair-transplant" element={<Navigate to="/hair-care/hair-transplant/fue-hair-transplant" replace />} />
 
-      {/* ─── BODY CONTOURING HIERARCHICAL ROUTES ─── */}
-      <Route path="/body-contouring/cryo-sculpting/cool-sculpting" element={<CryoSculptingPage />} />
-      <Route path="/body-contouring/cryo-sculpting/cool-sculpting/" element={<CryoSculptingPage />} />
-      <Route path="/body-contouring/cryo-sculpting/cryo-cool-sculpting" element={<CryoSculptingPage />} />
-      <Route path="/body-contouring-wellness/cryo-cool-sculpting" element={<Navigate to="/body-contouring/cryo-sculpting/cool-sculpting" replace />} />
-      <Route path="/cosmetic-dermatology-laser-treatments/cryo-cool-sculpting" element={<Navigate to="/body-contouring/cryo-sculpting/cool-sculpting" replace />} />
-      <Route path="/cryo-sculpting" element={<Navigate to="/body-contouring/cryo-sculpting/cool-sculpting" replace />} />
+      {/* ─── BODY CARE & CONTOURING HIERARCHICAL ROUTES ─── */}
+      <Route path="/body-care" element={<Navigate to="/treatments?category=body" replace />} />
+      <Route path="/body-care/" element={<Navigate to="/treatments?category=body" replace />} />
+      <Route path="/body-care/fat-reduction" element={<Navigate to="/treatments?category=body&sub=Fat%20Reduction" replace />} />
+      <Route path="/body-care/fat-reduction/" element={<Navigate to="/treatments?category=body&sub=Fat%20Reduction" replace />} />
+
+      {/* Cryolipolysis Fat Reduction */}
+      <Route path="/body-care/fat-reduction/cryolipolysis-fat-reduction" element={<CryolipolysisFatReductionPage />} />
+      <Route path="/body-care/fat-reduction/cryolipolysis-fat-reduction/" element={<CryolipolysisFatReductionPage />} />
+      <Route path="/treatments/cryolipolysis-fat-reduction" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/treatments/cryolipolysis-fat-reduction/" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/body-contouring/fat-reduction/cryolipolysis-fat-reduction" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/body-contouring/cryo-sculpting/cool-sculpting" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/body-contouring/cryo-sculpting/cool-sculpting/" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/body-contouring/cryo-sculpting/cryo-cool-sculpting" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/body-contouring-wellness/cryo-cool-sculpting" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/cosmetic-dermatology-laser-treatments/cryo-cool-sculpting" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/cryo-sculpting" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+      <Route path="/cryolipolysis-fat-reduction" element={<Navigate to="/body-care/fat-reduction/cryolipolysis-fat-reduction" replace />} />
+
+      {/* Emsculpt Body Contouring */}
+      <Route path="/body-care/fat-reduction/emsculpt-body-contouring" element={<EmsculptBodyContouringPage />} />
+      <Route path="/body-care/fat-reduction/emsculpt-body-contouring/" element={<EmsculptBodyContouringPage />} />
+      <Route path="/treatments/emsculpt-body-contouring" element={<Navigate to="/body-care/fat-reduction/emsculpt-body-contouring" replace />} />
+      <Route path="/treatments/emsculpt-body-contouring/" element={<Navigate to="/body-care/fat-reduction/emsculpt-body-contouring" replace />} />
+      <Route path="/treatments/em-sculpting" element={<Navigate to="/body-care/fat-reduction/emsculpt-body-contouring" replace />} />
+      <Route path="/body-contouring/fat-reduction/emsculpt-body-contouring" element={<Navigate to="/body-care/fat-reduction/emsculpt-body-contouring" replace />} />
+      <Route path="/emsculpt-body-contouring" element={<Navigate to="/body-care/fat-reduction/emsculpt-body-contouring" replace />} />
 
       {/* Dynamic Departmental Category Routes */}
       <Route path="/dental-care/:subcategory/:id" element={<TreatmentDetailPage />} />
       <Route path="/skin-care/:subcategory/:id" element={<TreatmentDetailPage />} />
       <Route path="/hair-care/:subcategory/:id" element={<TreatmentDetailPage />} />
+      <Route path="/body-care/:subcategory/:id" element={<TreatmentDetailPage />} />
       <Route path="/body-contouring/:subcategory/:id" element={<TreatmentDetailPage />} />
       <Route path="/cosmetic-care/:subcategory/:id" element={<TreatmentDetailPage />} />
 
       {/* Generic Catalog Routes */}
       <Route path="/treatments/deep-teeth-cleaning" element={<Navigate to="/treatments/scaling-curettage" replace />} />
       <Route path="/treatments/multiple-visit-root-canal" element={<Navigate to="/treatments/multiple-visit-root-canal-treatment" replace />} />
-      <Route path="/treatments/botox" element={<Navigate to="/treatments/botox-treatment" replace />} />
       <Route path="/treatments/:id" element={<TreatmentDetailPage />} />
       <Route path="/treatments/:id/" element={<TreatmentDetailPage />} />
       <Route path="/services" element={<Navigate to="/treatments" replace />} />
@@ -670,8 +910,10 @@ export default function AppRoutes() {
       <Route path="/medical-tourism" element={<MedicalTourismPage />} />
       <Route path="/medical-tourism/" element={<MedicalTourismPage />} />
       <Route path="/video-testimonials" element={<VideoTestimonialsPage />} />
+      {/* Temporarily hidden Medical Insights routes for future re-enable
       <Route path="/blog" element={<BlogsPage />} />
       <Route path="/blog/:slug" element={<BlogDetailsPage />} />
+      */}
       <Route path="/reviews" element={<ReviewsPage />} />
       <Route path="/careers" element={<CareersPage />} />
       <Route path="/contact" element={<ContactPage />} />

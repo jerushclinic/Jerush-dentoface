@@ -310,4 +310,38 @@ INSERT INTO `camps` (`title`, `tagline`, `category`, `camp_type`, `status`, `dat
 ('Jerush 3D Clear Aligner Smile Transformation Drive', 'Experience high-precision digital intraoral scans and instant AI smile previews', 'aligner', 'Aligner Camp', 'upcoming', 'November 12, 2026', '10:00 AM – 5:00 PM', 'Jerush Super-Speciality Dental Hospital, Thuckalay', 'Dr. C. Binila Asir (Orthodontist & Aligner Specialist)', 'Teens, College Students, Working Professionals', '/images/events/jerushaligne-opening-event/dr-c-binila-asir-inauguration-jerush-aligner.webp', '[\"/images/events/jerushaligne-opening-event/dr-c-binila-asir-inauguration-jerush-aligner.webp\",\"/images/events/jerushaligne-opening-event/jerush-clear-aligner-inauguration-ceremony.webp\",\"/images/events/jerushaligne-opening-event/doctor-team-jerushaligner-inauguration.webp\"]', '[\"High-Speed 3D Digital Intraoral Smile Scan\",\"AI Before-and-After Treatment Simulation\",\"Customized Aligner Treatment Plan Voucher\"]', 'Exclusive clear aligner camp with live 3D intraoral digital scanning demonstration and custom aligner package concessions.', 'Jerush Orthodontic & Cosmetic Wing');
 
 
+-- 12. GALLERY EVENTS TABLE
+CREATE TABLE IF NOT EXISTS `gallery_events` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `event_date` VARCHAR(100) DEFAULT NULL,
+  `cover_image` MEDIUMTEXT DEFAULT NULL,
+  `status` VARCHAR(50) DEFAULT 'published',
+  `photos_initialized` TINYINT(1) DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. GALLERY EVENT PHOTOS TABLE
+CREATE TABLE IF NOT EXISTS `gallery_event_photos` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `event_id` INT NOT NULL,
+  `image_url` MEDIUMTEXT NOT NULL,
+  `caption` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_gallery_event` FOREIGN KEY (`event_id`) REFERENCES `gallery_events`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. GENERAL SHOWCASE GALLERY TABLE
+CREATE TABLE IF NOT EXISTS `gallery_showcase` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `url` MEDIUMTEXT NOT NULL,
+  `caption` VARCHAR(255) DEFAULT '',
+  `category` VARCHAR(100) DEFAULT 'clinic',
+  `type` VARCHAR(50) DEFAULT 'photo',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+
 

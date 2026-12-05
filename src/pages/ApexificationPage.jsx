@@ -219,31 +219,31 @@ const RELATED_TREATMENTS = [
 // FAQs from PDF
 const FAQS = [
   {
-    q: 'What is the main purpose of apexification?',
+    q: '1. What is the main purpose of apexification?',
     a: 'Its main purpose is to establish a barrier at the open root end of an immature permanent tooth so the root canal can be sealed appropriately.'
   },
   {
-    q: 'Is apexification performed on baby teeth?',
+    q: '2. Is apexification performed on baby teeth?',
     a: 'It is primarily used for immature permanent teeth with open apices and a non-vital pulp. Treatment for baby teeth is different and depends on the diagnosis.'
   },
   {
-    q: 'Is apexification painful?',
+    q: '3. Is apexification painful?',
     a: 'Local anaesthesia is generally used during treatment. Some discomfort may occur afterwards, but your dentist can advise you on appropriate pain relief.'
   },
   {
-    q: 'How many visits are required?',
-    a: 'The number of visits depends on the technique, infection status and healing. Some cases can be treated with a one-step apical barrier using biocompatible bioceramics (such as MTA), while others require additional appointments for medication and canal conditioning.'
+    q: '4. How many visits are required?',
+    a: 'The number of visits depends on the technique, infection status and healing. Some cases can be treated with a one-step apical barrier, while others require additional appointments.'
   },
   {
-    q: 'Does apexification help the root grow longer?',
+    q: '5. Does apexification help the root grow longer?',
     a: 'Not necessarily. Apexification creates or establishes a barrier at the root end; it does not reliably produce continued root lengthening or thickening. Regenerative endodontic treatment may be considered when continued development is a treatment goal.'
   },
   {
-    q: 'Will the tooth need a crown?',
-    a: 'Not every tooth needs a crown. The dentist will assess how much healthy tooth structure remains and recommend a restoration that provides suitable protection, such as a bonded composite build-up or a protective ceramic crown.'
+    q: '6. Will the tooth need a crown?',
+    a: 'Not every tooth needs a crown. The dentist will assess how much healthy tooth structure remains and recommend a restoration that provides suitable protection.'
   },
   {
-    q: 'Can an apexified tooth last for many years?',
+    q: '7. Can an apexified tooth last for many years?',
     a: 'A treated tooth may remain functional for many years, but longevity cannot be guaranteed. The original damage, root structure, restoration and follow-up care all influence the outcome.'
   }
 ];

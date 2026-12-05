@@ -25,18 +25,18 @@ const CURATED_TREATMENTS = {
     },
     {
       id: 'fractional-co2-laser',
-      title: 'Acne Scar Treatment',
-      subtitle: 'Fractional CO₂ laser skin resurfacing',
-      image: '/images/medical-services/fractional_co2_laser.png',
-      path: '/skin-care/laser-treatments/fractional-co2-laser',
-      tag: 'FDA Approved'
+      title: 'CO2 Fractional Laser',
+      subtitle: 'Fractional CO₂ skin & scar resurfacing',
+      image: '/images/medical-services/skin-care/skin-glow-rejuvenation/co2-fractional-laser-therapy/co2-fractional-laser.webp',
+      path: '/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy',
+      tag: 'Collagen Resurfacing'
     },
     {
       id: 'acne-treatment',
       title: 'Pimples Treatment',
       subtitle: 'Clinical acne control & salicylic peels',
-      image: '/images/medical-services/chemical_peels.png',
-      path: '/treatments/acne-treatment',
+      image: '/images/medical-services/skin-care/acne-pigmentation-pimple-care/acne-treatment/acne-treatments.webp',
+      path: '/skin-care/acne-and-pigmentation/acne-treatment',
       tag: 'Active Acne Care'
     },
     {
@@ -49,35 +49,35 @@ const CURATED_TREATMENTS = {
     },
     {
       id: 'pigmentation-treatment',
-      title: 'Pigmentation Treatment',
-      subtitle: 'Melasma & dark spot Q-switch toning',
-      image: '/images/medical-services/pico_laser.png',
-      path: '/treatments/pigmentation-treatment',
-      tag: 'Pico Laser Toning'
+      title: 'Melasma & Pigmentation Care',
+      subtitle: 'Patterned facial pigmentation & barrier care',
+      image: '/images/medical-services/skin-care/acne-pigmentation-pimple-care/melasma/melasma.webp',
+      path: '/skin-care/acne-and-pigmentation/melasma-treatment',
+      tag: 'Pigment Control'
     },
     {
       id: 'hydrafacial',
       title: 'HydraFacial Deep Glow',
-      subtitle: 'Pore vortex detox & antioxidant serum',
-      image: '/images/medical-services/hydrafacial.png',
-      path: '/treatments/hydrafacial',
+      subtitle: '4-stage cleansing, extraction & hydration',
+      image: '/images/medical-services/skin-care/skin-glow-rejuvenation/hydrafacial/hydrafacial.webp',
+      path: '/skin-care/skin-glow-and-rejuvenation/hydrafacial',
       tag: 'Instant Radiance'
     },
     {
       id: 'carbon-peel-laser-treatment',
       title: 'Carbon Peel Laser',
-      subtitle: 'Hollywood porcelain pore refining',
-      image: '/images/medical-services/carbon_peel.png',
-      path: '/treatments/carbon-peel-laser-treatment',
-      tag: 'Zero Downtime'
+      subtitle: 'Carbon lotion & laser pore refreshing',
+      image: '/images/medical-services/skin-care/skin-glow-rejuvenation/carbon-peel-laser/carbon-peel-laser.webp',
+      path: '/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser',
+      tag: 'Oil & Pore Care'
     },
     {
       id: 'botox-fillers',
       title: 'Botox & Dermal Fillers',
-      subtitle: 'US FDA-approved facial rejuvenation',
-      image: '/images/medical-services/botox_fillers.png',
-      path: '/treatments/botox-fillers',
-      tag: 'Youthful Volume'
+      subtitle: 'Natural-looking wrinkle & contour care',
+      image: '/images/medical-services/skin-care/anti-ageing-aesthetics/botox/botox.webp',
+      path: '/skin-care/anti-ageing-and-aesthetics/botox-treatment',
+      tag: 'Expression Care'
     }
   ],
   dental: [
@@ -206,27 +206,35 @@ const CURATED_TREATMENTS = {
   ],
   body: [
     {
-      id: 'cryo-sculpting',
-      title: 'Cryo CoolSculpting',
-      subtitle: 'Targeted non-surgical fat freezing',
-      image: '/images/medical-services/cryo_sculpting.png',
-      path: '/body-contouring/cryo-sculpting/cool-sculpting',
-      tag: 'Stubborn Fat Loss'
+      id: 'cryolipolysis-fat-reduction',
+      title: 'Cryolipolysis Fat Reduction',
+      subtitle: 'Non-surgical fat freezing for stubborn zones',
+      image: '/images/medical-services/body-care/fat-reduction/cryolipolysis-fat-reduction/Cryolipolysis-body-contouring.webp',
+      path: '/body-care/fat-reduction/cryolipolysis-fat-reduction',
+      tag: 'Fat Freezing'
+    },
+    {
+      id: 'emsculpt-body-contouring',
+      title: 'Emsculpt Body Contouring',
+      subtitle: 'HIFEM electromagnetic muscle stimulation',
+      image: '/images/medical-services/body-care/fat-reduction/emsculpt-body-contouring/emsculpt-body-contouring.webp',
+      path: '/body-care/fat-reduction/emsculpt-body-contouring',
+      tag: 'Muscle & Contour'
     },
     {
       id: 'hifu-skin-tightening',
-      title: 'HIFU Non-Surgical Facelift',
-      subtitle: 'Deep SMAS ultrasound tissue lifting',
-      image: '/images/medical-services/botox_fillers.png',
-      path: '/treatments/hifu-skin-tightening',
+      title: 'HIFU Skin Tightening',
+      subtitle: 'Focused ultrasound collagen remodelling',
+      image: '/images/medical-services/skin-care/anti-ageing-aesthetics/hifu-skin-tightening/hifu.webp',
+      path: '/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening',
       tag: 'Face & Neck Lift'
     },
     {
-      id: 'botox-fillers',
-      title: 'Botox & Dermal Fillers',
-      subtitle: 'US FDA-approved wrinkle relaxation',
-      image: '/images/medical-services/botox_fillers.png',
-      path: '/treatments/botox-fillers',
+      id: 'dermal-fillers',
+      title: 'Dermal Fillers',
+      subtitle: 'Hyaluronic acid volume & contour balance',
+      image: '/images/medical-services/skin-care/anti-ageing-aesthetics/dermal-fillers/dermal-filters.webp',
+      path: '/skin-care/anti-ageing-and-aesthetics/dermal-fillers',
       tag: 'Youthful Volume'
     },
     {
@@ -242,23 +250,23 @@ const CURATED_TREATMENTS = {
       title: 'RF Body Contouring',
       subtitle: 'Radiofrequency dermal tissue tightening',
       image: '/images/medical-services/cryo_sculpting.png',
-      path: '/body-contouring/cryo-sculpting/cool-sculpting',
+      path: '/treatments/rf-body-tightening',
       tag: 'Tone & Firm'
     },
     {
       id: 'double-chin-reduction',
       title: 'Double Chin Sculpting',
-      subtitle: 'Submental lipolysis & jaw contouring',
-      image: '/images/medical-services/botox_fillers.png',
-      path: '/body-contouring/cryo-sculpting/cool-sculpting',
+      subtitle: 'Submental cryolipolysis & jaw contouring',
+      image: '/images/medical-services/body-care/fat-reduction/cryolipolysis-fat-reduction/under-chin.webp',
+      path: '/body-care/fat-reduction/cryolipolysis-fat-reduction',
       tag: 'Jaw Definition'
     },
     {
       id: 'stretch-mark-reduction',
       title: 'Stretch Mark Revision',
-      subtitle: 'Fractional laser dermal remodeling',
-      image: '/images/medical-services/fractional_co2_laser.png',
-      path: '/skin-care/laser-treatments/fractional-co2-laser',
+      subtitle: 'Fractional CO₂ laser dermal remodelling',
+      image: '/images/medical-services/skin-care/skin-glow-rejuvenation/co2-fractional-laser-therapy/uneven-skin.webp',
+      path: '/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy',
       tag: 'Texture Renewal'
     }
   ]

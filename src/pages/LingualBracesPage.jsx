@@ -285,31 +285,31 @@ const COMPARISON_ROWS = [
 const FAQS = [
   {
     q: 'Are lingual braces completely invisible?',
-    a: 'They are much less visible than braces attached to the front of the teeth because the brackets sit on the inner (lingual) surfaces facing your tongue. Unless someone looks closely inside your mouth when it is opened widely, they remain virtually undetectable in normal social and professional situations.'
+    a: 'They are much less visible than braces attached to the front of the teeth because the brackets sit on the inner surfaces. They may still be noticeable in certain situations, such as when the mouth is opened widely.'
   },
   {
     q: 'Do lingual braces affect speech?',
-    a: 'They can temporarily affect pronunciation because your tongue touches the brackets when pronouncing sounds like "s", "t", and "th". Most patients adapt comfortably within one to two weeks by practising reading aloud and speaking normally.'
+    a: 'They can temporarily affect pronunciation because the tongue comes into contact with the brackets. Most people adapt over time, although the adjustment period varies.'
   },
   {
     q: 'Are lingual braces painful?',
-    a: 'Some mild pressure, tooth tenderness, and tongue irritation are common during the first few days after placement or adjustments. Orthodontic relief wax, warm salt water rinses, and soft foods can significantly reduce discomfort while your mouth adapts.'
+    a: 'Some pressure, tooth tenderness and tongue irritation are common initially or after adjustments. Your orthodontist can suggest ways to manage discomfort.'
   },
   {
     q: 'How long does lingual braces treatment take?',
-    a: 'Treatment duration depends on the complexity of your bite, the tooth movements required, and individual biological response. Most comprehensive treatments range between 12 to 24 months. Your orthodontist will provide an estimated timeframe following your 3D digital assessment.'
+    a: 'Treatment duration depends on the complexity of the case, the tooth movements required and individual progress. Your orthodontist can estimate the likely duration after an examination.'
   },
   {
     q: 'Can lingual braces correct crowded teeth and gaps?',
-    a: 'Yes. Lingual braces can treat many alignment issues, including moderate-to-severe crowding, spacing (diastema), and selected bite discrepancies. Suitability depends on your specific jaw dynamics, bite depth, and crown anatomy.'
+    a: 'They can treat many alignment problems, including selected cases of crowding and spacing. Suitability depends on your bite and the movements required.'
   },
   {
     q: 'Are lingual braces harder to clean?',
-    a: 'Cleaning can be slightly more demanding because the brackets sit on the inner surfaces where direct visual inspection is harder. Using specialised angled toothbrushes, interdental brushes, and water flossers ensures thorough plaque removal around every bracket.'
+    a: 'Cleaning can be more challenging because the brackets are behind the teeth. Specialised brushes and careful daily cleaning can help maintain oral health.'
   },
   {
     q: 'Are lingual braces better than clear aligners?',
-    a: 'Neither option is universally superior. Lingual braces offer total front-facing invisibility combined with the continuous 24/7 force of a fixed appliance, which is ideal if you do not want to manage removable trays. Clear aligners offer convenience for eating and cleaning. The right choice depends on your clinical bite needs and personal lifestyle.'
+    a: 'Neither is automatically better. Lingual braces are fixed and discreet, while clear aligners are removable and depend on consistent wear. The right choice depends on your treatment needs and preferences.'
   }
 ];
 

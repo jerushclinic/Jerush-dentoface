@@ -8,19 +8,20 @@ import DoctorsTeam from '../components/home/DoctorsTeam.jsx';
 import InfrastructureSection from '../components/home/InfrastructureSection.jsx';
 import Testimonials from '../components/home/Testimonials.jsx';
 import AdvancedTechnologiesSection from '../components/home/AdvancedTechnologiesSection.jsx';
-import BlogPreviewSection from '../components/home/BlogPreviewSection.jsx';
+// Temporarily disabled Medical Insights for future re-enable
+// import BlogPreviewSection from '../components/home/BlogPreviewSection.jsx';
 import FaqSection from '../components/common/FaqSection.jsx';
 import ContactSection from '../components/home/ContactSection.jsx';
 
 import { doctorService } from '../services/doctorService';
 import { treatmentService } from '../services/treatmentService';
 import { reviewService } from '../services/reviewService';
-import { blogService } from '../services/blogService';
+// import { blogService } from '../services/blogService';
 
 import { doctors as mockDoctors } from '../data/doctors';
 import { treatments as mockTreatments } from '../data/treatments';
 import { reviews as mockReviews } from '../data/reviews';
-import { blogs as mockBlogs } from '../data/blogs';
+// import { blogs as mockBlogs } from '../data/blogs';
 
 // Reusable wrapper to prevent layout shift and blank content on scroll
 const SectionReveal = ({ children }) => (
@@ -33,7 +34,7 @@ export default function HomePage() {
   const [doctors, setDoctors] = useState(mockDoctors);
   const [treatments, setTreatments] = useState(mockTreatments);
   const [reviews, setReviews] = useState(mockReviews);
-  const [blogs, setBlogs] = useState(mockBlogs.slice(0, 3));
+  // const [blogs, setBlogs] = useState(mockBlogs.slice(0, 3));
 
   useEffect(() => {
     // Load all homepage data asynchronously from services and hydrate state
@@ -46,9 +47,10 @@ export default function HomePage() {
     reviewService.getReviews().then((data) => {
       if (data && data.length > 0) setReviews(data);
     });
-    blogService.getRecentBlogs(3).then((data) => {
-      if (data && data.length > 0) setBlogs(data);
-    });
+    // Temporarily disabled Medical Insights fetch for future re-enable
+    // blogService.getRecentBlogs(3).then((data) => {
+    //   if (data && data.length > 0) setBlogs(data);
+    // });
   }, []);
 
   return (
@@ -89,9 +91,11 @@ export default function HomePage() {
         <AdvancedTechnologiesSection />
       </SectionReveal>
 
+      {/* Temporarily hidden Medical Insights / Clinical Journal section for future re-enable
       <SectionReveal>
         <BlogPreviewSection blogs={blogs} />
       </SectionReveal>
+      */}
 
       <SectionReveal>
         <FaqSection />

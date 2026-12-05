@@ -1,27 +1,51 @@
-import React, { useState, useEffect } from 'react';
-import { Undo, Redo, Upload, Trash2, Calendar, FileText, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  Upload, Trash2, Image as ImageIcon, AlertCircle, Star,
+  RefreshCw, Link as LinkIcon, CheckSquare, Square, Plus
+} from 'lucide-react';
 import FormModal from './FormModal';
 import { galleryService, normalizeImageUrl } from '../../services/galleryService';
 
 const EMPTY_EVENT = { title: '', event_date: '', description: '', cover_image: '', status: 'published' };
 
-// High performance client-side image compression and resizing
-const compressImageFile = (file, maxDim = 1600, quality = 0.85) => {
+const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|bmp|avif|jfif)$/i;
+
+const isSupportedImageFile = (file) => {
+  if (!file) return false;
+  if (file.type && file.type.startsWith('image/')) return true;
+  if (file.name && IMAGE_EXT_REGEX.test(file.name)) return true;
+  return false;
+};
+
+// Shared high-performance client-side image compression and resizing helper.
+// Works reliably across all OS folders & formats (including Windows .webp files with empty MIME type).
+// Returns { name, url (compressed data URI), blob (binary JPEG Blob for fast multipart upload) }.
+export const compressImageFile = (file, maxDim = 1400, quality = 0.82) => {
   return new Promise((resolve) => {
-    if (!file || !file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+    if (!file) {
+      resolve({ name: 'photo.jpg', url: '', blob: null });
+      return;
+    }
+
+    const fileName = file.name || 'photo.jpg';
+    const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(fileName);
+
+    if (!isSupportedImageFile(file) || isSvg) {
       const reader = new FileReader();
-      reader.onloadend = () => resolve({ name: file?.name || 'photo.jpg', url: reader.result });
-      reader.onerror = () => resolve({ name: file?.name || 'photo.jpg', url: '' });
+      reader.onloadend = () => resolve({ name: fileName, url: reader.result || '', blob: file });
+      reader.onerror = () => resolve({ name: fileName, url: '', blob: null });
       reader.readAsDataURL(file);
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
+    const finalizeCanvas = (img, cleanupFn) => {
+      try {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+
+        if (!width || !height) {
+          throw new Error('Zero image dimensions');
+        }
 
         if (width > maxDim || height > maxDim) {
           if (width > height) {
@@ -37,51 +61,150 @@ const compressImageFile = (file, maxDim = 1600, quality = 0.85) => {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 
         const compressedUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve({
-          name: file.name,
-          url: compressedUrl
-        });
-      };
+        const safeOutName = fileName.replace(/\.[^.]+$/, '') + '.jpg';
+
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(
+            (blob) => {
+              if (cleanupFn) cleanupFn();
+              resolve({
+                name: safeOutName,
+                url: compressedUrl,
+                blob: blob || null
+              });
+            },
+            'image/jpeg',
+            quality
+          );
+        } else {
+          if (cleanupFn) cleanupFn();
+          resolve({
+            name: safeOutName,
+            url: compressedUrl,
+            blob: null
+          });
+        }
+      } catch (canvasErr) {
+        if (cleanupFn) cleanupFn();
+        const fallbackReader = new FileReader();
+        fallbackReader.onloadend = () => resolve({ name: fileName, url: fallbackReader.result || '', blob: file });
+        fallbackReader.onerror = () => resolve({ name: fileName, url: '', blob: null });
+        fallbackReader.readAsDataURL(file);
+      }
+    };
+
+    // Prefer ObjectURL decoding so Windows .webp/.jfif files with missing MIME still decode cleanly
+    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => finalizeCanvas(img, () => URL.revokeObjectURL(objectUrl));
       img.onerror = () => {
-        resolve({ name: file.name, url: e.target.result });
+        URL.revokeObjectURL(objectUrl);
+        const reader = new FileReader();
+        reader.onloadend = () => resolve({ name: fileName, url: reader.result || '', blob: file });
+        reader.onerror = () => resolve({ name: fileName, url: '', blob: null });
+        reader.readAsDataURL(file);
       };
+      img.src = objectUrl;
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => finalizeCanvas(img, null);
+      img.onerror = () => resolve({ name: fileName, url: e.target.result || '', blob: file });
       img.src = e.target.result;
     };
-    reader.onerror = () => {
-      resolve({ name: file.name, url: '' });
-    };
+    reader.onerror = () => resolve({ name: fileName, url: '', blob: null });
     reader.readAsDataURL(file);
   });
 };
 
-// Component for rendering existing photos with fallback for deleted/missing server files
-function ExistingPhotoCard({ photo, pIdx, title, onDelete }) {
+// Card for rendering existing album photos with fallback, multi-select, delete, and set-as-cover action
+function ExistingPhotoCard({ photo, pIdx, isCover, isSelected, onToggleSelect, onDelete, onSetCover }) {
   const [hasError, setHasError] = useState(false);
   const originalUrl = typeof photo === 'string'
     ? photo
     : (photo.image_url || photo.url || photo.image || photo.photo_url || photo.cleanPath || '');
-  const imgSrc = normalizeImageUrl(originalUrl, title, false, pIdx);
-  const photoId = (photo && photo.id) || pIdx;
+  const imgSrc = normalizeImageUrl(originalUrl);
+  const photoId = photo && photo.id !== undefined && photo.id !== null ? photo.id : pIdx;
+  const shortLabel = imgSrc && !imgSrc.startsWith('data:')
+    ? (imgSrc.split('/').pop() || '')
+    : 'Embedded Photo';
+
+  useEffect(() => {
+    setHasError(false);
+  }, [imgSrc]);
 
   return (
-    <div className="group relative aspect-square rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 flex items-center justify-center shadow-md">
+    <div
+      className={`group relative aspect-square rounded-2xl overflow-hidden border bg-slate-950 flex items-center justify-center shadow-md transition-all ${
+        isSelected
+          ? 'border-red-500 ring-2 ring-red-500/40'
+          : isCover
+            ? 'border-brandSky ring-2 ring-brandSky/40'
+            : 'border-slate-200 dark:border-slate-800'
+      }`}
+    >
       {imgSrc && !hasError ? (
         <img
           src={imgSrc}
-          alt="Event photo"
+          alt={shortLabel || 'Event photo'}
+          loading="lazy"
           className="w-full h-full object-cover"
           onError={() => setHasError(true)}
         />
       ) : (
-        <div className="w-full h-full p-3 flex flex-col items-center justify-center text-center bg-red-950/30 border border-red-500/20">
-          <AlertCircle className="w-6 h-6 text-red-400 mb-1" />
+        <div className="w-full h-full p-2.5 flex flex-col items-center justify-center text-center bg-red-950/35 border border-red-500/20">
+          <AlertCircle className="w-5 h-5 text-red-400 mb-1" />
           <span className="text-[9px] font-bold text-red-300 uppercase tracking-wider">File Missing</span>
+          {shortLabel && (
+            <span className="text-[8px] text-red-300/75 mt-0.5 truncate max-w-full px-1" title={imgSrc}>
+              {shortLabel}
+            </span>
+          )}
           <span className="text-[8px] text-red-400/80 mt-0.5">Click trash to remove</span>
         </div>
       )}
+
+      {/* Multi-select checkbox (top-left) */}
+      <button
+        type="button"
+        onClick={() => onToggleSelect(photoId)}
+        className={`absolute top-2 left-2 p-1 rounded-lg shadow-md cursor-pointer z-10 transition-all ${
+          isSelected
+            ? 'bg-red-500 text-white opacity-100'
+            : 'bg-slate-900/75 hover:bg-slate-900 text-white opacity-0 group-hover:opacity-100'
+        }`}
+        title={isSelected ? 'Deselect photo' : 'Select photo for bulk delete'}
+      >
+        {isSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+      </button>
+
+      {/* Set-as-cover star button (bottom-left) */}
+      {imgSrc && !hasError && (
+        <button
+          type="button"
+          onClick={() => onSetCover(imgSrc)}
+          className={`absolute bottom-2 left-2 px-1.5 py-1 rounded-lg shadow-md cursor-pointer z-10 transition-all active:scale-95 flex items-center gap-1 text-[8px] font-extrabold uppercase tracking-wider ${
+            isCover
+              ? 'bg-brandSky text-white'
+              : 'bg-slate-900/75 hover:bg-brandSky text-white opacity-0 group-hover:opacity-100'
+          }`}
+          title={isCover ? 'Current cover photo' : 'Use as album cover photo'}
+        >
+          <Star className="w-3 h-3" fill={isCover ? 'currentColor' : 'none'} />
+          {isCover && <span>Cover</span>}
+        </button>
+      )}
+
+      {/* Single Delete button (top-right) */}
       <button
         type="button"
         onClick={() => onDelete(photoId)}
@@ -94,22 +217,73 @@ function ExistingPhotoCard({ photo, pIdx, title, onDelete }) {
   );
 }
 
-export default function EventFormModal({ open, onClose, onSave, event }) {
+export default function EventFormModal({ open, onClose, onSave, event, initialTab = 'details' }) {
   const [form, setForm] = useState(EMPTY_EVENT);
   const [newPhotos, setNewPhotos] = useState([]);
   const [existingPhotos, setExistingPhotos] = useState([]);
+  const [loadingExisting, setLoadingExisting] = useState(false);
+  const [loadPhotosError, setLoadPhotosError] = useState('');
+  const [selectedPhotoIds, setSelectedPhotoIds] = useState([]);
+  const [deletingBulk, setDeletingBulk] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
+  const [photoUrlInput, setPhotoUrlInput] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
-  const [activeSubTab, setActiveSubTab] = useState('details'); // 'details' or 'photos'
+  const [errorMsg, setErrorMsg] = useState('');
+  const [activeSubTab, setActiveSubTab] = useState('details'); // 'details' | 'photos'
+  const isCoverDirtyRef = useRef(false);
+
+  const loadExistingPhotos = useCallback((eventId) => {
+    if (!eventId) return () => {};
+    let cancelled = false;
+    setLoadingExisting(true);
+    setLoadPhotosError('');
+
+    galleryService.getEventById(eventId)
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (Array.isArray(data.photos)) {
+          setExistingPhotos(data.photos);
+        } else {
+          setExistingPhotos([]);
+        }
+        if (!isCoverDirtyRef.current && data.cover_image) {
+          setForm(prev => ({
+            ...prev,
+            cover_image: normalizeImageUrl(data.cover_image)
+          }));
+        }
+        setLoadingExisting(false);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('Error fetching event details for admin:', err);
+          setLoadPhotosError(err?.message || 'Could not fetch existing album photos from server.');
+          setLoadingExisting(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
+    let cleanup = null;
     if (open) {
-      setActiveSubTab('details');
+      setActiveSubTab(event && initialTab === 'photos' ? 'photos' : 'details');
       setNewPhotos([]);
+      setSelectedPhotoIds([]);
+      setPhotoUrlInput('');
       setUploadStatus('');
+      setErrorMsg('');
+      setLoadPhotosError('');
+      setIsDragging(false);
+      isCoverDirtyRef.current = false;
 
       if (event && event.id) {
-        const initialCover = event.cover_image ? normalizeImageUrl(event.cover_image, event.title || '', true, 0) : '';
+        const initialCover = event.cover_image ? normalizeImageUrl(event.cover_image) : '';
         setForm({
           title: event.title || '',
           event_date: event.event_date || '',
@@ -117,79 +291,166 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
           cover_image: initialCover,
           status: event.status || 'published'
         });
-        setExistingPhotos(event.photos || []);
-
-        // Fetch full photo list in background
-        galleryService.getEventById(event.id)
-          .then(data => {
-            if (data) {
-              if (data.photos) setExistingPhotos(data.photos);
-              setForm(prev => ({
-                ...prev,
-                cover_image: data.cover_image ? normalizeImageUrl(data.cover_image, data.title || prev.title, true, 0) : ''
-              }));
-            }
-          })
-          .catch(err => {
-            console.error("Error fetching event details for admin:", err);
-          });
+        setExistingPhotos(Array.isArray(event.photos) ? event.photos : []);
+        cleanup = loadExistingPhotos(event.id);
       } else {
         setForm(EMPTY_EVENT);
         setExistingPhotos([]);
+        setLoadingExisting(false);
       }
     }
-  }, [event, open]);
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+    };
+  }, [event, open, initialTab, loadExistingPhotos]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'cover_image') {
+      isCoverDirtyRef.current = true;
+    }
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
-  // Convert cover image file to compressed base64
+  // Convert cover image file to compressed JPEG data URI
   const handleCoverFileChange = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) {
+      setErrorMsg('');
       setUploadStatus('Optimizing cover image...');
-      const compressed = await compressImageFile(file, 1600, 0.85);
-      setForm(prev => ({ ...prev, cover_image: compressed.url }));
+      const compressed = await compressImageFile(file, 1400, 0.84);
+      if (compressed.url) {
+        isCoverDirtyRef.current = true;
+        setForm(prev => ({ ...prev, cover_image: compressed.url }));
+      }
       setUploadStatus('');
     }
   };
 
-  // Convert multiple album photos with client-side auto-compression
-  const handlePhotosChange = async (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
+  // Process any array of File objects (from file dialog OR drag-and-drop from any folder/device)
+  const processSelectedFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter(isSupportedImageFile);
+    if (files.length === 0) {
+      setErrorMsg('Please select valid image files (JPG, PNG, WEBP, GIF, AVIF).');
+      return;
+    }
 
-    setUploadStatus(`Optimizing ${files.length} images...`);
-    const readPromises = files.map(file => compressImageFile(file, 1600, 0.85));
-    const items = await Promise.all(readPromises);
+    setErrorMsg('');
+    setUploadStatus(`Optimizing ${files.length} image${files.length > 1 ? 's' : ''}...`);
+    const readPromises = files.map(file => compressImageFile(file, 1400, 0.82));
+    const items = (await Promise.all(readPromises)).filter(item => Boolean(item.url || item.blob));
     setNewPhotos(prev => [...prev, ...items]);
     setUploadStatus('');
   };
 
-  // Remove photo from new upload queue
+  const handlePhotosChange = async (e) => {
+    const files = e.target.files;
+    await processSelectedFiles(files);
+    e.target.value = '';
+  };
+
+  const handleDropPhotos = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer?.files?.length) {
+      await processSelectedFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleAddPhotoByUrl = () => {
+    const raw = photoUrlInput.trim();
+    if (!raw) return;
+    const normalized = normalizeImageUrl(raw);
+    if (!normalized) return;
+    const label = normalized.split('/').pop()?.split('?')[0] || 'Linked Photo';
+    setNewPhotos(prev => [...prev, { name: label, url: normalized, blob: null }]);
+    setPhotoUrlInput('');
+    setErrorMsg('');
+  };
+
   const removeNewPhoto = (idxToRemove) => {
     setNewPhotos(prev => prev.filter((_, idx) => idx !== idxToRemove));
   };
 
-  // Delete existing photo from the database immediately
-  const handleDeleteExistingPhoto = (photoId) => {
-    if (confirm("Are you sure you want to delete this photo from the event album?")) {
-      galleryService.deletePhotoFromEvent(photoId, event.id)
-        .then(() => {
-          setExistingPhotos(prev => prev.filter(p => p.id !== photoId));
+  const toggleSelectPhoto = (photoId) => {
+    const key = String(photoId);
+    setSelectedPhotoIds(prev => (prev.includes(key) ? prev.filter(id => id !== key) : [...prev, key]));
+  };
+
+  const handleSelectAllExisting = () => {
+    if (selectedPhotoIds.length === existingPhotos.length && existingPhotos.length > 0) {
+      setSelectedPhotoIds([]);
+    } else {
+      setSelectedPhotoIds(existingPhotos.map((p, idx) => String(p?.id ?? idx)));
+    }
+  };
+
+  const handleBulkDeleteExisting = async () => {
+    if (selectedPhotoIds.length === 0 || !event?.id) return;
+    if (!window.confirm(`Delete ${selectedPhotoIds.length} selected photo${selectedPhotoIds.length > 1 ? 's' : ''} from this album?`)) return;
+
+    setDeletingBulk(true);
+    setErrorMsg('');
+    try {
+      await galleryService.deletePhotosFromEvent(selectedPhotoIds, event.id);
+      const idSet = new Set(selectedPhotoIds.map(String));
+      setExistingPhotos(prev =>
+        prev.filter((p, idx) => !idSet.has(String(p?.id ?? idx)))
+      );
+      setSelectedPhotoIds([]);
+      onSave(true);
+    } catch (err) {
+      setErrorMsg('Failed to delete selected photos: ' + (err.message || 'Unknown error'));
+    } finally {
+      setDeletingBulk(false);
+    }
+  };
+
+  const handleClearAllExistingPhotos = async () => {
+    if (!event?.id || existingPhotos.length === 0) return;
+    if (!window.confirm(`Remove all ${existingPhotos.length} existing photo${existingPhotos.length > 1 ? 's' : ''} from this album so you can upload fresh photos from your computer?`)) return;
+
+    setClearingAll(true);
+    setErrorMsg('');
+    try {
+      await galleryService.clearAlbumPhotos(event.id);
+      setExistingPhotos([]);
+      setSelectedPhotoIds([]);
+      onSave(true);
+    } catch (err) {
+      setErrorMsg('Failed to clear album photos: ' + (err.message || 'Unknown error'));
+    } finally {
+      setClearingAll(false);
+    }
+  };
+
+  const handleDeleteExistingPhoto = async (photoId) => {
+    if (!window.confirm('Are you sure you want to delete this photo from the event album?')) return;
+    setErrorMsg('');
+    try {
+      await galleryService.deletePhotoFromEvent(photoId, event.id);
+      setExistingPhotos(prev =>
+        prev.filter((p, idx) => {
+          const itemId = p && p.id !== undefined && p.id !== null ? p.id : idx;
+          return String(itemId) !== String(photoId);
         })
-        .catch(err => {
-          alert("Failed to delete photo: " + err.message);
-        });
+      );
+      setSelectedPhotoIds(prev => prev.filter(id => id !== String(photoId)));
+      onSave(true);
+    } catch (err) {
+      setErrorMsg('Failed to delete photo: ' + (err.message || 'Unknown error'));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title || !form.event_date) {
-      alert("Please fill in the event title and date.");
+    setErrorMsg('');
+
+    if (!form.title.trim() || !form.event_date.trim()) {
+      setActiveSubTab('details');
+      setErrorMsg('Please fill in both the Event Title and Event Date.');
       return;
     }
 
@@ -197,68 +458,62 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
     setUploadStatus('Saving album details...');
 
     try {
-      // Format pending new photos
-      const formattedNewPhotos = newPhotos.map(item => {
-        if (typeof item === 'string') return item;
-        if (typeof item === 'object' && item !== null) {
-          return {
-            name: item.name || '',
-            url: item.url || item.cleanPath || ''
-          };
-        }
-        return String(item);
-      });
-
-      const BATCH_SIZE = 6;
-
-      if (event && event.id) {
-        // Update Event Details
-        await galleryService.updateEvent(event.id, form);
-
-        // Upload new photos in safe chunks of 6 to prevent timeouts and payload limit crashes
-        if (formattedNewPhotos.length > 0) {
-          for (let i = 0; i < formattedNewPhotos.length; i += BATCH_SIZE) {
-            const batch = formattedNewPhotos.slice(i, i + BATCH_SIZE);
-            const batchNum = Math.floor(i / BATCH_SIZE) + 1;
-            const totalBatches = Math.ceil(formattedNewPhotos.length / BATCH_SIZE);
-            setUploadStatus(`Uploading photos (batch ${batchNum} of ${totalBatches})...`);
-            await galleryService.addPhotosToEvent(event.id, batch);
+      const queuedPhotos = newPhotos
+        .map(item => {
+          if (typeof item === 'string') return item.trim();
+          if (typeof item === 'object' && item !== null) {
+            return {
+              name: item.name || '',
+              url: item.url || item.cleanPath || '',
+              blob: item.blob || null,
+              caption: item.caption || ''
+            };
           }
-        }
+          return '';
+        })
+        .filter(item => (typeof item === 'string' ? Boolean(item) : Boolean(item.url || item.blob)));
+
+      // Use compact batch size of 3 for fast, reliable multipart uploads on shared hosting
+      const BATCH_SIZE = 3;
+      let targetEventId = event && event.id ? event.id : null;
+
+      if (targetEventId) {
+        await galleryService.updateEvent(targetEventId, form);
       } else {
-        // Create new event with initial chunk
-        const initialChunk = formattedNewPhotos.slice(0, BATCH_SIZE);
-        const remainingChunks = formattedNewPhotos.slice(BATCH_SIZE);
-
-        const createPayload = {
+        const res = await galleryService.addEvent({
           ...form,
-          photos: initialChunk
-        };
+          photos: []
+        });
+        targetEventId = res?.id || res?.event?.id || (typeof res === 'number' ? res : null);
+      }
 
-        const res = await galleryService.addEvent(createPayload);
-        const newEventId = res?.id || (typeof res === 'number' ? res : null);
-
-        // Upload any remaining photo chunks
-        if (newEventId && remainingChunks.length > 0) {
-          for (let i = 0; i < remainingChunks.length; i += BATCH_SIZE) {
-            const batch = remainingChunks.slice(i, i + BATCH_SIZE);
-            setUploadStatus(`Uploading remaining photos (${i + 1} to ${Math.min(i + BATCH_SIZE, remainingChunks.length)})...`);
-            await galleryService.addPhotosToEvent(newEventId, batch);
-          }
+      if (targetEventId && queuedPhotos.length > 0) {
+        const totalBatches = Math.ceil(queuedPhotos.length / BATCH_SIZE);
+        for (let i = 0; i < queuedPhotos.length; i += BATCH_SIZE) {
+          const batch = queuedPhotos.slice(i, i + BATCH_SIZE);
+          const batchNum = Math.floor(i / BATCH_SIZE) + 1;
+          const startNum = i + 1;
+          const endNum = Math.min(i + batch.length, queuedPhotos.length);
+          setUploadStatus(`Uploading photos ${startNum}–${endNum} of ${queuedPhotos.length} (batch ${batchNum}/${totalBatches})...`);
+          await galleryService.addPhotosToEvent(targetEventId, batch);
         }
       }
 
       setLoading(false);
       setUploadStatus('');
-      onSave();
+      onSave(false);
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Error saving event: " + err.message);
+      setErrorMsg('Error saving event album: ' + (err.message || 'Please check your session or network connection.'));
       setLoading(false);
       setUploadStatus('');
     }
   };
+
+  const displayedExistingCount = loadingExisting
+    ? Math.max(existingPhotos.length, Number(event?.photo_count || 0))
+    : existingPhotos.length;
 
   const inputCls = "w-full px-4 py-2.5 bg-white/40 dark:bg-slate-900/35 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-brandSky dark:focus:border-brandSky focus:bg-white/80 dark:focus:bg-slate-900/75 focus:ring-2 focus:ring-brandSky/15 transition-all shadow-sm";
   const labelCls = "text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block";
@@ -268,16 +523,23 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
       open={open}
       onClose={onClose}
       title={event ? 'Edit Event Album' : 'Create Event Album'}
-      subtitle="Configure event details, cover image, and photos"
+      subtitle="Configure event details, cover image, and upload photos from any folder or URL"
       maxWidth="max-w-2xl"
     >
+      {errorMsg && (
+        <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-300 text-xs font-medium flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {/* Sub tabs for multi-part management */}
       {event && (
         <div className="flex border-b border-slate-100 dark:border-slate-800/80 mb-6">
           <button
             type="button"
             onClick={() => setActiveSubTab('details')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
               activeSubTab === 'details'
                 ? 'border-brandSky text-brandSky'
                 : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
@@ -288,13 +550,13 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
           <button
             type="button"
             onClick={() => setActiveSubTab('photos')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all ${
+            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
               activeSubTab === 'photos'
                 ? 'border-brandSky text-brandSky'
                 : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
             }`}
           >
-            Album Photos ({existingPhotos.length + newPhotos.length})
+            Album Photos ({displayedExistingCount + newPhotos.length})
           </button>
         </div>
       )}
@@ -320,7 +582,7 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
                     name="title"
                     value={form.title}
                     onChange={handleChange}
-                    placeholder="e.g. Onam Celebration 2k25"
+                    placeholder="e.g. Onam Celebration 2k26"
                     required
                     className={inputCls}
                   />
@@ -331,7 +593,7 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
                     name="event_date"
                     value={form.event_date}
                     onChange={handleChange}
-                    placeholder="e.g. September 05, 2025"
+                    placeholder="e.g. September 05, 2026"
                     required
                     className={inputCls}
                   />
@@ -341,8 +603,8 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
               <div>
                 <label className={labelCls}>Status</label>
                 <select name="status" value={form.status} onChange={handleChange} className={inputCls}>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
+                  <option value="published">Published (Visible on /events)</option>
+                  <option value="draft">Draft (Hidden from public)</option>
                 </select>
               </div>
 
@@ -358,31 +620,42 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
                 />
               </div>
 
-              {/* Cover Image Upload */}
+              {/* Cover Image Upload or Path/URL */}
               <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-6 items-center">
-                <div>
-                  <label className={labelCls}>Cover Photo</label>
-                  <div className="flex items-center gap-3">
-                    <label className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-brandSky dark:hover:border-brandSky/60 rounded-2xl p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/20 transition-all">
-                      <Upload className="w-5 h-5 text-slate-400 mb-2" />
-                      <span className="text-[10px] font-bold text-slate-550 dark:text-slate-400 uppercase tracking-wider">Upload Cover Photo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleCoverFileChange}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                <div className="space-y-3">
+                  <label className={labelCls}>Cover Photo (Upload from Computer or Image URL)</label>
+                  <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-brandSky dark:hover:border-brandSky/60 rounded-2xl p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/20 transition-all">
+                    <Upload className="w-5 h-5 text-slate-400 mb-1.5" />
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {uploadStatus || 'Upload Cover Photo from Any Folder'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*,.webp,.jpg,.jpeg,.png,.gif,.avif,.jfif"
+                      onChange={handleCoverFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    name="cover_image"
+                    value={form.cover_image.startsWith('data:') ? '' : form.cover_image}
+                    onChange={handleChange}
+                    placeholder={form.cover_image.startsWith('data:') ? 'Uploaded custom image selected' : 'Or paste image URL (https://... or /images/...)'}
+                    className={inputCls}
+                  />
                 </div>
                 <div className="w-full flex justify-center">
                   {form.cover_image ? (
-                    <div className="relative aspect-[16/10] w-full max-w-[200px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                      <img src={form.cover_image} alt="Cover Preview" className="w-full h-full object-cover" />
+                    <div className="relative aspect-[16/10] w-full max-w-[200px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
+                      <img key={form.cover_image} src={form.cover_image} alt="Cover Preview" className="w-full h-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => setForm(prev => ({ ...prev, cover_image: '' }))}
-                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-red-500 hover:bg-red-650 text-white shadow-md transition-all scale-90"
+                        onClick={() => {
+                          isCoverDirtyRef.current = true;
+                          setForm(prev => ({ ...prev, cover_image: '' }));
+                        }}
+                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white shadow-md transition-all scale-90 cursor-pointer"
+                        title="Remove cover photo"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -402,39 +675,89 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
           {(activeSubTab === 'photos' || !event) && (
             <div className="space-y-6">
 
-              {/* Batch Upload Selector */}
-              <div>
-                <label className={labelCls}>Upload Album Photos (Multiple allowed)</label>
-                <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-brandSky dark:hover:border-brandSky/60 rounded-2xl p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/20 transition-all">
-                  <Upload className="w-6 h-6 text-slate-400 mb-2" />
-                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Select Files</span>
-                  <span className="text-[10px] text-slate-400 mt-1">Auto-optimized for ultra fast web loading (PNG, JPG, WEBP)</span>
+              {/* Drag-and-Drop & Multi-File Upload Selector */}
+              <div className="space-y-3">
+                <label className={labelCls}>Upload Album Photos from Any Location (Drag &amp; Drop or Browse)</label>
+                <label
+                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDropPhotos}
+                  className={`flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-6 cursor-pointer transition-all ${
+                    isDragging
+                      ? 'border-brandSky bg-brandSky/10 scale-[1.01]'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-brandSky dark:hover:border-brandSky/60 hover:bg-slate-50 dark:hover:bg-slate-900/20'
+                  }`}
+                >
+                  <Upload className={`w-6 h-6 mb-2 ${isDragging ? 'text-brandSky' : 'text-slate-400'}`} />
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                    {uploadStatus || (isDragging ? 'Drop Images Here to Queue' : 'Select or Drop Files from Any Folder')}
+                  </span>
+                  <span className="text-[10px] text-slate-400 mt-1">
+                    Works from Desktop, Downloads, Phone, USB or any folder • Auto-optimized (JPG, PNG, WEBP, AVIF)
+                  </span>
                   <input
                     type="file"
                     multiple
-                    accept="image/*"
+                    accept="image/*,.webp,.jpg,.jpeg,.png,.gif,.avif,.jfif"
                     onChange={handlePhotosChange}
                     className="hidden"
                   />
                 </label>
+
+                {/* Direct Image URL / Path Input */}
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <LinkIcon className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={photoUrlInput}
+                      onChange={(e) => setPhotoUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddPhotoByUrl();
+                        }
+                      }}
+                      placeholder="Or paste an image URL (https://... or /images/events/...)"
+                      className="w-full pl-9 pr-3 py-2 bg-white/40 dark:bg-slate-900/35 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-brandSky"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddPhotoByUrl}
+                    disabled={!photoUrlInput.trim()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brandSky hover:text-white text-slate-700 dark:text-slate-200 text-[11px] font-bold uppercase tracking-wider transition-all disabled:opacity-40 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add URL
+                  </button>
+                </div>
               </div>
 
               {/* Photos lists */}
-              <div className="space-y-4">
+              <div className="space-y-5">
 
                 {/* New photos pending save */}
                 {newPhotos.length > 0 && (
                   <div>
-                    <h4 className="text-[10px] font-extrabold text-brandSky uppercase tracking-widest mb-3">
-                      New Upload Queue ({newPhotos.length})
-                    </h4>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-[10px] font-extrabold text-brandSky uppercase tracking-widest">
+                        New Upload Queue ({newPhotos.length}) — Click &ldquo;Save Album&rdquo; to Upload
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => setNewPhotos([])}
+                        className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider cursor-pointer"
+                      >
+                        Clear Queue
+                      </button>
+                    </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                       {newPhotos.map((item, idx) => {
                         const imgSrc = typeof item === 'object' ? (item.cleanPath || item.url) : item;
                         const fileName = typeof item === 'object' ? item.name : '';
                         return (
                           <div key={idx} className="group relative aspect-square rounded-2xl overflow-hidden border border-brandSky/40 bg-slate-950 flex items-center justify-center shadow-md">
-                            <img src={imgSrc} alt={fileName || "New upload preview"} className="w-full h-full object-cover" />
+                            <img src={imgSrc} alt={fileName || 'New upload preview'} className="w-full h-full object-cover" />
                             {fileName && (
                               <span className="absolute bottom-2 left-2 right-2 text-[8px] font-medium text-white bg-slate-950/80 px-1.5 py-0.5 rounded truncate backdrop-blur-sm">
                                 {fileName}
@@ -443,7 +766,8 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
                             <button
                               type="button"
                               onClick={() => removeNewPhoto(idx)}
-                              className="absolute top-2 right-2 p-1.5 rounded-lg bg-red-500 text-white shadow-md scale-95 cursor-pointer z-10 hover:scale-105 transition-transform"
+                              className="absolute top-2 right-2 p-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white shadow-md scale-95 cursor-pointer z-10 hover:scale-105 transition-transform"
+                              title="Remove from upload queue"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -454,23 +778,102 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
                   </div>
                 )}
 
-                {/* Existing photos in database */}
-                {event && existingPhotos.length > 0 && (
+                {/* Existing photos loading / error / gallery */}
+                {event && (
                   <div>
-                    <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-3">
-                      Existing Album Photos ({existingPhotos.length})
-                    </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                      {existingPhotos.map((photo, pIdx) => (
-                        <ExistingPhotoCard
-                          key={photo.id || pIdx}
-                          photo={photo}
-                          pIdx={pIdx}
-                          title={form.title}
-                          onDelete={handleDeleteExistingPhoto}
-                        />
-                      ))}
-                    </div>
+                    {loadingExisting ? (
+                      <div className="flex items-center justify-center gap-3 py-10 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
+                        <div className="w-5 h-5 border-2 border-brandSky border-t-transparent rounded-full animate-spin" />
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          Loading existing album photos...
+                        </span>
+                      </div>
+                    ) : loadPhotosError ? (
+                      <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-start gap-2.5 text-red-600 dark:text-red-300">
+                          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <p className="font-bold">Could not load existing album photos</p>
+                            <p className="text-[11px] opacity-85 mt-0.5">{loadPhotosError}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => loadExistingPhotos(event.id)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer shrink-0"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" /> Retry
+                        </button>
+                      </div>
+                    ) : existingPhotos.length > 0 ? (
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <h4 className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                            Uploaded Album Photos ({existingPhotos.length})
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handleSelectAllExisting}
+                              className="text-[10px] font-bold text-slate-500 hover:text-brandSky uppercase tracking-wider cursor-pointer px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              {selectedPhotoIds.length === existingPhotos.length ? 'Deselect All' : 'Select All'}
+                            </button>
+                            {selectedPhotoIds.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={deletingBulk}
+                                onClick={handleBulkDeleteExisting}
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-red-500 hover:bg-red-600 uppercase tracking-wider cursor-pointer px-2.5 py-1 rounded-lg shadow-xs disabled:opacity-50"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                {deletingBulk ? 'Deleting...' : `Delete (${selectedPhotoIds.length})`}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={clearingAll}
+                              onClick={handleClearAllExistingPhotos}
+                              className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500 hover:text-white border border-red-500/25 uppercase tracking-wider cursor-pointer px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
+                              title="Remove all old photos from this album to upload fresh ones"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              {clearingAll ? 'Clearing...' : 'Clear All Photos'}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                          {existingPhotos.map((photo, pIdx) => {
+                            const rawUrl = typeof photo === 'string' ? photo : (photo.image_url || photo.url || '');
+                            const photoId = photo && photo.id !== undefined && photo.id !== null ? photo.id : pIdx;
+                            const isCover = Boolean(form.cover_image) && form.cover_image === normalizeImageUrl(rawUrl);
+                            const isSelected = selectedPhotoIds.includes(String(photoId));
+                            return (
+                              <ExistingPhotoCard
+                                key={photo.id ?? pIdx}
+                                photo={photo}
+                                pIdx={pIdx}
+                                isCover={isCover}
+                                isSelected={isSelected}
+                                onToggleSelect={toggleSelectPhoto}
+                                onDelete={handleDeleteExistingPhoto}
+                                onSetCover={(url) => {
+                                  isCoverDirtyRef.current = true;
+                                  setForm(prev => ({ ...prev, cover_image: url }));
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-8 px-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/20">
+                        <ImageIcon className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          No photos in this album yet. Upload files above to add photos!
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -482,15 +885,15 @@ export default function EventFormModal({ open, onClose, onSave, event }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-550 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors uppercase tracking-wider"
+              className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors uppercase tracking-wider cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-xl font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95"
+              className="px-5 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-xl font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
             >
-              Save Album
+              {newPhotos.length > 0 ? `Save & Upload (${newPhotos.length})` : 'Save Album'}
             </button>
           </div>
 

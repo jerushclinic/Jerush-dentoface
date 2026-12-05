@@ -1318,10 +1318,10 @@ export default function Header() {
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Acne & Pigmentation / Pimple Care</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/acne-treatment', 'Acne Treatment', 'acne-treatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/melasma-treatment', 'Melasma', 'melasma-teatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/uneven-skin-tone', 'Uneven Skin Tone', 'uneven-skin-tone.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/freckles-removal', 'Freckles Removal', 'freckles-removal.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/acne-and-pigmentation/acne-treatment', 'Acne Treatment', 'acne-treatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/acne-and-pigmentation/melasma-treatment', 'Melasma', 'melasma-teatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment', 'Uneven Skin Tone', 'uneven-skin-tone.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/acne-and-pigmentation/freckles-removal', 'Freckles Removal', 'freckles-removal.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
@@ -1338,10 +1338,10 @@ export default function Header() {
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Skin Glow & Rejuvenation</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/hydrafacial', 'HydraFacial', 'hydrafacial.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/carbon-peel-laser', 'Carbon Peel Laser', 'carbon-peel-laser.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/chemical-peel', 'Chemical Peel', 'carbon-peel-laser.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/skin-care/laser-treatments/fractional-co2-laser', 'CO2 Fractional Laser Therapy', 'acne-scar.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/skin-glow-and-rejuvenation/hydrafacial', 'HydraFacial', 'hydrafacial.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser', 'Carbon Peel Laser', 'carbon-peel-laser.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/skin-glow-and-rejuvenation/chemical-peel', 'Chemical Peel', 'carbon-peel-laser.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy', 'CO2 Fractional Laser Therapy', 'acne-scar.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
@@ -1358,19 +1358,19 @@ export default function Header() {
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Anti-Ageing & Aesthetics</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/wrinkle-treatment', 'Wrinkle Correction', 'wrinkle-reduction.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/botox', 'Botox', 'botox-treatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/dermal-fillers', 'Dermal Fillers', 'dermal-fillers.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/hifu-skin-tightening', 'HIFU Skin Tightening', 'hifu-skin-tightening.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/anti-ageing-and-aesthetics/wrinkle-correction', 'Wrinkle Correction', 'wrinkle-reduction.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/anti-ageing-and-aesthetics/botox-treatment', 'Botox', 'botox-treatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/anti-ageing-and-aesthetics/dermal-fillers', 'Dermal Fillers', 'dermal-fillers.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening', 'HIFU Skin Tightening', 'hifu-skin-tightening.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Cosmetic Surgery</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/facial-surgery', 'Facial Surgery', 'facial-surgery-icon.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/rhinoplasty', 'Rhinoplasty', 'rhinoplasty.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/lip-correction-surgery', 'Lip Correction Surgery', 'lip-correction-surgery.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/scar-revision-surgery', 'Scar Revision Surgery', 'scar-revision-surgery.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/cosmetic-surgery/facial-surgery', 'Facial Surgery', 'facial-surgery-icon.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/cosmetic-surgery/rhinoplasty', 'Rhinoplasty', 'rhinoplasty.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/cosmetic-surgery/lip-correction-surgery', 'Lip Correction Surgery', 'lip-correction-surgery.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/cosmetic-surgery/scar-revision-surgery', 'Scar Revision Surgery', 'scar-revision-surgery.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                 </div>
@@ -1380,18 +1380,18 @@ export default function Header() {
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Mole & Skin Growth Removal</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/mole-removal', 'Mole Removal', 'mole-removal.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/wart-removal', 'Wart Removal', 'wart-removal-treatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/skin-tag-removal', 'Skin Tag Removal', 'benign-skin-growth-removal.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/xanthelasma-removal', 'Xanthelasma Removal', 'xanthelasma-removal.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/mole-and-skin-growth-removal/mole-removal', 'Mole Removal', 'mole-removal.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/mole-and-skin-growth-removal/wart-removal', 'Wart Removal', 'wart-removal-treatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/mole-and-skin-growth-removal/skin-tag-removal', 'Skin Tag Removal', 'benign-skin-growth-removal.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/mole-and-skin-growth-removal/xanthelasma-removal', 'Xanthelasma Removal', 'xanthelasma-removal.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Medical Skin Care</h5>
                                     <ul>
-                                      <li>{renderSkinIconItem('/treatments/psoriasis-treatment', 'Psoriasis Treatment', 'psoriasis-treatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/vitiligo-treatment', 'Vitiligo Treatment', 'vitiligo-treatment.webp', handleLinkClick)}</li>
-                                      <li>{renderSkinIconItem('/treatments/excimer-laser-therapy', 'Excimer Laser Therapy', 'excimer-laser-therapy.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/medical-skin-care/psoriasis-treatment', 'Psoriasis Treatment', 'psoriasis-treatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/medical-skin-care/vitiligo-treatment', 'Vitiligo Treatment', 'vitiligo-treatment.webp', handleLinkClick)}</li>
+                                      <li>{renderSkinIconItem('/skin-care/medical-skin-care/excimer-laser-therapy', 'Excimer Laser Therapy', 'excimer-laser-therapy.webp', handleLinkClick)}</li>
                                       <li>{renderSkinIconItem('/treatments/keloid-treatment', 'Keloid Treatment', 'keloid-treatment.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
@@ -1515,8 +1515,8 @@ export default function Header() {
                                   <div className="jerush-megamenu-subgroup">
                                     <h5>Fat Reduction</h5>
                                     <ul>
-                                      <li>{renderBodyIconItem('/body-contouring-wellness/cryo-cool-sculpting', 'Cryolipolysis 360° Fat Freeze', 'cryolipolysis-fat-reduction.webp', handleLinkClick)}</li>
-                                      <li>{renderBodyIconItem('/treatments/emsculpt-body-contouring', 'EMSculpt Body Contouring', 'emsculpt-body-contouring.webp', handleLinkClick)}</li>
+                                      <li>{renderBodyIconItem('/body-care/fat-reduction/cryolipolysis-fat-reduction', 'Cryolipolysis 360° Fat Freeze', 'cryolipolysis-fat-reduction.webp', handleLinkClick)}</li>
+                                      <li>{renderBodyIconItem('/body-care/fat-reduction/emsculpt-body-contouring', 'Emsculpt Body Contouring', 'emsculpt-body-contouring.webp', handleLinkClick)}</li>
                                     </ul>
                                   </div>
                                 </div>
@@ -2848,10 +2848,10 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/acne-treatment', 'Acne Treatment', 'acne-treatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/melasma-treatment', 'Melasma', 'melasma-teatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/uneven-skin-tone', 'Uneven Skin Tone', 'uneven-skin-tone.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/freckles-removal', 'Freckles Removal', 'freckles-removal.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/acne-and-pigmentation/acne-treatment', 'Acne Treatment', 'acne-treatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/acne-and-pigmentation/melasma-treatment', 'Melasma', 'melasma-teatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/acne-and-pigmentation/uneven-skin-tone-treatment', 'Uneven Skin Tone', 'uneven-skin-tone.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/acne-and-pigmentation/freckles-removal', 'Freckles Removal', 'freckles-removal.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
 
@@ -2864,10 +2864,10 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/hydrafacial', 'HydraFacial', 'hydrafacial.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/carbon-peel-laser', 'Carbon Peel Laser', 'carbon-peel-laser.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/chemical-peel', 'Chemical Peel', 'carbon-peel-laser.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/skin-care/laser-treatments/fractional-co2-laser', 'CO2 Fractional Laser', 'acne-scar.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/skin-glow-and-rejuvenation/hydrafacial', 'HydraFacial', 'hydrafacial.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/skin-glow-and-rejuvenation/carbon-peel-laser', 'Carbon Peel Laser', 'carbon-peel-laser.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/skin-glow-and-rejuvenation/chemical-peel', 'Chemical Peel', 'carbon-peel-laser.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/skin-glow-and-rejuvenation/co2-fractional-laser-therapy', 'CO2 Fractional Laser', 'acne-scar.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
 
@@ -2894,10 +2894,10 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/wrinkle-treatment', 'Wrinkle Correction', 'wrinkle-reduction.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/botox', 'Botox', 'botox-treatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/dermal-fillers', 'Dermal Fillers', 'dermal-fillers.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/hifu-skin-tightening', 'HIFU Skin Tightening', 'hifu-skin-tightening.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/anti-ageing-and-aesthetics/wrinkle-correction', 'Wrinkle Correction', 'wrinkle-reduction.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/anti-ageing-and-aesthetics/botox-treatment', 'Botox', 'botox-treatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/anti-ageing-and-aesthetics/dermal-fillers', 'Dermal Fillers', 'dermal-fillers.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/anti-ageing-and-aesthetics/hifu-skin-tightening', 'HIFU Skin Tightening', 'hifu-skin-tightening.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
 
@@ -2910,10 +2910,10 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/mole-removal', 'Mole Removal', 'mole-removal.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/wart-removal', 'Wart Removal', 'wart-removal-treatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/skin-tag-removal', 'Skin Tag Removal', 'benign-skin-growth-removal.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/xanthelasma-removal', 'Xanthelasma Removal', 'xanthelasma-removal.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/mole-and-skin-growth-removal/mole-removal', 'Mole Removal', 'mole-removal.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/mole-and-skin-growth-removal/wart-removal', 'Wart Removal', 'wart-removal-treatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/mole-and-skin-growth-removal/skin-tag-removal', 'Skin Tag Removal', 'benign-skin-growth-removal.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/mole-and-skin-growth-removal/xanthelasma-removal', 'Xanthelasma Removal', 'xanthelasma-removal.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
 
@@ -2926,10 +2926,10 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/facial-surgery', 'Facial Surgery', 'facial-surgery-icon.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/rhinoplasty', 'Rhinoplasty', 'rhinoplasty.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/lip-correction-surgery', 'Lip Correction Surgery', 'lip-correction-surgery.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/scar-revision-surgery', 'Scar Revision Surgery', 'scar-revision-surgery.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/cosmetic-surgery/facial-surgery', 'Facial Surgery', 'facial-surgery-icon.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/cosmetic-surgery/rhinoplasty', 'Rhinoplasty', 'rhinoplasty.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/cosmetic-surgery/lip-correction-surgery', 'Lip Correction Surgery', 'lip-correction-surgery.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/cosmetic-surgery/scar-revision-surgery', 'Scar Revision Surgery', 'scar-revision-surgery.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
 
@@ -2942,9 +2942,9 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/treatments/psoriasis-treatment', 'Psoriasis Treatment', 'psoriasis-treatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/vitiligo-treatment', 'Vitiligo Treatment', 'vitiligo-treatment.webp', 'skin', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/excimer-laser-therapy', 'Excimer Laser Therapy', 'excimer-laser-therapy.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/medical-skin-care/psoriasis-treatment', 'Psoriasis Treatment', 'psoriasis-treatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/medical-skin-care/vitiligo-treatment', 'Vitiligo Treatment', 'vitiligo-treatment.webp', 'skin', handleLinkClick)}
+                  {renderMobileTreatmentItem('/skin-care/medical-skin-care/excimer-laser-therapy', 'Excimer Laser Therapy', 'excimer-laser-therapy.webp', 'skin', handleLinkClick)}
                   {renderMobileTreatmentItem('/treatments/keloid-treatment', 'Keloid Treatment', 'keloid-treatment.webp', 'skin', handleLinkClick)}
                 </div>
               </div>
@@ -3079,8 +3079,8 @@ export default function Header() {
                   </h5>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {renderMobileTreatmentItem('/body-contouring-wellness/cryo-cool-sculpting', 'Cryo Fat Freeze', 'cryolipolysis-fat-reduction.webp', 'body', handleLinkClick)}
-                  {renderMobileTreatmentItem('/treatments/emsculpt-body-contouring', 'EMSculpt Contouring', 'emsculpt-body-contouring.webp', 'body', handleLinkClick)}
+                  {renderMobileTreatmentItem('/body-care/fat-reduction/cryolipolysis-fat-reduction', 'Cryo Fat Freeze', 'cryolipolysis-fat-reduction.webp', 'body', handleLinkClick)}
+                  {renderMobileTreatmentItem('/body-care/fat-reduction/emsculpt-body-contouring', 'Emsculpt Contouring', 'emsculpt-body-contouring.webp', 'body', handleLinkClick)}
                   {renderMobileTreatmentItem('/treatments/muscle-toning', 'Muscle Toning', 'muscle-toning.webp', 'body', handleLinkClick)}
                   {renderMobileTreatmentItem('/treatments/rf-body-tightening', 'RF Tightening', 'rf-body-tightening.webp', 'body', handleLinkClick)}
                 </div>

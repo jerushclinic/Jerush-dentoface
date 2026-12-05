@@ -1,100 +1,56 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar, Camera, Maximize2, ArrowRight, ChevronLeft, ChevronRight,
   ChevronDown, Image as ImageIcon, Search, Layers, Sparkles, Filter,
-  CheckCircle2, Award, Eye, X, Star
+  CheckCircle2, Award, Eye, X, Star, RefreshCw, AlertCircle
 } from 'lucide-react';
-import { galleryService } from '../services/galleryService';
+import { galleryService, normalizeImageUrl } from '../services/galleryService';
 
-// Small Floating Celebration Cards (Organic Constellation around Hero)
-const FLOATING_HERO_CARDS = [
+// Organic Constellation Slot Geometry around Hero (populated strictly from live uploaded albums)
+const HERO_CARD_SLOTS = [
   {
-    id: 8,
-    title: 'Jerushaligne Opening',
-    fullTitle: 'Jerushaligne & Advanced Tech Units',
-    date: 'May 30, 2026',
-    photoCount: 37,
-    image: '/images/events/jerushaligne-opening-event/jerushaligne-opening-banner.webp',
     pos: 'top-24 sm:top-28 left-3 sm:left-6 lg:left-8 xl:left-14',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: -7,
     duration: 6.2,
-    delay: 0,
-    category: 'Inauguration'
+    delay: 0
   },
   {
-    id: 7,
-    title: "Chairman's Milestone",
-    fullTitle: "Founder & Chairman's Milestone Day",
-    date: 'Feb 28, 2026',
-    photoCount: 47,
-    image: '/images/events/dr-bladbin-birthday/bladbin-birthday-cover.webp',
     pos: 'top-1/2 -translate-y-24 left-2 sm:left-4 lg:left-6 xl:left-10',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: 5,
     duration: 7.1,
-    delay: 0.6,
-    category: 'Milestone'
+    delay: 0.6
   },
   {
-    id: 'f-team',
-    eventId: 7,
-    title: 'Hospital Clinical Team',
-    fullTitle: 'Jerush Clinical Team Celebration',
-    date: 'Feb 28, 2026',
-    photoCount: 47,
-    image: '/images/events/dr-bladbin-birthday/jerush-all-team-thuckalay.webp',
     pos: 'bottom-16 sm:bottom-20 left-3 sm:left-6 lg:left-10 xl:left-16',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: -4,
     duration: 6.8,
-    delay: 1.2,
-    category: 'Team'
+    delay: 1.2
   },
   {
-    id: 11,
-    title: 'Onam Grand Pookalam',
-    fullTitle: 'Onam Festive Joy & Grand Pookalam',
-    date: 'Sept 05, 2025',
-    photoCount: 22,
-    image: '/images/events/onam-2025/pookolam-by-doctors.webp',
     pos: 'top-24 sm:top-28 right-3 sm:right-6 lg:right-8 xl:left-auto xl:right-14',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: 8,
     duration: 6.5,
-    delay: 0.3,
-    category: 'Festival'
+    delay: 0.3
   },
   {
-    id: 12,
-    title: 'Community Health Camp',
-    fullTitle: 'Community Health & Medical Camp',
-    date: 'Aug 18, 2025',
-    photoCount: 14,
-    image: '/images/events/medical-camp/jerush-medical-camp-group-photo.webp',
     pos: 'top-1/2 -translate-y-24 right-2 sm:right-4 lg:right-6 xl:left-auto xl:right-10',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: -6,
     duration: 7.4,
-    delay: 0.9,
-    category: 'Outreach'
+    delay: 0.9
   },
   {
-    id: 'f-cake',
-    eventId: 7,
-    title: 'Milestone Cake Cutting',
-    fullTitle: 'Chairman Cake Cutting Celebration',
-    date: 'Feb 28, 2026',
-    photoCount: 47,
-    image: '/images/events/dr-bladbin-birthday/cake-cutting-bladbin.webp',
     pos: 'bottom-16 sm:bottom-20 right-3 sm:right-6 lg:right-10 xl:left-auto xl:right-16',
     size: 'w-36 sm:w-44 lg:w-48 xl:w-52',
     rotate: 5,
     duration: 6.0,
-    delay: 1.5,
-    category: 'Celebration'
+    delay: 1.5
   }
 ];
 
@@ -131,10 +87,11 @@ const getSeoAltText = (imageUrl, eventTitle, index = 0) => {
   return `${displayName} - Jerush Dentofacial`;
 };
 
-// Helper function to derive clean human-readable image names from filename, title, or index
+// Helper function to derive clean human-readable image names from caption, filename, title, or index
 const getImageDisplayName = (photo, index = 0, eventTitle = '') => {
   if (!photo) return '';
   if (typeof photo === 'object') {
+    if (photo.caption && photo.caption.trim()) return photo.caption.trim();
     if (photo.name && !photo.name.startsWith('event_photo') && !photo.name.startsWith('photo_')) return photo.name;
     if (photo.title && !photo.title.startsWith('event_photo') && !photo.title.startsWith('photo_')) return photo.title;
   }
@@ -143,8 +100,8 @@ const getImageDisplayName = (photo, index = 0, eventTitle = '') => {
   if (url) {
     let filename = url.split('/').pop()?.split('.')[0] || '';
     if (filename && !filename.startsWith('data:')) {
-      // Strip timestamp suffix if present (e.g. _1786359684 or _1786359684_920)
-      filename = filename.replace(/_\d{8,}(_\d+)?$/g, '');
+      // Strip timestamp + numeric/hex unique suffix if present (e.g. _1796449762_90815d)
+      filename = filename.replace(/_\d{8,}(_[a-f0-9]+)?$/i, '');
 
       if (filename && !filename.startsWith('photo') && !filename.startsWith('event_photo')) {
         const readable = filename.replace(/[-_]/g, ' ').trim().replace(/\b\w/g, l => l.toUpperCase());
@@ -162,20 +119,37 @@ const getImageDisplayName = (photo, index = 0, eventTitle = '') => {
 };
 
 // Smooth Image Loader component supporting both portrait and landscape aspect ratios neatly
-function EventImage({ src, alt, className, aspect: initialAspect, ...props }) {
-  const [currentSrc, setCurrentSrc] = useState(src);
+// Safe against browser-cached images and CSS multi-column lazy-load stalls
+function EventImage({ src, alt, className, aspect: initialAspect, eager = false, ...props }) {
+  const normalizedSrc = normalizeImageUrl(src);
+  const imgRef = useRef(null);
+  const prevSrcRef = useRef(normalizedSrc);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [aspect, setAspect] = useState(initialAspect || 'landscape');
 
   useEffect(() => {
-    setCurrentSrc(src);
-    setError(false);
-    setLoaded(false);
-  }, [src]);
+    if (prevSrcRef.current !== normalizedSrc) {
+      prevSrcRef.current = normalizedSrc;
+      setError(false);
+      setLoaded(false);
+    }
+
+    // If image is already complete in browser cache on mount/update, mark loaded immediately
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setLoaded(true);
+      if (imgEl.naturalHeight > imgEl.naturalWidth * 1.1) {
+        setAspect('portrait');
+      } else {
+        setAspect('landscape');
+      }
+    }
+  }, [normalizedSrc]);
 
   const handleImageLoad = (e) => {
     setLoaded(true);
+    setError(false);
     if (e.target.naturalHeight > e.target.naturalWidth * 1.1) {
       setAspect('portrait');
     } else {
@@ -187,7 +161,7 @@ function EventImage({ src, alt, className, aspect: initialAspect, ...props }) {
     setError(true);
   };
 
-  const isMissingSrc = !currentSrc || typeof currentSrc !== 'string' || currentSrc.trim() === '';
+  const isMissingSrc = !normalizedSrc || typeof normalizedSrc !== 'string' || normalizedSrc.trim() === '';
 
   if (error || isMissingSrc) {
     return (
@@ -204,20 +178,21 @@ function EventImage({ src, alt, className, aspect: initialAspect, ...props }) {
   }
 
   return (
-    <div className={`relative overflow-hidden bg-slate-100 ${className || ''}`}>
+    <div className={`relative isolate overflow-hidden bg-slate-100 ${!loaded ? (aspect === 'portrait' ? 'min-h-[280px]' : 'min-h-[200px]') : ''} ${className || ''}`}>
       {!loaded && (
-        <div className={`absolute inset-0 bg-slate-100 animate-pulse flex items-center justify-center ${aspect === 'portrait' ? 'min-h-[340px]' : 'min-h-[220px]'}`}>
+        <div className="absolute inset-0 bg-slate-100 animate-pulse flex items-center justify-center pointer-events-none z-0">
           <ImageIcon className="w-6 h-6 text-slate-300" />
         </div>
       )}
       <img
-        src={currentSrc}
+        ref={imgRef}
+        src={normalizedSrc}
         alt={alt || 'Event image'}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={handleImageLoad}
         onError={handleImageError}
-        className={`w-full ${className && className.includes('h-full') ? 'h-full' : 'h-auto'} object-cover transition-all duration-500 ${loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-102'}`}
+        className={`relative z-10 block w-full ${className && className.includes('h-full') ? 'h-full' : 'h-auto'} object-cover transition-transform duration-500`}
         {...props}
       />
     </div>
@@ -255,6 +230,7 @@ export default function EventsPage() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingAlbumPhotos, setLoadingAlbumPhotos] = useState(false);
+  const [albumLoadError, setAlbumLoadError] = useState('');
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [selectedYear, setSelectedYear] = useState('all');
@@ -283,6 +259,7 @@ export default function EventsPage() {
     if (eventIdParam) {
       setLoadingEvents(true);
       setLoadingAlbumPhotos(true);
+      setAlbumLoadError('');
       galleryService.getEventById(eventIdParam)
         .then(data => {
           if (data && data.status === 'draft') {
@@ -295,36 +272,60 @@ export default function EventsPage() {
         })
         .catch(err => {
           console.error("Error loading event photos from parameter:", err);
+          setAlbumLoadError(err?.message || 'Unable to load album photos right now.');
           setLoadingEvents(false);
           setLoadingAlbumPhotos(false);
         });
     } else {
       setSelectedEvent(null);
       setLoadingAlbumPhotos(false);
+      setAlbumLoadError('');
     }
   }, [searchParams, location.key, location.pathname, location.state]);
 
-  const handleEventClick = (eventItem) => {
-    setSelectedEvent(eventItem);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const fetchSelectedEventDetails = (eventId) => {
+    setAlbumLoadError('');
+    setLoadingAlbumPhotos(true);
 
-    if (eventItem && eventItem.photos && eventItem.photos.length > 0) {
-      setLoadingAlbumPhotos(false);
-    } else {
-      setLoadingAlbumPhotos(true);
-    }
-
-    galleryService.getEventById(eventItem.id)
+    galleryService.getEventById(eventId)
       .then(data => {
-        if (data && data.photos) {
-          setSelectedEvent(prev => (prev && prev.id === data.id ? { ...prev, photos: data.photos } : prev));
+        if (data) {
+          setSelectedEvent(prev =>
+            prev && String(prev.id) === String(data.id)
+              ? { ...prev, ...data, photos: Array.isArray(data.photos) ? data.photos : [] }
+              : prev
+          );
+          if (Array.isArray(data.photos)) {
+            setEvents(prevList =>
+              prevList.map(ev =>
+                String(ev.id) === String(data.id)
+                  ? { ...ev, photo_count: data.photos.length }
+                  : ev
+              )
+            );
+          }
         }
         setLoadingAlbumPhotos(false);
       })
       .catch(err => {
         console.error("Error updating detailed event photos:", err);
+        setAlbumLoadError(err?.message || 'Unable to load album photos right now.');
         setLoadingAlbumPhotos(false);
       });
+  };
+
+  const handleEventClick = (eventItem) => {
+    setSelectedEvent(eventItem);
+    setAlbumLoadError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (eventItem && Array.isArray(eventItem.photos) && eventItem.photos.length > 0) {
+      setLoadingAlbumPhotos(false);
+    } else {
+      setLoadingAlbumPhotos(true);
+    }
+
+    fetchSelectedEventDetails(eventItem.id);
   };
 
   const openLightbox = (photo, index) => {
@@ -397,10 +398,30 @@ export default function EventsPage() {
       const cat = getEventCategory(ev);
       const matchCat = selectedCategory === 'all' || cat.id === selectedCategory;
       const q = searchQuery.toLowerCase();
-      const matchSearch = !q || ev.title.toLowerCase().includes(q) || ev.description.toLowerCase().includes(q);
+      const matchSearch = !q || (ev.title || '').toLowerCase().includes(q) || (ev.description || '').toLowerCase().includes(q);
       return matchYear && matchCat && matchSearch;
     });
   }, [events, selectedYear, selectedCategory, searchQuery]);
+
+  // Live floating hero cards built strictly from real published events in MySQL (zero old hardcoded photos)
+  const liveFloatingHeroCards = useMemo(() => {
+    return events.slice(0, HERO_CARD_SLOTS.length).map((ev, idx) => {
+      const slot = HERO_CARD_SLOTS[idx];
+      const liveCount = ev.photo_count !== undefined && ev.photo_count !== null
+        ? Number(ev.photo_count)
+        : (Array.isArray(ev.photos) ? ev.photos.length : 0);
+      return {
+        ...slot,
+        id: ev.id,
+        eventId: ev.id,
+        title: ev.title,
+        fullTitle: ev.title,
+        date: ev.event_date || '',
+        photoCount: liveCount,
+        image: normalizeImageUrl(ev.cover_image || '')
+      };
+    });
+  }, [events]);
 
   // Photos inside selected event
   const displayedPhotos = useMemo(() => {
@@ -440,12 +461,12 @@ export default function EventsPage() {
               SMALL FLOATING CELEBRATION CARDS (Organic Constellation Around Hero)
               ══════════════════════════════════════════════════════════════════ */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-10 hidden md:block">
-            {FLOATING_HERO_CARDS.map((card) => (
+            {liveFloatingHeroCards.map((card) => (
               <div
                 key={card.id}
                 onClick={() => {
                   const targetId = card.eventId || card.id;
-                  const ev = events.find(e => e.id === targetId) || {
+                  const ev = events.find(e => String(e.id) === String(targetId)) || {
                     id: targetId,
                     title: card.fullTitle,
                     event_date: card.date,
@@ -483,13 +504,17 @@ export default function EventsPage() {
                     <div className="absolute top-0 inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
 
                     {/* Thumbnail Image */}
-                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 shadow-inner">
-                      <img
-                        src={card.image}
-                        alt={card.title}
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                        loading="lazy"
-                      />
+                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 shadow-inner flex items-center justify-center">
+                      {card.image ? (
+                        <img
+                          src={card.image}
+                          alt={card.title}
+                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <Camera className="w-7 h-7 text-sky-200/60" />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
                       <div className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md text-white text-[9px] font-bold border border-white/20 shadow-xs flex items-center gap-1">
                         <Layers className="w-2.5 h-2.5 text-brandSky" />
@@ -566,12 +591,12 @@ export default function EventsPage() {
 
             {/* Mobile Floating Cards Mini Strip (Only visible on small screens < md) */}
             <div className="md:hidden mt-6 w-full overflow-x-auto pb-2 scrollbar-none flex items-center gap-3 px-2">
-              {FLOATING_HERO_CARDS.slice(0, 4).map((card) => (
+              {liveFloatingHeroCards.slice(0, 4).map((card) => (
                 <div
                   key={card.id}
                   onClick={() => {
                     const targetId = card.eventId || card.id;
-                    const ev = events.find(e => e.id === targetId) || {
+                    const ev = events.find(e => String(e.id) === String(targetId)) || {
                       id: targetId,
                       title: card.fullTitle,
                       event_date: card.date,
@@ -582,8 +607,12 @@ export default function EventsPage() {
                   }}
                   className="shrink-0 w-36 rounded-2xl p-2 bg-white/15 backdrop-blur-xl border border-white/30 text-left shadow-lg cursor-pointer active:scale-95 transition-all"
                 >
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 mb-1.5">
-                    <img src={card.image} alt={card.title} className="w-full h-full object-cover" loading="lazy" />
+                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 mb-1.5 flex items-center justify-center">
+                    {card.image ? (
+                      <img src={card.image} alt={card.title} className="w-full h-full object-cover" loading="lazy" />
+                    ) : (
+                      <Camera className="w-5 h-5 text-sky-200/60" />
+                    )}
                     <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-950/80 text-white text-[9px] font-bold">
                       {card.photoCount}
                     </span>
@@ -605,7 +634,7 @@ export default function EventsPage() {
           {selectedEvent.cover_image && (
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
               <img
-                src={selectedEvent.cover_image}
+                src={normalizeImageUrl(selectedEvent.cover_image)}
                 alt=""
                 className="w-full h-full object-cover object-center opacity-25 scale-110 filter blur-sm"
               />
@@ -630,7 +659,9 @@ export default function EventsPage() {
 
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md text-sky-200 border border-white/25 text-xs font-bold shadow-sm">
                 <Layers className="w-4 h-4 text-brandSky" />
-                <span className="text-white font-extrabold">{displayedPhotos.length}</span>
+                <span className="text-white font-extrabold">
+                  {loadingAlbumPhotos ? (selectedEvent.photo_count || displayedPhotos.length) : displayedPhotos.length}
+                </span>
                 <span>Photographs in Exhibition</span>
               </div>
             </div>
@@ -831,6 +862,7 @@ export default function EventsPage() {
                                   <EventImage
                                     src={ev.cover_image}
                                     alt={ev.title}
+                                    eager
                                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                                   />
                                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
@@ -884,7 +916,7 @@ export default function EventsPage() {
                                   {ev.photos.slice(0, 3).map((p, idx) => (
                                     <img
                                       key={idx}
-                                      src={p.image_url}
+                                      src={normalizeImageUrl(p.image_url)}
                                       alt=""
                                       className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-xs"
                                       loading="lazy"
@@ -998,11 +1030,12 @@ export default function EventsPage() {
                           src={photo.image_url}
                           alt={getSeoAltText(photo.image_url, selectedEvent?.title, photoIdx)}
                           aspect={photo.aspect}
+                          eager={index < 12}
                           className="w-full h-auto"
                         />
 
                         {/* Hover Overlay & Expand Button */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+                        <div className="absolute inset-0 z-20 bg-gradient-to-t from-slate-900/80 via-slate-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
                           <div className="flex justify-end">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-r from-brandBlue to-brandSky text-white flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
                               <Maximize2 className="w-5 h-5" />
@@ -1020,6 +1053,32 @@ export default function EventsPage() {
                       </div>
                     );
                   })}
+                </div>
+              ) : albumLoadError ? (
+                <div className="max-w-xl mx-auto py-14 px-8 text-center bg-white border border-red-200/90 rounded-3xl shadow-sm relative overflow-hidden">
+                  <div className="w-20 h-20 rounded-3xl bg-red-50 border border-red-200 shadow-xs flex items-center justify-center mx-auto mb-6">
+                    <AlertCircle className="w-10 h-10 text-red-500" />
+                  </div>
+                  <h3 className="text-xl font-headline font-extrabold text-slate-900 mb-2">
+                    Unable to Load Album Photos
+                  </h3>
+                  <p className="text-slate-600 text-xs sm:text-sm mb-6">
+                    {albumLoadError}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      onClick={() => fetchSelectedEventDetails(selectedEvent.id)}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-md"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Retry Loading
+                    </button>
+                    <button
+                      onClick={() => setSelectedEvent(null)}
+                      className="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      &larr; Return to All Events
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="max-w-xl mx-auto py-14 px-8 text-center bg-white border border-slate-200/90 rounded-3xl shadow-sm relative overflow-hidden">
@@ -1093,7 +1152,7 @@ export default function EventsPage() {
             >
               <div className="relative w-full h-full flex items-center justify-center">
                 <img
-                  src={lightboxPhoto.image_url}
+                  src={normalizeImageUrl(lightboxPhoto.image_url)}
                   alt={getSeoAltText(lightboxPhoto.image_url, selectedEvent?.title, lightboxIndex)}
                   className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/20 bg-black/60"
                 />
@@ -1133,7 +1192,7 @@ export default function EventsPage() {
                       }`}
                   >
                     <img
-                      src={thumb.image_url}
+                      src={normalizeImageUrl(thumb.image_url)}
                       alt={`Thumbnail ${idx + 1}`}
                       className="w-full h-full object-cover"
                     />

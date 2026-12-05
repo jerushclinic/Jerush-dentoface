@@ -310,31 +310,31 @@ const REGIONAL_LOCATIONS = [
 const FAQS = [
   {
     q: 'What is smile designing in dentistry?',
-    a: 'Smile designing is a personalised treatment-planning approach that considers the appearance of your teeth, gums, lips, and facial symmetry to identify suitable cosmetic or restorative options. Rather than treating a single tooth in isolation, it plans harmonious changes across your entire smile.'
+    a: 'Smile designing is a personalised treatment-planning approach that considers the appearance of your teeth, gums, and smile to identify suitable cosmetic or restorative options.'
   },
   {
     q: 'Is smile designing suitable for everyone?',
-    a: 'Many people can explore cosmetic dental options, but the appropriate treatment depends on your oral health, gum condition, bite dynamics, and individual aesthetic goals. Existing dental problems such as active decay or periodontal disease must be treated first to establish a healthy foundation.'
+    a: 'Many people can explore cosmetic dental options, but the appropriate treatment depends on oral health, gum condition, bite, and individual goals. Existing dental problems may need attention first.'
   },
   {
     q: 'Does smile designing always involve veneers?',
-    a: 'No. Some people achieve their desired smile with professional teeth whitening, composite bonding, orthodontic alignment, or a thoughtful combination of conservative options. Porcelain veneers are only one possible treatment modality and are reserved for cases requiring structural or permanent shade modification.'
+    a: 'No. Some people may benefit from whitening, bonding, orthodontic treatment, or a combination of options. Veneers are only one possible treatment.'
   },
   {
     q: 'Can smile designing close gaps between teeth?',
-    a: 'Yes. Depending on the size of the gaps and the underlying cause, options may include orthodontic treatment (such as Jerushaligne clear aligners), cosmetic composite bonding, or ceramic veneers. Your dentist will explain which approach best preserves your natural tooth structure.'
+    a: 'Depending on the size of the gaps and the underlying cause, options may include orthodontic treatment, composite bonding, or veneers. The dentist can explain which option is suitable.'
   },
   {
     q: 'How long does smile designing take?',
-    a: 'The timeline depends on the procedures involved. Teeth whitening or direct composite bonding can often be completed in one or two visits. Orthodontic alignment or multi-unit ceramic restorative treatments typically take several weeks to months to complete properly.'
+    a: 'The timeline depends on the procedures involved. Whitening or bonding may require relatively few visits, while orthodontic treatment or more complex restorative work may take longer.'
   },
   {
     q: 'Are smile designing results permanent?',
-    a: 'No cosmetic treatment lasts indefinitely. Results vary by procedure, and restorations may eventually require maintenance, repolishing, or replacement over time. Diligent daily oral hygiene, avoiding excessive biting forces, and regular dental check-ups are essential to maximize longevity.'
+    a: 'No cosmetic treatment lasts indefinitely. Results vary by procedure, and restorations may require maintenance or replacement. Natural teeth and gums also need ongoing care.'
   },
   {
-    q: 'Can I see my proposed smile before treatment starts?',
-    a: 'Yes. Digital smile simulations and trial intraoral mock-ups are available for selected treatments. They help you visualize proposed changes in your own mouth and provide valuable feedback before any permanent treatment begins.'
+    q: 'Can I see my smile before treatment?',
+    a: 'Digital simulations or trial smile mock-ups may be available for selected treatments. They can help communicate the proposed changes but cannot guarantee the exact final appearance.'
   }
 ];
 

@@ -350,14 +350,14 @@ export default function DoctorsPage() {
       {/* ══════════════════════════════════════════════════════════════════
           1. UNIQUE ANIMATED HERO BANNER SECTION (Beloved First Desktop + Clean Mobile)
           ══════════════════════════════════════════════════════════════════ */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#1C4D82] via-[#2A65A3] to-[#6FA3D8] text-white pt-24 sm:pt-32 lg:pt-36 pb-14 sm:pb-20 select-none">
+      <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#11325C] via-[#1A4B84] to-[#2E649E] md:from-[#1C4D82] md:via-[#2A65A3] md:to-[#6FA3D8] text-white pt-24 sm:pt-32 lg:pt-36 pb-14 sm:pb-20 select-none">
 
         {/* Ambient atmospheric sunburst & soft clouds */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/20 rounded-full blur-[140px]" />
-          <div className="absolute top-1/4 -left-48 w-[500px] h-[500px] bg-brandSky/25 rounded-full blur-[120px]" />
-          <div className="absolute top-1/3 -right-48 w-[500px] h-[500px] bg-brandBlue/30 rounded-full blur-[120px]" />
-          <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent" />
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/10 md:bg-white/20 rounded-full blur-[140px]" />
+          <div className="absolute top-1/4 -left-48 w-[500px] h-[500px] bg-brandSky/20 md:bg-brandSky/25 rounded-full blur-[120px]" />
+          <div className="absolute top-1/3 -right-48 w-[500px] h-[500px] bg-brandBlue/35 md:bg-brandBlue/30 rounded-full blur-[120px]" />
+          <div className="absolute inset-0 opacity-25 md:opacity-40 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent" />
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════

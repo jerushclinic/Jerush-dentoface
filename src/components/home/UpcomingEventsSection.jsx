@@ -32,7 +32,7 @@ export default function UpcomingEventsSection() {
           const match = adminEvents.find((adm) => {
             const admTitle = (adm.title || '').toLowerCase();
             return (
-              adm.id === evt.galleryEventId ||
+              String(adm.id) === String(evt.galleryEventId) ||
               (admTitle.includes('onam') && evt.id.includes('onam')) ||
               (admTitle.includes('anniversary') && evt.id.includes('anniversary')) ||
               (admTitle.includes('jerushaligne') && evt.id.includes('jerushaligne')) ||

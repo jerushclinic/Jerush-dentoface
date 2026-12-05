@@ -245,31 +245,31 @@ const RECOVERY_GUIDELINES = [
 const FAQS = [
   {
     q: 'Is bone grafting always needed before a dental implant?',
-    a: 'No. Some patients already have enough suitable bone for implant placement. A clinical assessment and appropriate 3D CBCT imaging help determine whether grafting is needed in your individual case.'
+    a: 'No. Some patients already have enough suitable bone for implant placement. A clinical assessment and appropriate imaging help determine whether grafting is needed.'
   },
   {
     q: 'Does bone grafting hurt?',
-    a: 'Local anaesthesia is generally used during the procedure to ensure you feel no pain. Mild tenderness and swelling may occur afterwards and can usually be comfortably managed according to your dentist’s instructions and prescribed medications.'
+    a: "Local anaesthesia is generally used during the procedure. Tenderness and swelling may occur afterwards and can usually be managed according to your dentist's instructions."
   },
   {
     q: 'How long does a dental bone graft take to heal?',
-    a: 'Healing varies with the graft type, the size and location of the defect, and individual health factors. While soft tissues heal within 1 to 2 weeks, mature biological bone remodelling typically requires several months before the next stage of treatment.'
+    a: 'Healing varies with the graft type, the size and location of the defect, and individual factors. Some procedures require several months before the next stage of treatment.'
   },
   {
     q: 'Is the graft material safe?',
-    a: 'Dental graft materials are thoroughly sterilized and selected for their intended clinical use according to international medical standards. Your dentist will explain the material being proposed, its source, and the potential benefits relevant to your case.'
+    a: 'Dental graft materials are selected for their intended clinical use. Your dentist should explain the material being proposed, its source and the potential risks relevant to your case.'
   },
   {
     q: 'Can bone grafting help with bone loss caused by gum disease?',
-    a: 'It may help treat selected periodontal bone defects, particularly when the defect has features favourable for regeneration (such as deep 2- or 3-walled infra-bony pockets). It cannot reliably restore all generalized bone lost through advanced gum disease.'
+    a: 'It may help treat selected periodontal bone defects, particularly when the defect has features favourable for regeneration. It cannot reliably restore all bone lost through advanced gum disease.'
   },
   {
     q: 'What happens if I do not get a recommended bone graft?',
-    a: 'The consequences depend on why grafting was recommended. Without it, some treatment plans—particularly certain implant procedures—may need to be modified or may not be viable. Ask your dentist about the alternatives and risks of delaying treatment.'
+    a: 'The consequences depend on why grafting was recommended. Without it, some treatment plans—particularly certain implant procedures—may need to be changed. Ask your dentist about the alternatives and risks of delaying treatment.'
   },
   {
     q: 'Can a dental implant be placed on the same day as a bone graft?',
-    a: 'In selected cases where sufficient primary stability can be achieved, grafting and implant placement can be performed together. In other cases, the graft area needs to heal first. The decision depends on the amount and quality of available bone.'
+    a: 'In selected cases, grafting and implant placement can be performed together. In other cases, the area needs to heal first. The decision depends on the amount and quality of available bone and the stability achievable during treatment.'
   }
 ];
 

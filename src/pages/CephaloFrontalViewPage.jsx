@@ -149,32 +149,32 @@ const PROCEDURE_STEPS = [
 // 7 Exact FAQs from PDF Page 3
 const FAQS = [
   {
-    q: 'What is a Cephalo Frontal View?',
+    q: '1. What is a Cephalo Frontal View?',
     a: 'It is a specialised X-ray taken from the front to show facial bones and jaw structures for diagnostic evaluation.'
   },
   {
-    q: 'Is it the same as an OPG?',
+    q: '2. Is it the same as an OPG?',
     a: 'No. An OPG provides a panoramic view of the teeth and jaws, while a Cephalo Frontal View focuses on frontal facial and skeletal relationships.'
   },
   {
-    q: 'Is the X-ray painful?',
+    q: '3. Is the X-ray painful?',
     a: 'No. The procedure is non-invasive and painless. You only need to remain still during image capture.'
   },
   {
-    q: 'Why might an orthodontist request this X-ray?',
+    q: '4. Why might an orthodontist request this X-ray?',
     a: 'It may help evaluate facial symmetry, jaw alignment, and skeletal discrepancies relevant to orthodontic treatment planning.'
   },
   {
-    q: 'Do all patients who need braces require this X-ray?',
-    a: 'No. The need for imaging depends on the patient’s individual condition and the orthodontist’s diagnostic requirements.'
+    q: '5. Do all patients who need braces require this X-ray?',
+    a: "No. The need for imaging depends on the patient's individual condition and the orthodontist's diagnostic requirements."
   },
   {
-    q: 'How long does the procedure take?',
+    q: '6. How long does the procedure take?',
     a: 'Image capture is usually brief, but positioning and preparation can take longer.'
   },
   {
-    q: 'Can this X-ray show whether jaw surgery is needed?',
-    a: 'It may provide useful information, but a comprehensive clinical evaluation and, when appropriate, additional imaging are needed to decide on surgery.'
+    q: '7. Can this X-ray show whether jaw surgery is needed?',
+    a: 'It may provide useful diagnostic information, but a comprehensive clinical evaluation and, when appropriate, additional imaging are needed to decide on surgery.'
   }
 ];
 

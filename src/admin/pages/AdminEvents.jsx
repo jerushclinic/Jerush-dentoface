@@ -1,41 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, Calendar, Clock, MapPin, Sparkles, CheckCircle2 } from 'lucide-react';
+import {
+  Plus, Pencil, Trash2, Calendar, Image as ImageIcon,
+  AlertCircle, CheckCircle2, ExternalLink
+} from 'lucide-react';
 import DataTable from '../components/DataTable';
+import EventFormModal from '../components/EventFormModal';
 import { galleryService } from '../../services/galleryService';
-import { upcomingEvents as defaultEvents } from '../../data/upcomingEvents';
-import EventJournalFormModal from '../components/EventJournalFormModal';
 
 export default function AdminEvents() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalInitialTab, setModalInitialTab] = useState('details');
   const [editingEvent, setEditingEvent] = useState(null);
+  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text: string }
 
-  // Load events
-  const loadEvents = () => {
-    setLoading(true);
+  const showToast = (type, text) => {
+    setFeedback({ type, text });
+    if (type === 'success') {
+      setTimeout(() => {
+        setFeedback((prev) => (prev && prev.text === text ? null : prev));
+      }, 4000);
+    }
+  };
+
+  // Load live events from the unified MySQL gallery_events table (same source as /admin/gallery & /events)
+  const loadEvents = (silent = false) => {
+    if (!silent) setLoading(true);
     galleryService.getEvents()
-      .then((adminList) => {
-        const validAdminEvents = (adminList || []).filter(evt => {
-          const titleLower = (evt.title || '').toLowerCase();
-          return !titleLower.includes('2k25') && !titleLower.includes('2025');
-        });
-
-        const merged = [...defaultEvents];
-        validAdminEvents.forEach((adm) => {
-          const existsIdx = merged.findIndex(m => m.id === adm.id || m.title.toLowerCase() === (adm.title || '').toLowerCase());
-          if (existsIdx >= 0) {
-            merged[existsIdx] = { ...merged[existsIdx], ...adm };
-          } else {
-            merged.push(adm);
-          }
-        });
-        setEvents(merged);
+      .then((data) => {
+        setEvents(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch((err) => {
-        console.warn("Failed to fetch admin events:", err);
-        setEvents(defaultEvents);
+        console.error('Failed to fetch events in AdminEvents:', err);
+        showToast('error', 'Could not load events: ' + (err.message || 'Server error'));
         setLoading(false);
       });
   };
@@ -46,104 +45,140 @@ export default function AdminEvents() {
 
   const handleOpenAdd = () => {
     setEditingEvent(null);
+    setModalInitialTab('details');
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (evt) => {
+  const handleOpenEdit = (evt, tab = 'details') => {
     setEditingEvent(evt);
+    setModalInitialTab(tab);
     setIsModalOpen(true);
   };
 
-  const handleDelete = (evt) => {
-    if (confirm(`Are you sure you want to delete the celebration event "${evt.title}"?`)) {
-      setEvents((prev) => prev.filter((item) => item.id !== evt.id));
-      if (evt.galleryEventId) {
-        galleryService.deleteEvent(evt.galleryEventId).catch(() => { });
-      }
+  const handleToggleStatus = async (row) => {
+    const newStatus = row.status === 'published' || !row.status ? 'draft' : 'published';
+    const prevSnapshot = events;
+    setEvents((prev) => prev.map((item) => (String(item.id) === String(row.id) ? { ...item, status: newStatus } : item)));
+    try {
+      await galleryService.updateEvent(row.id, {
+        title: row.title,
+        event_date: row.event_date,
+        description: row.description || '',
+        cover_image: row.cover_image || '',
+        status: newStatus
+      });
+      showToast('success', `"${row.title}" marked as ${newStatus.toUpperCase()}.`);
+    } catch (err) {
+      setEvents(prevSnapshot);
+      showToast('error', 'Failed to update status: ' + (err.message || 'Please check your session.'));
+      loadEvents(true);
     }
   };
 
-  const handleSaveEvent = (savedData) => {
-    if (editingEvent) {
-      setEvents((prev) =>
-        prev.map((item) => (item.id === savedData.id ? { ...item, ...savedData } : item))
-      );
-    } else {
-      const newId = savedData.id || `event-${Date.now()}`;
-      setEvents((prev) => [{ ...savedData, id: newId }, ...prev]);
+  const handleDelete = async (evt) => {
+    if (!window.confirm(`Are you sure you want to delete "${evt.title}" and all its album photos?`)) return;
+    const prevSnapshot = events;
+    setEvents((prev) => prev.filter((item) => String(item.id) !== String(evt.id)));
+    try {
+      await galleryService.deleteEvent(evt.id);
+      showToast('success', `Deleted event "${evt.title}".`);
+      loadEvents(true);
+    } catch (err) {
+      setEvents(prevSnapshot);
+      showToast('error', 'Failed to delete event: ' + (err.message || 'Please check your session.'));
+      loadEvents(true);
     }
-    galleryService.addEvent(savedData).catch(() => { });
   };
 
   const columns = [
     {
-      key: 'coverImage',
-      label: 'Photo',
+      key: 'cover_image',
+      label: 'Cover',
       sortable: false,
-      width: '70px',
+      width: '72px',
       render: (row) => (
-        <div className="w-12 h-10 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-sm">
-          <img
-            src={row.coverImage}
-            alt={row.title}
-            className="w-full h-full object-cover"
-            onError={(e) => { e.target.style.display = 'none'; }}
-          />
+        <div className="w-12 h-9 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-sm">
+          {row.cover_image ? (
+            <img
+              src={row.cover_image}
+              alt={row.title}
+              className="w-full h-full object-cover"
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-[8px] font-bold text-slate-400">
+              NO IMG
+            </div>
+          )}
         </div>
       )
     },
     {
       key: 'title',
-      label: 'Event Title & Category',
+      label: 'Event Title & Summary',
       render: (row) => (
-        <div>
-          <span className="font-bold text-slate-800 dark:text-white block text-xs sm:text-sm">
+        <div className="max-w-[300px]">
+          <span className="font-bold text-slate-800 dark:text-white block text-xs sm:text-sm line-clamp-1">
             {row.title}
           </span>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-semibold block mt-0.5">
-            {row.category} • {row.organizer}
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium block mt-0.5 line-clamp-2 leading-snug">
+            {row.description || 'No description'}
           </span>
         </div>
       )
     },
     {
-      key: 'date',
-      label: 'Date & Venue',
+      key: 'event_date',
+      label: 'Event Date',
       render: (row) => (
-        <div>
-          <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 text-xs">
-            <Calendar className="w-3.5 h-3.5 text-brandBlue dark:text-brandSky shrink-0" />
-            <span>{row.date}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate max-w-[220px]">
-            <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>{row.location}</span>
-          </div>
+        <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300 text-xs">
+          <Calendar className="w-3.5 h-3.5 text-brandBlue dark:text-brandSky shrink-0" />
+          <span>{row.event_date || '—'}</span>
         </div>
+      )
+    },
+    {
+      key: 'photo_count',
+      label: 'Album Photos',
+      render: (row) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenEdit(row, 'photos');
+          }}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-brandSky/10 hover:bg-brandSky/20 text-brandSky dark:bg-brandSky/20 transition-colors cursor-pointer"
+          title="Click to upload or manage photos for this event"
+        >
+          <ImageIcon className="w-3 h-3" />
+          <span>{row.photo_count !== undefined && row.photo_count !== null ? row.photo_count : (row.photos ? row.photos.length : 0)} Photos</span>
+        </button>
       )
     },
     {
       key: 'status',
       label: 'Status',
-      render: (row) => row.status === 'completed' ? (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-headline font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-          <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Completed
-        </span>
-      ) : (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-headline font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
-          <Clock className="w-3 h-3 text-amber-500" /> Upcoming
-        </span>
-      )
-    },
-    {
-      key: 'badge',
-      label: 'Badge',
-      render: (row) => (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-headline font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <Sparkles className="w-3 h-3 text-brandSky" />
-          {row.badge || 'Celebration'}
-        </span>
-      )
+      render: (row) => {
+        const isPublished = row.status === 'published' || !row.status;
+        return (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleToggleStatus(row);
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-headline font-extrabold uppercase tracking-wider border transition-all cursor-pointer ${
+              isPublished
+                ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400'
+                : 'bg-amber-500/10 text-amber-600 border-amber-500/30 hover:bg-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400'
+            }`}
+            title="Click to toggle Published / Draft"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isPublished ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+            {isPublished ? 'Published' : 'Draft'}
+          </button>
+        );
+      }
     }
   ];
 
@@ -153,10 +188,10 @@ export default function AdminEvents() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-headline font-extrabold text-xl text-slate-800 dark:text-white tracking-tight">
-            Upcoming Events &amp; Celebrations
+            Events &amp; Celebrations
           </h1>
           <p className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-1">
-            Manage homepage Celebrations Journal, upcoming countdowns and completed milestone albums
+            Create events and upload album photos directly — synced live with Gallery and /events
           </p>
         </div>
 
@@ -169,39 +204,90 @@ export default function AdminEvents() {
         </button>
       </div>
 
-      {/* Shared Admin DataTable */}
-      <DataTable
-        columns={columns}
-        data={events}
-        searchKeys={['title', 'category', 'date', 'location', 'badge']}
-        pageSize={10}
-        emptyMessage="No celebration events found. Click 'Add New Event' to create one."
-        actions={(row) => (
-          <div className="flex items-center justify-end gap-2">
-            <button
-              onClick={() => handleOpenEdit(row)}
-              className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandBlue/10 text-slate-600 dark:text-slate-400 hover:text-brandBlue dark:hover:text-brandSky flex items-center justify-center transition-colors cursor-pointer"
-              title="Edit Event"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDelete(row)}
-              className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-500/10 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
-              title="Delete Event"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+      {/* Feedback Banner */}
+      {feedback && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+            feedback.type === 'error'
+              ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300'
+              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-300'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {feedback.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+            <span>{feedback.text}</span>
           </div>
-        )}
-      />
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-[10px] font-bold uppercase tracking-wider opacity-75 hover:opacity-100 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
-      {/* Form Modal */}
-      <EventJournalFormModal
-        isOpen={isModalOpen}
+      {/* Shared Admin DataTable */}
+      {loading && events.length === 0 ? (
+        <div className="flex items-center justify-center h-48">
+          <div className="w-8 h-8 border-3 border-brandSky border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={events}
+          searchKeys={['title', 'event_date', 'description']}
+          pageSize={10}
+          emptyMessage="No celebration events found. Click 'Add New Event' to create one."
+          actions={(row) => (
+            <div className="flex items-center justify-end gap-1.5">
+              <a
+                href={`/events?eventId=${row.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandSky/15 text-slate-600 dark:text-slate-400 hover:text-brandSky flex items-center justify-center transition-colors"
+                title="View Public Album on /events"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                onClick={() => handleOpenEdit(row, 'photos')}
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandSky/15 text-slate-600 dark:text-slate-400 hover:text-brandSky flex items-center justify-center transition-colors cursor-pointer"
+                title="Upload / Manage Album Photos"
+              >
+                <ImageIcon className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => handleOpenEdit(row, 'details')}
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandBlue/10 text-slate-600 dark:text-slate-400 hover:text-brandBlue dark:hover:text-brandSky flex items-center justify-center transition-colors cursor-pointer"
+                title="Edit Event Details"
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => handleDelete(row)}
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-500/10 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+                title="Delete Event"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        />
+      )}
+
+      {/* Unified Event Album & Photo Upload Modal */}
+      <EventFormModal
+        open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveEvent}
-        eventData={editingEvent}
+        initialTab={modalInitialTab}
+        onSave={(isSilentPhotoSync) => {
+          loadEvents(true);
+          if (!isSilentPhotoSync) {
+            showToast('success', editingEvent ? `Updated "${editingEvent.title}" album.` : 'New event album saved.');
+          }
+        }}
+        event={editingEvent}
       />
     </div>
   );

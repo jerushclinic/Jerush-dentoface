@@ -246,31 +246,31 @@ const RELATED_TREATMENTS = [
 const FAQS = [
   {
     q: 'Is crown lengthening only for cosmetic purposes?',
-    a: 'No. Crown lengthening is frequently performed for functional restorative reasons—such as exposing sound tooth structure when a tooth is severely broken, decayed below the gum line, or too short to securely hold a dental crown or filling. In other cases, it is chosen for aesthetic smile design to correct a gummy smile.'
+    a: 'No. It can be performed to expose more tooth structure for restorative treatment or to improve the appearance of the gum line in selected cases.'
   },
   {
     q: 'Is crown lengthening painful?',
-    a: 'Local anaesthesia is carefully administered before starting, so the procedure itself is pain-free. Mild tenderness, swelling, or sensitivity can occur during initial healing, but this is typically mild and easily controlled with routine pain-relief medications prescribed by your periodontist.'
+    a: 'Local anaesthesia is used during the procedure. Some discomfort, swelling or sensitivity can occur afterwards, and your dentist can advise you on appropriate pain relief.'
   },
   {
     q: 'Does crown lengthening always involve removing bone?',
-    a: 'No. Some patients require only soft gum tissue recontouring (gingivectomy), while others also need minor bone contouring to establish an anatomically healthy biological width (the critical 2mm space between bone and restoration margin). The approach depends on your tooth anatomy, bone levels, and treatment goal.'
+    a: "No. Some cases require only gum reshaping, while others need bone contouring. The approach depends on the tooth's anatomy and treatment goal."
   },
   {
     q: 'Will my teeth look longer after treatment?',
-    a: 'The treated teeth will appear naturally longer because more of their sound anatomical structure is exposed from beneath excess gum tissue. The degree of exposure is carefully planned with digital diagnostics to ensure natural, harmonious proportions aligned with your facial smile line.'
+    a: 'The treated teeth may appear longer because more of their natural structure is exposed. The amount of change depends on the original gum line and the procedure performed.'
   },
   {
     q: 'How long does crown lengthening take to heal?',
-    a: 'Initial soft tissue healing occurs within 1 to 2 weeks, allowing sutures to be removed and normal daily routines to resume. However, complete biological tissue maturation and gum-line stabilisation typically takes 4 to 8 weeks for back teeth, and up to 3 months for front teeth before final cosmetic crown fabrication.'
+    a: 'Initial healing may take a few weeks, but complete tissue maturation can take longer. Your dentist will decide when the area is ready for the next stage of treatment.'
   },
   {
     q: 'Will I need a dental crown afterwards?',
-    a: 'Not always. If crown lengthening was performed to salvage a fractured or heavily decayed tooth, a crown is usually essential to protect and rebuild the remaining structure. However, if the procedure was performed solely for aesthetic smile recontouring, a crown may not be required at all.'
+    a: 'Not always. A crown may be recommended when the tooth needs protection or reconstruction, but cosmetic crown lengthening may not require one.'
   },
   {
-    q: 'Are there any risks with crown lengthening?',
-    a: 'Possible temporary effects include mild root sensitivity to temperature, transient gum swelling, or minor bleeding. Removing excessive supporting bone could potentially compromise tooth stability, which is why the procedure at Jerush is planned with high-precision digital X-rays and performed by specialist periodontists.'
+    q: 'Are there any risks?',
+    a: 'Possible risks include sensitivity, changes in gum appearance, uneven gum contours and exposure of root surfaces. Removing too much supporting bone may affect tooth stability, so careful planning is important.'
   }
 ];
 

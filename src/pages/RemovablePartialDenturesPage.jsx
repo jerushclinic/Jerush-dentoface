@@ -177,32 +177,32 @@ const CARE_TIPS = [
 
 const FAQS = [
   {
-    q: 'Can a partial denture replace just one missing tooth?',
-    a: 'Yes, a removable partial denture can be designed to replace one or more missing teeth, depending on the individual situation. Whether you are missing a single incisor or several teeth on either side of the arch, custom clasps secure the prosthetic tooth neatly in position.'
+    q: '1. Can a partial denture replace just one missing tooth?',
+    a: 'Yes, a removable partial denture can be designed to replace one or more missing teeth, depending on the individual situation.'
   },
   {
-    q: 'Will my partial denture look natural?',
-    a: 'Modern dentures can be designed to closely match the colour, shape and appearance of your natural teeth and gums. We select prosthetic teeth that match the shade, size, and translucency of your remaining dentition, ensuring your smile looks harmonious and natural.'
+    q: '2. Will my partial denture look natural?',
+    a: 'Modern dentures can be designed to closely match the colour, shape and appearance of your natural teeth and gums.'
   },
   {
-    q: 'Is it difficult to eat with a partial denture?',
-    a: 'There may be an adjustment period when you first receive the denture. In the beginning, starting with softer foods cut into small bites and chewing slowly on both sides of the mouth helps your mouth adapt. Your dentist can guide you on how to gradually become comfortable while eating.'
+    q: '3. Is it difficult to eat with a partial denture?',
+    a: 'There may be an adjustment period when you first receive the denture. Your dentist can guide you on how to gradually become comfortable while eating.'
   },
   {
-    q: 'Can I sleep wearing my partial denture?',
-    a: 'Your dentist will advise you on when to wear and remove your denture. In many cases, removing it as instructed allows the mouth and supporting tissues to rest, prevents gum irritation, and maintains optimal oral mucosal health.'
+    q: '4. Can I sleep wearing my partial denture?',
+    a: 'Your dentist will advise you on when to wear and remove your denture. In many cases, removing it as instructed allows the mouth and supporting tissues to rest.'
   },
   {
-    q: 'How long does a removable partial denture last?',
-    a: 'Its lifespan varies depending on the material, oral hygiene, everyday use and changes in your mouth. High-quality partial dentures typically last 5 to 7 years or longer. Regular dental reviews help maintain the fit and condition through professional cleanings and occasional relining.'
+    q: '5. How long does a removable partial denture last?',
+    a: 'Its lifespan varies depending on the material, oral hygiene, everyday use and changes in your mouth. Regular dental reviews help maintain the fit and condition.'
   },
   {
-    q: 'What if my denture becomes loose?',
-    a: 'A loose denture should be checked by your dentist. Gums and bone naturally undergo subtle changes over time. Avoid trying to modify it yourself, as an incorrect adjustment may bend the clasps or affect your bite and comfort. Our clinic can quickly readjust or reline it.'
+    q: '6. What if my denture becomes loose?',
+    a: 'A loose denture should be checked by your dentist. Avoid trying to modify it yourself, as an incorrect adjustment may affect your bite or comfort.'
   },
   {
-    q: 'Are removable partial dentures better than dental implants?',
-    a: 'They are different treatment options. The most suitable choice depends on your oral health, bone condition, number of missing teeth, preferences and overall treatment requirements. While dental implants provide a permanent, non-removable foundation, removable partial dentures offer a non-invasive, cost-effective, and versatile tooth-replacement option for suitable patients.'
+    q: '7. Are removable partial dentures better than dental implants?',
+    a: 'They are different treatment options. The most suitable choice depends on your oral health, bone condition, number of missing teeth, preferences and overall treatment requirements.'
   }
 ];
 

@@ -292,31 +292,31 @@ const REGIONAL_LOCATION_TAGS = [
 const FAQS = [
   {
     q: 'What is a metal post in dentistry?',
-    a: 'A metal post is a small, rigid support placed inside the prepared root canal of a suitable root-treated tooth. Its primary purpose is not to strengthen the tooth root itself, but to provide a secure anchor to retain the core build-up restoration when substantial coronal tooth structure is missing.'
+    a: 'A metal post is a small support placed inside the root canal of a suitable root-treated tooth to help retain the core restoration.'
   },
   {
     q: 'Does every root canal-treated tooth need a post?',
-    a: 'No. A post is considered only when there is insufficient remaining natural tooth structure to retain the core. If more than 50% of the natural crown remains with sound axial walls, a standard direct core restoration can be placed without needing an intra-canal post.'
+    a: 'No. A post is considered when there is insufficient remaining tooth structure to retain the core. Some teeth can be restored without one.'
   },
   {
     q: 'Is placing a metal post painful?',
-    a: 'No. The procedure is performed with appropriate local anaesthetic and gentle techniques. Furthermore, because the tooth has already undergone root canal treatment, the internal nerve tissue has been completely removed, making post space preparation and seating completely painless.'
+    a: 'The procedure is performed with appropriate pain-control measures. Your dentist will explain what to expect based on the condition of the tooth and the treatment required.'
   },
   {
     q: 'Will I need a crown after the post and core?',
-    a: 'A crown is often considered to protect and restore a significantly damaged tooth, but the final restoration depends on the tooth’s condition and clinical assessment. A full-coverage crown provides the vital 360-degree ferrule effect needed to encircle natural tooth dentin and prevent root fracture under chewing pressure.'
+    a: "A crown is often considered to protect and restore a significantly damaged tooth, but the final restoration depends on the tooth's condition and clinical assessment."
   },
   {
     q: 'How long does a metal post and core last?',
-    a: 'There is no fixed lifespan. Longevity depends on the remaining natural tooth structure, root health, bite forces, oral hygiene, and the precision fit of the final crown. When supported by adequate ferrule and maintained with routine check-ups, post-and-core restorations frequently function successfully for decades.'
+    a: 'There is no fixed lifespan. Longevity depends on the remaining tooth structure, root health, bite forces, the final crown and ongoing oral care.'
   },
   {
     q: 'Can a metal post cause a root fracture?',
-    a: 'A post can place stress on the remaining root, and a structurally compromised tooth may be at risk of fracture if subjected to excessive forces. Careful case selection, conservative post-space preparation that preserves dentin, passive post seating, and ensuring a proper 2 mm ferrule collar are vital clinical safeguards against fracture.'
+    a: 'A post can place stress on the remaining root, and a structurally compromised tooth may be at risk of fracture. Careful case selection and conservative preparation are important.'
   },
   {
     q: 'What happens if the tooth cannot be restored?',
-    a: 'If the root is severely damaged, vertically fractured, or has inadequate periodontal bone support, a post and core may not be suitable. In such situations, our dental team will explain alternative treatment pathways, such as a dental implant or bridge restoration, to protect your overall oral health and bite function.'
+    a: 'If the root is severely damaged or the tooth has inadequate support, a post and core may not be suitable. Your dentist will discuss other options based on the examination.'
   }
 ];
 

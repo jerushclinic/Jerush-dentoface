@@ -1421,14 +1421,14 @@ export const treatments = [
     "id": "acne-treatment",
     "title": "Acne Treatment",
     "category": "cosmetic",
-    "desc": "Dermatologist-formulated acne treatment protocols combining medical peels, comedone extraction, and anti-inflammatory light therapy.",
+    "desc": "Targeted clinical acne management for whiteheads, blackheads, inflamed breakouts, and post-acne marks—selected by skin condition and severity.",
     "iconName": "Sparkles",
-    "image": "/images/medical-services/chemical_peels.png",
-    "details": "Targeted therapy suppressing oil gland hyperactivity, clearing active acne lesions, and preventing post-inflammatory hyperpigmentation.",
+    "image": "/images/medical-services/skin-care/acne-pigmentation-pimple-care/acne-treatment/acne-treatments.webp",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, acne care evaluates breakout types, hormonal or lifestyle contributors, and skin sensitivity to combine suitable topical, oral, or clinical skincare protocols.",
     "benefits": [
-      "Clears active painful breakouts",
-      "Controls excess sebum & oil",
-      "Prevents acne scarring"
+      "Targets whiteheads, blackheads & inflamed pimples",
+      "Personalised topical & clinical skincare options",
+      "Supports post-acne mark & scar prevention"
     ],
     "subcategory": "Acne & Pigmentation / Pimple Care",
     "iconFile": "acne-treatment.webp"
@@ -1453,14 +1453,14 @@ export const treatments = [
     "id": "pigmentation-treatment",
     "title": "Melasma",
     "category": "cosmetic",
-    "desc": "Specialized laser toning and topical therapies for dark spots, melasma patches, and uneven tan lines.",
+    "desc": "Dermatologist-guided skincare, selected superficial peels and daily photoprotection for facial melasma and dark patches.",
     "iconName": "TrendingUp",
-    "image": "/images/medical-services/pico_laser.png",
-    "details": "Advanced Q-switched laser toning combined with clinical anti-pigment serums to shatter deep epidermal and dermal melanin safely.",
+    "image": "/images/medical-services/skin-care/acne-pigmentation-pimple-care/melasma/melasma.webp",
+    "details": "Individualised melasma management tailored to centrofacial, malar and mandibular pigmentation patterns, skin sensitivity and UV or visible-light triggers.",
     "benefits": [
-      "Targets hormonal melasma",
-      "Fades freckles & sun spots",
-      "Safe for Indian skin tones"
+      "Assesses facial pigmentation patterns",
+      "Barrier-safe pigment control plans",
+      "UV & visible-light sun defence guidance"
     ],
     "subcategory": "Acne & Pigmentation / Pimple Care",
     "iconFile": "melasma-teatment.webp"
@@ -1469,14 +1469,14 @@ export const treatments = [
     "id": "uneven-skin-tone",
     "title": "Uneven Skin Tone",
     "category": "cosmetic",
-    "desc": "Custom multi-modality therapies targeting dermal hyperpigmentation for an even, glowing complexion.",
+    "desc": "Dermatologist-guided skincare, superficial peels and daily photoprotection for patchy skin colour, sun spots and post-acne marks.",
     "iconName": "Sparkles",
-    "image": "/images/medical-services/pico_laser.png",
-    "details": "Combined gentle laser toning, mesotherapy, and antioxidant serums to reduce localized melanin clusters.",
+    "image": "/images/medical-services/skin-care/acne-pigmentation-pimple-care/uneven-skin-tone/uneven-skin-tone.webp",
+    "details": "Individualised skin tone care combining targeted actives like azelaic acid, vitamin C and niacinamide with controlled clinical renewal calibrated for sensitive and darker skin tones.",
     "benefits": [
-      "Restores uniform complexion",
-      "Smooths dull rough patches",
-      "Dermatologist supervised"
+      "Targets sun spots & post-acne marks",
+      "Barrier-safe complexion support",
+      "Calibrated for Indian skin tones"
     ],
     "subcategory": "Acne & Pigmentation / Pimple Care",
     "iconFile": "uneven-skin-tone.webp"
@@ -1485,14 +1485,14 @@ export const treatments = [
     "id": "freckles-removal",
     "title": "Freckles Removal",
     "category": "cosmetic",
-    "desc": "Pico and Q-switched laser treatment to clear sun spots, freckles, and dark tanning lines rapidly.",
+    "desc": "Dermatologist-guided pigment laser, IPL, superficial peels and photoprotection options to reduce visible facial freckles.",
     "iconName": "Sparkles",
-    "image": "/images/medical-services/pico_laser.png",
-    "details": "Precise light pulses shattering superficial melanin deposits caused by sun exposure without damaging surrounding skin.",
+    "image": "/images/medical-services/skin-care/acne-pigmentation-pimple-care/freckles-removal/clearer-looking-skin.webp",
+    "details": "Individualised freckles assessment and conservative laser, Intense Pulsed Light (IPL), chemical peel or topical pigment-control selection paired with structured SPF aftercare.",
     "benefits": [
-      "Rapid removal of sun spots",
-      "Brightens sun-tanned skin",
-      "Non-invasive procedure"
+      "Pre-treatment spot & lesion check",
+      "Laser, IPL, peel & serum choices",
+      "Structured UV aftercare protection"
     ],
     "subcategory": "Acne & Pigmentation / Pimple Care",
     "iconFile": "freckles-removal.webp"
@@ -1501,17 +1501,17 @@ export const treatments = [
     "id": "hydrafacial",
     "title": "HydraFacial",
     "category": "cosmetic",
-    "desc": "Patented multi-step treatment combining cleansing, exfoliation, extraction, and hydration with nutrient-rich serums for instant glow.",
+    "desc": "Non-invasive four-stage facial combining cleansing, controlled exfoliation, gentle suction extraction and hydrating serums.",
     "iconName": "Sparkles",
-    "image": "/images/medical-services/hydrafacial.png",
-    "details": "A clinical skin conditioning therapy using vortex-extraction to deeply purify pores, apply medical-grade chemical peels, and infuse high-dose antioxidants.",
+    "image": "/images/medical-services/skin-care/skin-glow-rejuvenation/hydrafacial/hydrafacial.webp",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, HydraFacial removes surface impurities, clears pore congestion gently and infuses hydrating skincare tailored to your skin type.",
     "benefits": [
-      "Instant visible skin glow",
-      "Suitable for all skin types",
-      "Zero downtime, pain-free"
+      "4-stage cleanse, exfoliate, extract & hydrate",
+      "Tailored settings for skin sensitivity",
+      "Minimal downtime refreshing glow"
     ],
     "subtitle": "Multi-step facial for deep cleansing & radiance",
-    "backDesc": "A patented multi-step treatment that cleanses, exfoliates, extracts, and hydrates the skin with nutrient-rich serums for instant visible glow.",
+    "backDesc": "A non-invasive four-stage treatment that cleanses, exfoliates, extracts and hydrates skin with customised serums.",
     "subcategory": "Skin Glow & Rejuvenation",
     "iconFile": "hydrafacial.webp"
   },
@@ -1519,14 +1519,14 @@ export const treatments = [
     "id": "carbon-peel-laser-treatment",
     "title": "Carbon Peel Laser",
     "category": "cosmetic",
-    "desc": "Non-invasive Hollywood carbon laser peel that purifies pores, reduces oiliness, and brightens dull skin instantly.",
+    "desc": "Non-invasive Hollywood Carbon Laser Peel combining a carbon-based lotion with controlled laser energy for oily, congested and dull skin.",
     "iconName": "Sparkles",
-    "image": "/images/medical-services/carbon_peel.png",
-    "details": "A liquid carbon layer is applied to the face and blasted with laser light, deep cleansing pores, exfoliating dead skin cells, and controlling oil production for instant porcelain glow.",
+    "image": "/images/medical-services/skin-care/skin-glow-rejuvenation/carbon-peel-laser/carbon-peel-laser.webp",
+    "details": "A thin medical carbon layer settles across pores and interacts with controlled laser energy to target surface oiliness, blackheads and mild uneven texture cleanly.",
     "benefits": [
-      "Instant skin radiance & glow",
-      "Deep pore cleansing & oil control",
-      "Zero downtime procedure"
+      "Targets excess oil & pore congestion",
+      "Refreshes dull skin & mild texture",
+      "Limited downtime 3-stage facial"
     ],
     "subcategory": "Skin Glow & Rejuvenation",
     "iconFile": "carbon-peel-laser.webp"
@@ -1535,14 +1535,14 @@ export const treatments = [
     "id": "chemical-peels",
     "title": "Chemical Peel",
     "category": "cosmetic",
-    "desc": "Medical-grade chemical exfoliation treatments to improve skin texture, reduce pigmentation, and reveal fresher, younger-looking skin.",
+    "desc": "Clinically selected superficial and medium-depth exfoliating solutions tailored to uneven tone, acne marks, dullness and excess oil.",
     "iconName": "Scissors",
-    "image": "/images/medical-services/chemical_peels.png",
-    "details": "Controlled application of clinical acids (salicylic, glycolic, lactic, TCA) to target acne, superficial scars, and sun damage, promoting cell turnover.",
+    "image": "/images/medical-services/skin-care/skin-glow-rejuvenation/chemical-peel/chemical-peel.webp",
+    "details": "Carefully chosen glycolic, lactic, salicylic and supervised formulations loosen dead skin bonds gradually while screening skin sensitivity and pigmentation risk.",
     "benefits": [
-      "Clears active acne",
-      "Fades hyperpigmentation",
-      "Improves overall radiance"
+      "Improves dullness & superficial marks",
+      "Customised strength per skin tone",
+      "Supervised pre & post-peel care"
     ],
     "subcategory": "Skin Glow & Rejuvenation",
     "iconFile": "carbon-peel-laser.webp"
@@ -1632,16 +1632,16 @@ export const treatments = [
     "title": "CO2 Fractional Laser Therapy",
     "category": "cosmetic",
     "subcategory": "Skin Glow & Rejuvenation",
-    "desc": "Specialized CO2 Fractional Laser Therapy procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision CO2 Fractional Laser Therapy with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Advanced fractional CO₂ laser resurfacing creating microscopic renewal zones for depressed acne scars, rough texture, fine lines and sun damage.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, fractional CO₂ resurfacing leaves surrounding skin intact to activate healing and collagen remodelling with careful skin-tone evaluation.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Targets depressed acne scars & texture",
+      "Stimulates natural collagen remodelling",
+      "Guided recovery & skin-tone screening"
     ],
     "iconName": "Flame",
     "iconFile": "acne-scar.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/skin-glow-rejuvenation/co2-fractional-laser-therapy/co2-fractional-laser.webp"
   },
   {
     "id": "skin-boosters",
@@ -1696,29 +1696,29 @@ export const treatments = [
     "title": "Wrinkle Correction",
     "category": "cosmetic",
     "subcategory": "Anti-Ageing & Aesthetics",
-    "desc": "Specialized Wrinkle Correction procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Wrinkle Correction with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Tailored anti-ageing guidance addressing dynamic wrinkles, static lines and facial folds through balanced clinical planning.",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, wrinkle correction begins with identifying whether lines stem from muscle movement, elasticity changes or volume loss, matching suitable injectable, laser or skincare approaches.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Assesses dynamic, static & volume folds",
+      "Natural-looking balanced expressions",
+      "Personalised injectable & skin options"
     ],
     "iconName": "Sparkles",
     "iconFile": "wrinkle-reduction.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/anti-ageing-aesthetics/wrinkle-correction/wrinkle-correction.webp"
   },
   {
     "id": "botox-fillers",
     "title": "Botox",
     "category": "cosmetic",
-    "desc": "Expert facial rejuvenation with US FDA-approved botulinum toxin and hyaluronic acid fillers for wrinkle smoothing and volume restoration.",
+    "desc": "Professionally planned botulinum toxin treatment softening forehead lines, frown lines and crow's feet while maintaining natural expression.",
     "iconName": "UserCheck",
-    "image": "/images/medical-services/botox_fillers.png",
-    "details": "Injectable cosmetics precisely administered by specialized dermatologists to relax dynamic lines and restore volume to cheeks, lips, and under-eyes.",
+    "image": "/images/medical-services/skin-care/anti-ageing-aesthetics/botox/botox.webp",
+    "details": "Botox temporarily reduces activity in targeted facial muscles so overlying skin experiences less repetitive folding, with gradual full assessment around two weeks and results lasting three to four months.",
     "benefits": [
-      "Restores youthful volume",
-      "Softens deep forehead lines",
-      "Natural-looking contours"
+      "Softens forehead, frown & eye lines",
+      "Preserves natural facial balance",
+      "Brief outpatient clinical sessions"
     ],
     "subcategory": "Anti-Ageing & Aesthetics",
     "iconFile": "botox-treatment.webp"
@@ -1727,14 +1727,14 @@ export const treatments = [
     "id": "botox-fillers-1",
     "title": "Dermal Fillers",
     "category": "cosmetic",
-    "desc": "Expert facial rejuvenation with US FDA-approved botulinum toxin and hyaluronic acid fillers for wrinkle smoothing and volume restoration.",
+    "desc": "Hyaluronic acid dermal fillers restoring lost facial volume, lip definition, cheek balance and profile proportions naturally.",
     "iconName": "UserCheck",
-    "image": "/images/medical-services/botox_fillers.png",
-    "details": "Injectable cosmetics precisely administered by specialized dermatologists to relax dynamic lines and restore volume to cheeks, lips, and under-eyes.",
+    "image": "/images/medical-services/skin-care/anti-ageing-aesthetics/dermal-fillers/dermal-filters.webp",
+    "details": "Tailored hyaluronic acid formulations placed beneath the skin or in targeted tissue layers to support hydration, restore contours and soften selected folds with safety-first medical screening.",
     "benefits": [
-      "Restores youthful volume",
-      "Softens deep forehead lines",
-      "Natural-looking contours"
+      "Enhances cheeks, lips, folds & jawline",
+      "Moisture-retaining hyaluronic support",
+      "Proportion-focused aesthetic planning"
     ],
     "subcategory": "Anti-Ageing & Aesthetics",
     "iconFile": "dermal-fillers.webp"
@@ -1743,14 +1743,14 @@ export const treatments = [
     "id": "hifu-skin-tightening",
     "title": "HIFU Skin Tightening",
     "category": "cosmetic",
-    "desc": "High-Intensity Focused Ultrasound (HIFU) for non-surgical face lifting, jawline snatching, and neck tightening.",
+    "desc": "High-Intensity Focused Ultrasound (HIFU) stimulating deeper collagen remodelling for mild facial laxity, jawline definition and neck firmness.",
     "iconName": "TrendingUp",
-    "image": "/images/medical-services/botox_fillers.png",
-    "details": "Delivers ultrasound energy deep into the SMAS layer to contract tissue and generate collagen, lifting sagging cheeks and defining the jawline.",
+    "image": "/images/medical-services/skin-care/anti-ageing-aesthetics/hifu-skin-tightening/hifu.webp",
+    "details": "Non-surgical focused ultrasound delivers calibrated thermal points at selected depths beneath the outer skin layer to encourage gradual collagen remodelling over two to three months.",
     "benefits": [
-      "Lifts sagging skin non-surgically",
-      "Single annual treatment",
-      "Zero downtime"
+      "Non-surgical jawline, cheek & neck care",
+      "Gradual 2–3 month collagen firming",
+      "No incisions or surface resurfacing"
     ],
     "subcategory": "Anti-Ageing & Aesthetics",
     "iconFile": "hifu-skin-tightening.webp"
@@ -1775,14 +1775,14 @@ export const treatments = [
     "id": "mole-removal",
     "title": "Mole Removal",
     "category": "cosmetic",
-    "desc": "RF cautery and CO₂ laser precision removal of benign moles, skin tags, warts, and xanthelasma with minimal scarring.",
+    "desc": "Clinical ABCDE mole evaluation paired with shave removal, surgical excision and selected laser options for facial and body moles.",
     "iconName": "Scissors",
-    "image": "/images/medical-services/chemical_peels.png",
-    "details": "Single-session painless radiofrequency cautery or laser vaporization of superficial skin growths under topical numbing gel.",
+    "image": "/images/medical-services/skin-care/mole-skin-growth-removal/mole-removal/mole-removal.webp",
+    "details": "At Jerush Dentofacial & Cosmetic Laser Centre, every mole is clinically examined first to confirm whether benign removal or histopathological margin excision is appropriate.",
     "benefits": [
-      "Painless single session",
-      "Minimal to zero scar risk",
-      "Quick healing time"
+      "ABCDE clinical screening first",
+      "Shave, surgical & laser options",
+      "Guided wound & sun aftercare"
     ],
     "subcategory": "Mole & Skin Growth Removal",
     "iconFile": "mole-removal.webp"
@@ -1792,29 +1792,29 @@ export const treatments = [
     "title": "Wart Removal",
     "category": "cosmetic",
     "subcategory": "Mole & Skin Growth Removal",
-    "desc": "Specialized Wart Removal procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Wart Removal with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Clinical evaluation and targeted cryotherapy, electrosurgery, topical or laser treatment for common, plantar, flat and periungual warts.",
+    "details": "Warts caused by HPV are assessed carefully for type, location and circulation history so the safest removal method and hygiene guidance are provided.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Covers common, plantar & flat warts",
+      "Cryo, electrosurgery, topical & laser",
+      "Spread & recurrence prevention"
     ],
     "iconName": "Sparkles",
     "iconFile": "wart-removal-treatment.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/mole-skin-growth-removal/wart-removal/wart-removal.webp"
   },
   {
     "id": "mole-removal-1",
     "title": "Skin Tag Removal",
     "category": "cosmetic",
-    "desc": "RF cautery and CO₂ laser precision removal of benign moles, skin tags, warts, and xanthelasma with minimal scarring.",
+    "desc": "Sterile outpatient snip excision, electrocautery and cryotherapy removing unwanted soft skin tags on neck, underarms, eyelids and body folds.",
     "iconName": "Scissors",
-    "image": "/images/medical-services/chemical_peels.png",
-    "details": "Single-session painless radiofrequency cautery or laser vaporization of superficial skin growths under topical numbing gel.",
+    "image": "/images/medical-services/skin-care/mole-skin-growth-removal/skin-tag-removal/skin-tag-removal.webp",
+    "details": "Skin tags are confirmed non-cancerous and removed quickly using sterile tools and local anaesthesia when required, avoiding the risks of DIY home methods.",
     "benefits": [
-      "Painless single session",
-      "Minimal to zero scar risk",
-      "Quick healing time"
+      "Non-contagious benign growth care",
+      "Snip, electrocautery & cryotherapy",
+      "Delicate eyelid & fold safety"
     ],
     "subcategory": "Mole & Skin Growth Removal",
     "iconFile": "benign-skin-growth-removal.webp"
@@ -1824,16 +1824,16 @@ export const treatments = [
     "title": "Xanthelasma Removal",
     "category": "cosmetic",
     "subcategory": "Mole & Skin Growth Removal",
-    "desc": "Specialized Xanthelasma Removal procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Xanthelasma Removal with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Delicate eyelid-focused CO₂ laser, surgical excision and electrosurgical removal for yellowish cholesterol deposits around upper and lower eyelids.",
+    "details": "Evaluates upper and lower eyelid patches carefully alongside medical history and lipid profile advice to protect delicate periorbital skin.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Delicate periorbital precision",
+      "CO₂ laser, surgical & electrosurgery",
+      "Lipid screening & follow-up care"
     ],
     "iconName": "Sparkles",
     "iconFile": "xanthelasma-removal.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/mole-skin-growth-removal/xanthelasma-removal/xanthelasma.webp"
   },
   {
     "id": "pigmented-nevus-correction",
@@ -1903,14 +1903,14 @@ export const treatments = [
     "id": "facial-surgery-treatment",
     "title": "Facial Surgery",
     "category": "cosmetic",
-    "desc": "Expert surgical corrective procedures for facial trauma, jaw aesthetics, soft tissue revision, and aesthetic harmony.",
+    "desc": "Individualised reconstructive, corrective, aesthetic and soft-tissue facial surgical consultation and planning.",
     "iconName": "ShieldCheck",
-    "image": "/images/medical-services/dental_implants.png",
-    "details": "Comprehensive facial reconstructive and cosmetic surgical procedures performed by certified maxillofacial surgeons for functional correction and enhanced facial aesthetics.",
+    "image": "/images/medical-services/skin-care/cosmetic-surgery/facial-surgery/facial-surgery.webp",
+    "details": "Facial surgery includes reconstructive, aesthetic, corrective and soft-tissue procedures planned around individual facial anatomy, balance, function and realistic expectations.",
     "benefits": [
-      "Board-certified surgical expertise",
-      "Restores facial symmetry & function",
-      "Advanced 3D surgical planning"
+      "Anatomy-first surgical planning",
+      "Reconstructive & aesthetic approaches",
+      "Transparent risk & recovery guidance"
     ],
     "subcategory": "Cosmetic Surgery",
     "iconFile": "facial-surgery-icon.webp"
@@ -1919,14 +1919,14 @@ export const treatments = [
     "id": "rhinoplasty",
     "title": "Rhinoplasty",
     "category": "cosmetic",
-    "desc": "Aesthetic rhinoplasty, lip reshaping, and scar revision surgeries performed by consultant facial cosmetic surgeons.",
+    "desc": "Surgical nasal reshaping and structural correction addressing dorsal hump, tip, nostril proportion and selected airflow concerns.",
     "iconName": "ShieldCheck",
-    "image": "/images/medical-services/dental_implants.png",
-    "details": "Refined cosmetic surgical procedures designed to reshape nasal structure, enhance lip volume, and minimize surgical or traumatic facial scars.",
+    "image": "/images/medical-services/skin-care/cosmetic-surgery/rhinoplasty/rhinoplasty.webp",
+    "details": "Open and closed rhinoplasty consultations addressing aesthetic nasal proportions and selected structural breathing concerns with anatomy-guided planning.",
     "benefits": [
-      "Restores aesthetic proportion",
-      "Permanent subtle enhancements",
-      "Specialized plastic surgery team"
+      "Aesthetic & functional assessment",
+      "Open & closed surgical options",
+      "Structured postoperative follow-up"
     ],
     "subcategory": "Cosmetic Surgery",
     "iconFile": "rhinoplasty.webp"
@@ -1936,29 +1936,29 @@ export const treatments = [
     "title": "Lip Correction Surgery",
     "category": "cosmetic",
     "subcategory": "Cosmetic Surgery",
-    "desc": "Specialized Lip Correction Surgery procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Lip Correction Surgery with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Surgical lip lift, lip reduction, asymmetry correction and reconstructive options planned for natural facial balance.",
+    "details": "Lip correction surgery modifies lip shape, size, position or structure to address selected cosmetic or reconstructive concerns after specialist evaluation.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Lip lift, reduction & symmetry options",
+      "Surgical vs non-surgical clarity",
+      "Natural proportion & oral competence"
     ],
     "iconName": "Scissors",
     "iconFile": "lip-correction-surgery.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/cosmetic-surgery/lip-correction-surgery/lip-correction.webp"
   },
   {
     "id": "rhinoplasty-1",
     "title": "Scar Revision Surgery",
     "category": "cosmetic",
-    "desc": "Aesthetic rhinoplasty, lip reshaping, and scar revision surgeries performed by consultant facial cosmetic surgeons.",
+    "desc": "Surgical scar excision, repositioning, Z-plasty, W-plasty and tissue reconstruction for raised, depressed, stretched and tight scars.",
     "iconName": "ShieldCheck",
-    "image": "/images/medical-services/dental_implants.png",
-    "details": "Refined cosmetic surgical procedures designed to reshape nasal structure, enhance lip volume, and minimize surgical or traumatic facial scars.",
+    "image": "/images/medical-services/skin-care/cosmetic-surgery/scar-revision-surgery/scare-revision-surgery.webp",
+    "details": "Scar revision surgery plans scar excision, alignment along natural tension lines, Z-plasty, W-plasty or multimodal care to improve scar appearance or function.",
     "benefits": [
-      "Restores aesthetic proportion",
-      "Permanent subtle enhancements",
-      "Specialized plastic surgery team"
+      "Tailored to scar type & skin tension",
+      "Excision, Z-plasty & W-plasty techniques",
+      "Long-term scar remodelling aftercare"
     ],
     "subcategory": "Cosmetic Surgery",
     "iconFile": "scar-revision-surgery.webp"
@@ -1968,45 +1968,45 @@ export const treatments = [
     "title": "Psoriasis Treatment",
     "category": "cosmetic",
     "subcategory": "Medical Skin Care",
-    "desc": "Specialized Psoriasis Treatment procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Psoriasis Treatment with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Dermatology-led evaluation and severity-matched management for plaque, scalp, guttate, inverse and nail psoriasis.",
+    "details": "Medical skin care focused on controlling inflammation, reducing scaling and irritation, monitoring joint health and managing long-term psoriasis flare-ups.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Accurate clinical dermatology diagnosis",
+      "Topical, UVB phototherapy & systemic tiers",
+      "Personalised flare-up & skin barrier care"
     ],
     "iconName": "Sparkles",
     "iconFile": "psoriasis-treatment.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/medical-skin-care/psoriasis-treatment/psoriasis-treatment.webp"
   },
   {
     "id": "vitiligo-treatment",
     "title": "Vitiligo Treatment",
     "category": "cosmetic",
     "subcategory": "Medical Skin Care",
-    "desc": "Specialized Vitiligo Treatment procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Vitiligo Treatment with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Dermatology evaluation, Wood's lamp diagnosis, topical medical care, narrowband UVB phototherapy and targeted light treatment.",
+    "details": "Medical skin care focused on controlling vitiligo disease activity, encouraging repigmentation where possible and supporting long-term skin protection.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Clinical & Wood's lamp diagnosis",
+      "Narrowband UVB & targeted light therapy",
+      "Supportive personalised care plan"
     ],
     "iconName": "Sparkles",
     "iconFile": "vitiligo-treatment.webp",
-    "image": "/images/medical-services/botox_fillers.png"
+    "image": "/images/medical-services/skin-care/medical-skin-care/vitiligo-treatment/vitiligo.webp"
   },
   {
     "id": "excimer-laser-therapy",
     "title": "Excimer Laser Therapy",
     "category": "cosmetic",
-    "desc": "Targeted 308nm UVB laser light therapy for effective treatment of vitiligo, psoriasis, atopic dermatitis, and alopecia areata.",
+    "desc": "Targeted 308 nm UVB light therapy focusing on localised vitiligo and psoriasis patches while limiting healthy skin exposure.",
     "iconName": "Flame",
-    "image": "/images/medical-services/pico_laser.png",
-    "details": "308nm monochrome Excimer laser technology delivers high-intensity targeted light to repigment vitiligo patches and clear localized skin lesions without affecting surrounding healthy skin.",
+    "image": "/images/medical-services/skin-care/medical-skin-care/excimer-laser-therapy/excimer-laser-therapy.webp",
+    "details": "Dermatologist-guided 308 nm excimer laser sessions tailored to localised vitiligo, psoriasis and selected inflammatory patches with careful dose monitoring.",
     "benefits": [
-      "Precision targeted 308nm beam",
-      "Stimulates repigmentation",
-      "Safe and pain-free treatment"
+      "Targeted 308 nm UVB precision",
+      "Limits exposure to healthy skin",
+      "Dermatologist-monitored dose course"
     ],
     "subcategory": "Medical Skin Care",
     "iconFile": "excimer-laser-therapy.webp"
@@ -2274,32 +2274,32 @@ export const treatments = [
     "title": "Cryolipolysis Fat Reduction",
     "category": "body",
     "subcategory": "Fat Reduction",
-    "desc": "Specialized Cryolipolysis Fat Reduction procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Cryolipolysis Fat Reduction with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Non-surgical fat freezing using carefully controlled cooling to target stubborn, localised fat deposits across abdomen, flanks, thighs, arms, back and under-chin.",
+    "details": "Cryolipolysis selectively cools subcutaneous fat deposits without incisions or general anaesthesia, allowing the body to gradually process and clear treated fat cells over 2–3 months.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "Targets 6 localised body zones",
+      "No surgery or general anaesthesia",
+      "Gradual 2–3 month contour refinement"
     ],
     "iconName": "Heart",
     "iconFile": "cryolipolysis-fat-reduction.webp",
-    "image": "/images/medical-services/cryo_sculpting.png"
+    "image": "/images/medical-services/body-care/fat-reduction/cryolipolysis-fat-reduction/Cryolipolysis-body-contouring.webp"
   },
   {
     "id": "emsculpt-body-contouring",
     "title": "Emsculpt Body Contouring",
     "category": "body",
     "subcategory": "Fat Reduction",
-    "desc": "Specialized Emsculpt Body Contouring procedure providing advanced clinical care and lasting results at Jerush Dentoface.",
-    "details": "Our specialist clinicians provide high-precision Emsculpt Body Contouring with state-of-the-art diagnostic protocols, personalized treatment planning, and strict international sterilization standards.",
+    "desc": "Non-surgical high-intensity focused electromagnetic (HIFEM) body contouring designed to stimulate powerful muscle contractions and improve definition.",
+    "details": "Emsculpt activates underlying motor neurons across selected muscle groups—such as abdomen, buttocks, arms and thighs—to support muscle conditioning and body shaping alongside healthy habits.",
     "benefits": [
-      "Specialist clinical expertise",
-      "Advanced diagnostic technology",
-      "Personalized treatment plan"
+      "HIFEM electromagnetic stimulation",
+      "Supports abdomen, glutes, arms & thighs",
+      "Non-surgical outpatient sessions"
     ],
     "iconName": "Heart",
     "iconFile": "emsculpt-body-contouring.webp",
-    "image": "/images/medical-services/cryo_sculpting.png"
+    "image": "/images/medical-services/body-care/fat-reduction/emsculpt-body-contouring/emsculpt-body-contouring.webp"
   },
   {
     "id": "vaginal-tightening-laser-therapy",

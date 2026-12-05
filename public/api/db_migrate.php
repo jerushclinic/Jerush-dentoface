@@ -164,27 +164,55 @@ runMigrationStep("Careers table schema", function() use ($db) {
     return "verified";
 });
 
-// 6. Gallery Events & Photos tables
-runMigrationStep("Gallery Events table schema", function() use ($db) {
+// 6. Gallery Events, Photos & Showcase tables
+runMigrationStep("Gallery Events & Showcase table schema", function() use ($db) {
     $db->exec("
         CREATE TABLE IF NOT EXISTS `gallery_events` (
           `id` INT AUTO_INCREMENT PRIMARY KEY,
           `title` VARCHAR(255) NOT NULL,
           `description` TEXT DEFAULT NULL,
           `event_date` VARCHAR(100) DEFAULT NULL,
-          `cover_image` VARCHAR(500) DEFAULT NULL,
+          `cover_image` MEDIUMTEXT DEFAULT NULL,
+          `status` VARCHAR(50) DEFAULT 'published',
+          `photos_initialized` TINYINT(1) DEFAULT 0,
           `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
         CREATE TABLE IF NOT EXISTS `gallery_event_photos` (
           `id` INT AUTO_INCREMENT PRIMARY KEY,
           `event_id` INT NOT NULL,
-          `image_url` VARCHAR(500) NOT NULL,
+          `image_url` MEDIUMTEXT NOT NULL,
           `caption` VARCHAR(255) DEFAULT NULL,
           `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (`event_id`) REFERENCES `gallery_events`(`id`) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+        CREATE TABLE IF NOT EXISTS `gallery_showcase` (
+          `id` INT AUTO_INCREMENT PRIMARY KEY,
+          `url` MEDIUMTEXT NOT NULL,
+          `caption` VARCHAR(255) DEFAULT '',
+          `category` VARCHAR(100) DEFAULT 'clinic',
+          `type` VARCHAR(50) DEFAULT 'photo',
+          `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ");
+
+    // Ensure status, photos_initialized, caption, and MEDIUMTEXT columns exist on older installations
+    $stStatus = $db->query("SHOW COLUMNS FROM `gallery_events` LIKE 'status'");
+    if (!$stStatus->fetch()) {
+        $db->exec("ALTER TABLE `gallery_events` ADD COLUMN `status` VARCHAR(50) DEFAULT 'published'");
+    }
+    $stInit = $db->query("SHOW COLUMNS FROM `gallery_events` LIKE 'photos_initialized'");
+    if (!$stInit->fetch()) {
+        $db->exec("ALTER TABLE `gallery_events` ADD COLUMN `photos_initialized` TINYINT(1) DEFAULT 0");
+    }
+    $stCaption = $db->query("SHOW COLUMNS FROM `gallery_event_photos` LIKE 'caption'");
+    if (!$stCaption->fetch()) {
+        $db->exec("ALTER TABLE `gallery_event_photos` ADD COLUMN `caption` VARCHAR(255) DEFAULT NULL");
+    }
+    $db->exec("ALTER TABLE `gallery_events` MODIFY COLUMN `cover_image` MEDIUMTEXT DEFAULT NULL");
+    $db->exec("ALTER TABLE `gallery_event_photos` MODIFY COLUMN `image_url` MEDIUMTEXT NOT NULL");
+
     return "verified";
 });
 

@@ -149,31 +149,31 @@ const WHEN_TO_VISIT_SYMPTOMS = [
 
 const FAQS = [
   {
-    q: 'At what age should my child first visit a dentist?',
-    a: 'A child\'s first dental visit is generally recommended by the first birthday or within six months after the first tooth appears. Early visits help children become familiar with the dental environment and allow the dentist to check early oral development.'
+    q: '1. At what age should my child first visit a dentist?',
+    a: "A child's first dental visit is generally recommended by the first birthday or within six months after the first tooth appears."
   },
   {
-    q: 'Do baby teeth really need treatment?',
-    a: 'Yes. Untreated decay in baby teeth can cause pain, infection, and difficulty eating. Treatment depends on the tooth\'s condition and how soon it is expected to fall out. Primary teeth also act as natural placeholders for permanent teeth.'
+    q: '2. Do baby teeth really need treatment?',
+    a: "Yes. Untreated decay in baby teeth can cause pain, infection, and difficulty eating. Treatment depends on the tooth's condition and how soon it is expected to fall out."
   },
   {
-    q: 'How often should children visit the dentist?',
-    a: 'Many children benefit from check-ups every six months, but the ideal interval depends on their cavity risk and individual oral health needs. Regular visits ensure early detection and reinforce positive brushing routines.'
+    q: '3. How often should children visit the dentist?',
+    a: 'Many children benefit from check-ups every six months, but the ideal interval depends on their cavity risk and individual oral health needs.'
   },
   {
-    q: 'Are dental X-rays safe for children?',
-    a: 'Dental X-rays are used when needed for diagnosis or treatment planning. The dental team selects appropriate images and minimises unnecessary radiation exposure using modern ultra-low-dose digital sensors and protective aprons.'
+    q: '4. Are dental X-rays safe for children?',
+    a: 'Dental X-rays are used when needed for diagnosis or treatment planning. The dental team selects appropriate images and minimises unnecessary radiation exposure.'
   },
   {
-    q: 'What should I do if my child is afraid of the dentist?',
-    a: 'Explain the visit positively, avoid frightening language (such as "it won\'t hurt" or "needles"), and let the dental team know about your child\'s concerns. A gradual, reassuring approach with "tell-show-do" demonstrations helps build lifelong confidence.'
+    q: '5. What should I do if my child is afraid of the dentist?',
+    a: "Explain the visit positively, avoid frightening language, and let the dental team know about your child's concerns. A gradual, reassuring approach may help build confidence."
   },
   {
-    q: 'How can I prevent cavities in my child\'s teeth?',
-    a: 'Regular brushing with fluoride toothpaste, limiting sugary foods and drinks, professional check-ups, and preventive treatments like topical fluoride varnish and dental sealants when recommended all help significantly reduce the risk of decay.'
+    q: "6. How can I prevent cavities in my child's teeth?",
+    a: 'Regular brushing with fluoride toothpaste, limiting sugary foods and drinks, professional check-ups, and preventive treatments when recommended all help reduce the risk of decay.'
   },
   {
-    q: 'When should I take my child to the dentist urgently?',
+    q: '7. When should I take my child to the dentist urgently?',
     a: 'Seek prompt dental care for severe toothache, facial or gum swelling, dental trauma, or signs of infection. Facial swelling with fever or difficulty swallowing or breathing requires urgent medical attention.'
   }
 ];

@@ -263,24 +263,32 @@ const COMMON_CONCERNS = [
 // 6. Frequently Asked Questions (PDF Page 5 - 6)
 const FAQS = [
   {
-    q: 'How does medical history affect dental treatment for older adults?',
-    a: 'Many systemic conditions common in seniors—such as cardiovascular disease, high blood pressure, diabetes, stroke recovery, and osteoporosis—directly influence dental care. Our clinicians carefully review your medical history, coordinate antibiotic prophylaxis, adjust local anaesthetic formulations, and manage dental procedures around blood thinners in liaison with your primary physician.'
+    q: '1. What is geriatric dental care?',
+    a: 'Geriatric dental care focuses on the prevention, diagnosis and treatment of oral-health problems in older adults, with care tailored to their medical history, comfort and functional needs.'
   },
   {
-    q: 'What causes dry mouth in seniors and how is it treated?',
-    a: 'Dry mouth (xerostomia) is most commonly caused by prescription medications (including blood pressure drugs, diuretics, antihistamines, and antidepressants) rather than aging itself. Treatment includes identifying contributing medications, prescribing biocompatible artificial saliva substitutes and lubricating oral gels, and applying high-concentration topical fluoride to safeguard vulnerable root surfaces from decay.'
+    q: '2. How often should older adults visit a dentist?',
+    a: 'The recommended interval depends on gum health, decay risk, medical factors and existing dental problems. Your dentist can suggest a suitable review schedule.'
   },
   {
-    q: 'Can older adults still receive dental implants or crowns?',
-    a: 'Yes. Age itself is never a barrier to dental restorations or implants. As long as general health is managed and jawbone quality is suitable, older adults can safely benefit from dental crowns, bridges, and implant-supported overdentures to significantly restore chewing efficiency and quality of life.'
+    q: '3. Can older adults still receive dental implants?',
+    a: 'Age alone does not rule out dental implants. Suitability depends on general health, jawbone condition, healing considerations, oral hygiene and the ability to maintain the implant.'
   },
   {
-    q: 'How often should seniors visit the dentist if they wear complete dentures?',
-    a: 'Even without natural teeth, annual dental examinations are vital. The dentist checks for changes in the jawbone ridge, examines the tongue, palate, and oral tissues for precancerous changes, and verifies that existing dentures fit comfortably without causing unnoticed chronic tissue irritation.'
+    q: '4. What can help with dry mouth?',
+    a: 'Frequent sips of water, saliva substitutes and other measures may help, depending on the cause. Your dentist or doctor can review contributing medications or health conditions. Do not stop prescribed medication without medical advice.'
   },
   {
-    q: 'What can family caregivers do to support a loved one’s daily dental hygiene?',
-    a: 'Caregivers can assist by providing modified ergonomic toothbrushes with built-in wide handles, encouraging regular water sips throughout the day, ensuring dentures are removed and soaked safely every night, and arranging routine dental check-ups before minor oral discomfort worsens.'
+    q: '5. Are dentures a good option for older adults who have lost teeth?',
+    a: 'Dentures can help replace missing teeth and improve chewing and appearance. They should fit properly and be reviewed if they cause soreness, looseness or difficulty eating.'
+  },
+  {
+    q: '6. What if an older adult cannot brush independently?',
+    a: "A caregiver may help with daily cleaning using a suitable toothbrush and the dentist's recommended technique. The routine should be adapted to the person's comfort, mobility and ability to cooperate."
+  },
+  {
+    q: '7. Can dental treatment be provided to patients with other medical conditions?',
+    a: "Often, yes, but treatment may need to be modified based on the person's health and medications. The dental team may coordinate with the patient's treating doctor when necessary."
   }
 ];
 

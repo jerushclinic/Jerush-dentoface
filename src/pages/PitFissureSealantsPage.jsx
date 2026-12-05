@@ -184,32 +184,32 @@ const PROCEDURE_STEPS = [
 // 7 FAQs from PDF
 const FAQS = [
   {
-    q: 'At what age can children receive pit and fissure sealants?',
-    a: 'Sealants are often considered when the first permanent molars erupt, usually around six years of age, and again when the second permanent molars erupt, commonly around 12 years. Timing depends on tooth eruption patterns and the child\'s individual cavity risk. Selected baby molars with deep grooves can also be sealed earlier.'
+    q: '1. At what age can children receive pit and fissure sealants?',
+    a: "They are often considered when the first permanent molars erupt, usually around six years of age, and again when the second permanent molars erupt, commonly around 12 years. Timing depends on tooth eruption and the child's individual needs."
   },
   {
-    q: 'Are pit and fissure sealants safe?',
-    a: 'Yes, dental sealants are widely recognized by global pediatric dental associations as safe and exceptionally effective for cavity prevention. The dentist selects a biocompatible, high-quality material and ensures it is well-suited to the child\'s teeth.'
+    q: '2. Are pit and fissure sealants safe?',
+    a: "Dental sealants are widely used for cavity prevention. The dentist selects an appropriate material and checks that it is suitable for the child's teeth."
   },
   {
-    q: 'Does sealant application hurt?',
-    a: 'No. The procedure is entirely painless and comfortable. It does not require any drilling, cutting, or local anesthetic injections. The tooth is simply cleaned, conditioned, painted with sealant resin, and set with a gentle blue light.'
+    q: '3. Does sealant application hurt?',
+    a: 'No. The procedure is generally painless and usually does not require drilling or injections.'
   },
   {
-    q: 'Can sealants be applied to baby teeth?',
-    a: 'Yes. Selected primary (baby) molars may benefit significantly from sealants if they have exceptionally deep grooves, or if the child has an increased risk of cavities. Protecting baby molars preserves natural chewing and maintains proper spacing for permanent teeth.'
+    q: '4. Can sealants be applied to baby teeth?',
+    a: 'Yes, selected baby molars may benefit when they have deep grooves or the child has an increased risk of cavities.'
   },
   {
-    q: 'Do sealants prevent every cavity?',
-    a: 'No. Sealants specifically protect the vulnerable pits and fissures on the chewing (occlusal) surfaces of molars, where over 80% of children\'s cavities begin. They do not protect the smooth sides or in-between areas of teeth, so regular brushing, flossing, and dental check-ups remain essential.'
+    q: '5. Do sealants prevent every cavity?',
+    a: 'No. They mainly protect the pits and fissures on the treated chewing surfaces. Cavities can still develop elsewhere, so regular brushing and dental check-ups remain important.'
   },
   {
-    q: 'Can a tooth with a cavity receive a sealant?',
-    a: 'It depends on the condition and extent of the decay. If decay has already penetrated into the dentin, a sealant alone is not appropriate; restorative treatment (such as a composite filling) is required. The dentist conducts a thorough clinical examination before applying sealants.'
+    q: '6. Can a tooth with a cavity receive a sealant?',
+    a: 'It depends on the condition and extent of the decay. A tooth with established decay may need restorative treatment rather than a preventive sealant alone.'
   },
   {
-    q: 'How often should sealants be checked?',
-    a: 'Sealants should be reviewed during routine dental check-ups every six months. If a sealant has become worn, chipped, or partly detached from heavy chewing, the dentist can easily touch it up or reapply it in minutes to maintain continuous protection.'
+    q: '7. How often should sealants be checked?',
+    a: 'They should be reviewed during routine dental visits. If a sealant becomes damaged or partly detached, the dentist can decide whether it needs repair or replacement.'
   }
 ];
 

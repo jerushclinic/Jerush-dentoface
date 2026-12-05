@@ -282,32 +282,32 @@ const REPLACEMENT_SIGNS = [
 // 6. Frequently Asked Questions (PDF Page 5 - 6)
 const FAQS = [
   {
-    q: 'What is the difference between complete and partial dentures?',
-    a: 'Complete dentures replace all teeth in an upper or lower jaw when no natural teeth remain, resting directly on the gum ridges. Partial dentures replace several missing teeth while clasping securely around remaining natural teeth to provide support, stability, and retention.'
+    q: '1. What is the difference between complete and partial dentures?',
+    a: 'Complete dentures replace all teeth in an upper or lower jaw, while partial dentures replace some missing teeth when natural teeth remain.'
   },
   {
-    q: 'Are dentures comfortable to wear?',
-    a: 'Well-made, properly fitted dentures can become very comfortable over time. An initial adjustment period of a few weeks is normal as facial and tongue muscles adapt. Persistent pain, pinching, or sore spots should always be evaluated and relieved by your dentist.'
+    q: '2. Are dentures comfortable to wear?',
+    a: 'Well-made, properly fitted dentures can become comfortable with time. Some initial adjustment is common, but persistent pain or sores should be assessed by your dentist.'
   },
   {
-    q: 'Can I eat normally with dentures?',
-    a: 'Dentures significantly restore chewing function. We recommend starting with softer foods cut into small bites, chewing slowly on both sides of the mouth. As your comfort increases, you can gradually progress to firmer foods, though very sticky or hard foods should be approached with care.'
+    q: '3. Can I eat normally with dentures?',
+    a: 'Dentures can help restore chewing function. Start with softer foods and progress gradually as you adapt. Some foods may still be harder to chew than with natural teeth.'
   },
   {
-    q: 'How long do dentures last?',
-    a: 'Their lifespan typically ranges from 5 to 8 years, depending on material quality, daily maintenance, and natural changes in your jawbone and gums. Regular annual reviews help determine whether chairside relining, rebasing, or complete replacement is necessary.'
+    q: '4. How long do dentures last?',
+    a: 'Their lifespan varies depending on the material, wear, maintenance, and changes in your mouth. Regular reviews help determine when adjustment or replacement is needed.'
   },
   {
-    q: 'Should I remove my dentures at night?',
-    a: 'Yes, most removable dentures should be taken out before sleep. Removing them relieves continuous pressure on the gum ridges, allows the underlying oral mucosa to breathe and recover, and significantly lowers the risk of oral fungal infections (such as denture stomatitis).'
+    q: '5. Should I remove my dentures at night?',
+    a: 'Most removable dentures should be taken out at night to allow the oral tissues to rest, unless your dentist gives different instructions for your particular situation.'
   },
   {
-    q: 'Can dentures be used if I have no natural teeth?',
-    a: 'Yes. Complete dentures are specifically designed to replace all teeth in a fully edentulous jaw. For patients seeking greater retention and biting power, implant-supported overdentures can also be considered following a clinical and 3D radiographic assessment of jawbone volume.'
+    q: '6. Can dentures be used if I have no natural teeth?',
+    a: 'Yes. Complete dentures can replace all teeth in a jaw. Implant-supported dentures may also be an option for suitable patients after an assessment.'
   },
   {
-    q: 'What should I do if my dentures become loose?',
-    a: 'Arrange a dental appointment for an evaluation. Changes in the jaw ridge over time naturally affect the fit. Your dentist can determine whether a laboratory reline, border adjustment, or replacement is appropriate. Avoid relying heavily on drugstore adhesives or attempting DIY repairs.'
+    q: '7. What should I do if my dentures become loose?',
+    a: 'Arrange a dental appointment. Changes in the jaw ridge can affect the fit, and the dentist can determine whether adjustment, relining or replacement is appropriate. Avoid relying on household adhesives or attempting repairs yourself.'
   }
 ];
 

@@ -272,37 +272,36 @@ const COMPARISON_ITEMS = [
 
 const FAQS = [
   {
-    q: 'What is the difference between a Crown, a Bridge and a Dental Implant and which is best for me?',
+    q: '1. What is the difference between a Crown, a Bridge, and a Dental Implant—and which is best for me?',
     a: (
       <div className="space-y-3">
-        <p>Here is how the three restorative options differ:</p>
         <ul className="space-y-1.5 list-disc pl-5">
           <li><strong>Dental Crown:</strong> Covers and protects a single damaged or root-canal-treated tooth when the root is still healthy and intact.</li>
           <li><strong>Dental Bridge:</strong> Suspends a custom replacement tooth across a missing space, anchored by adjacent natural teeth.</li>
           <li><strong>Dental Implant:</strong> Surgically replaces a missing tooth root directly in the jawbone without modifying neighboring healthy teeth.</li>
         </ul>
-        <p className="italic text-brandBlue font-medium">At Jerush Dentofacial & Cosmetic Laser Centre, our prosthodontic specialists evaluate your 3D digital scans to recommend the ideal long-term treatment plan for your specific case.</p>
+        <p className="italic text-brandBlue font-medium">At <strong>Jerush Dentofacial and Cosmetic Laser Centre</strong>, our prosthodontic specialists evaluate your 3D digital scans to recommend the ideal long-term treatment plan for your specific case.</p>
       </div>
     )
   },
   {
-    q: 'How long do Zirconia and Ceramic crowns or bridges last?',
+    q: '2. How long do Zirconia and Ceramic crowns or bridges last?',
     a: 'When crafted with high-grade materials like Monolithic Zirconia or E-Max ceramic, restorations typically last 10 to 15+ years—and often a lifetime with proper oral hygiene and regular checkups.'
   },
   {
-    q: 'How many days will international patients need to stay for treatment?',
+    q: '3. How many days will international patients need to stay for treatment?',
     a: 'Thanks to our digital CAD/CAM workflows and in-house laboratory processing, most crown and bridge treatments are completed in 3 to 5 business days.'
   },
   {
-    q: 'Will my new crown or bridge look natural alongside my existing teeth?',
+    q: '4. Will my new crown or bridge look natural alongside my existing teeth?',
     a: 'Yes. We utilize advanced digital shade-matching technology to match the exact shade, texture and translucency of your adjacent teeth for a completely natural look.'
   },
   {
-    q: 'Is getting a crown or bridge painful?',
+    q: '5. Is getting a crown or bridge painful?',
     a: 'No. Tooth preparation is performed under local anesthesia to ensure complete comfort. Post-treatment sensitivity is minimal and resolves within 24 to 48 hours.'
   },
   {
-    q: 'Why is restorative dental care at Jerush cost-effective for global patients?',
+    q: '6. Why is restorative dental care at Jerush cost-effective for global patients?',
     a: 'By leveraging in-house CAD/CAM technology and expert surgical teams, Jerush Dentofacial provides international-standard restorative care at up to 60%–70% lower costs compared to US/UK/EU rates, without compromising quality or safety.'
   }
 ];

@@ -215,32 +215,32 @@ const RELATED_TREATMENTS = [
 // 7 FAQs from PDF
 const FAQS = [
   {
-    q: 'Is surgical extrusion the same as tooth extraction?',
-    a: 'No. In surgical extrusion, the tooth is repositioned within its original socket to expose more tooth structure above the gum line. The aim is to preserve the natural tooth rather than remove it permanently.'
+    q: '1. Is surgical extrusion the same as tooth extraction?',
+    a: 'No. In surgical extrusion, the tooth is repositioned within its original socket to expose more tooth structure. The aim is to preserve it rather than remove it permanently.'
   },
   {
-    q: 'Is surgical extrusion painful?',
-    a: 'Local anaesthesia is used throughout the procedure, ensuring you remain completely comfortable and pain-free. Mild post-procedure soreness can occur as tissues heal, and your dentist will advise you on appropriate pain management.'
+    q: '2. Is surgical extrusion painful?',
+    a: 'Local anaesthesia is used during the procedure. Some soreness or discomfort may occur afterwards, and your dentist can advise you on appropriate pain management.'
   },
   {
-    q: 'Can every broken tooth be treated with surgical extrusion?',
-    a: 'No. Suitability depends on several strict anatomical factors: remaining root length, root shape, fracture depth, periodontal health, and supporting alveolar bone height. A detailed clinical examination and 3D dental X-rays determine whether your tooth is a candidate.'
+    q: '3. Can every broken tooth be treated with surgical extrusion?',
+    a: 'No. The remaining root structure, fracture location, root shape, supporting bone and gum health all affect suitability.'
   },
   {
-    q: 'Will I need a root canal after surgical extrusion?',
-    a: 'Not always, but in many cases root canal treatment is required depending on the pulp condition, fracture location, previous treatment, and the overall restorative plan.'
+    q: '4. Will I need a root canal after surgical extrusion?',
+    a: "Not always. Root canal treatment may be required depending on the condition of the tooth's pulp, previous treatment and the overall clinical findings."
   },
   {
-    q: 'Will I need a dental crown after the procedure?',
-    a: 'A crown is typically recommended when the remaining tooth structure requires full coverage protection and reinforcement against biting forces. The final restorative plan depends on the extent of tooth damage.'
+    q: '5. Will I need a dental crown?',
+    a: "A crown may be recommended when the remaining tooth structure needs additional protection and support. The final restoration depends on the extent of damage and the tooth's condition."
   },
   {
-    q: 'What are the possible risks of surgical extrusion?',
-    a: 'Possible complications include root resorption, tooth mobility, variations in periodontal healing, and occasional tooth loss. Regular follow-up appointments and X-rays allow your specialist to monitor healing closely.'
+    q: '6. What are the possible risks?',
+    a: 'Possible complications include root resorption, tooth mobility, problems with periodontal healing and eventual tooth loss. Regular monitoring helps the dentist assess healing.'
   },
   {
-    q: 'How long does surgical extrusion take to heal?',
-    a: 'Initial stabilisation generally takes several weeks, while complete periodontal integration and final crown restoration vary depending on the individual case and biological response. Your dentist will confirm when the tooth is ready for its permanent restoration.'
+    q: '7. How long does surgical extrusion take to heal?',
+    a: 'Healing time varies with the tooth, the procedure and individual response. Your dentist will determine when the tooth is ready for its final restoration and ongoing function.'
   }
 ];
 

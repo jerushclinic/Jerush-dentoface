@@ -345,36 +345,36 @@ const RISKS_AND_CONCERNS = [
 // 8 FAQs from PDF Page 6
 const FAQS = [
   {
-    q: 'Does tooth jewellery damage natural teeth?',
-    a: 'Appropriate bonding may allow placement without drilling or intentionally removing enamel. However, poor technique, plaque accumulation, or improper removal can contribute to dental problems. Professional placement and follow-up are important to maintain sound enamel and healthy gums.'
+    q: '1. Does tooth jewellery damage natural teeth?',
+    a: 'Appropriate bonding may allow placement without drilling or intentionally removing enamel. However, poor technique, plaque accumulation, or improper removal can contribute to dental problems. Professional placement and follow-up are important.'
   },
   {
-    q: 'Is tooth jewellery painful?',
-    a: 'Placement is generally painless and usually does not require an injection when no additional dental treatment is needed. The enamel surface is prepared and bonded entirely above the nerve, with zero drilling.'
+    q: '2. Is tooth jewellery painful?',
+    a: 'Placement is generally painless and usually does not require an injection when no additional dental treatment is needed.'
   },
   {
-    q: 'How long does tooth jewellery last?',
-    a: 'Retention varies with the accessory, bonding material, tooth surface, bite forces, and everyday habits. A gem may remain attached for months or even years, but no fixed lifespan can be guaranteed since individual oral dynamics differ.'
+    q: '3. How long does tooth jewellery last?',
+    a: 'Retention varies with the accessory, bonding material, tooth surface, bite forces, and everyday habits. A gem may remain attached for months or longer, but no fixed lifespan can be guaranteed.'
   },
   {
-    q: 'Can I eat and drink normally afterward?',
-    a: 'Follow the dentist\'s specific instructions after placement. In general, avoid biting hard foods directly with the decorated tooth (such as ice, hard nuts, crusty bread, or apples), as this may loosen or damage the accessory.'
+    q: '4. Can I eat and drink normally afterward?',
+    a: "Follow the dentist's specific instructions after placement. Avoid biting hard foods directly with the decorated tooth, as this may loosen or damage the accessory."
   },
   {
-    q: 'Can tooth jewellery be placed on veneers or crowns?',
-    a: 'Placement on restorations may be possible in selected cases, but bonding requirements differ significantly from those for natural enamel. The dentist must assess the porcelain or ceramic material and determine whether a reliable, safe bond is feasible.'
+    q: '5. Can tooth jewellery be placed on veneers or crowns?',
+    a: 'Placement on restorations may be possible in selected cases, but bonding requirements differ from those for natural enamel. The dentist must assess the material and determine whether a reliable, safe bond is feasible.'
   },
   {
-    q: 'Is tooth jewellery suitable for everyone?',
-    a: 'No. Oral health, the selected tooth, bite contact, cleaning ability, and habits such as teeth grinding (bruxism) can affect suitability. A professional dental examination should always come first to ensure the tooth is healthy and cavity-free.'
+    q: '6. Is tooth jewellery suitable for everyone?',
+    a: 'No. Oral health, the selected tooth, bite contact, cleaning ability, and habits such as teeth grinding can affect suitability. A dental examination should come first.'
   },
   {
-    q: 'What should I do if the gem becomes loose?',
-    a: 'Avoid touching, pulling, or attempting to reattach it. Contact your dentist for advice, particularly if it causes discomfort or interferes with your bite. Never swallow a loose gem or use toxic household glue.'
+    q: '7. What should I do if the gem becomes loose?',
+    a: 'Avoid touching, pulling, or attempting to reattach it. Contact your dentist for advice, particularly if it causes discomfort or interferes with your bite.'
   },
   {
-    q: 'Can tooth jewellery be removed?',
-    a: 'Yes, tooth jewellery can generally be removed easily by a dentist, who will carefully remove the accessory and polish away any remaining bonding resin. The tooth surface is then checked to ensure it is healthy and smooth. Avoid removing it at home by scraping, pulling or grinding, as this can severely scratch your enamel.'
+    q: '8. Can tooth jewellery be removed?',
+    a: 'Yes, tooth jewellery can generally be removed by a dentist, who will carefully remove the accessory and clean away any remaining bonding material. The tooth surface is then checked to ensure it is healthy. Avoid removing it at home by scraping, pulling or grinding, as this may damage the enamel or surrounding tissues.'
   }
 ];
 

@@ -217,27 +217,27 @@ const DAILY_HABITS = [
 // FAQs from PDF
 const FAQS = [
   {
-    q: 'What is a dental health camp?',
+    q: '1. What is a dental health camp?',
     a: 'A dental health camp is a community-based programme that may provide basic dental screening, oral health education and guidance on accessing further dental care.'
   },
   {
-    q: 'Who can attend a dental health camp?',
+    q: '2. Who can attend a dental health camp?',
     a: 'Depending on the programme, camps may be open to schoolchildren, adults, families, employees, older adults or specific community groups.'
   },
   {
-    q: 'Are treatments provided at every dental camp?',
+    q: '3. Are treatments provided at every dental camp?',
     a: 'Not necessarily. Some camps focus on screening and education, while others may offer selected preventive services or treatments if appropriate facilities and qualified professionals are available.'
   },
   {
-    q: 'Does a dental screening replace a regular dental check-up?',
+    q: '4. Does a dental screening replace a regular dental check-up?',
     a: 'No. Screening helps identify visible concerns and possible risks, but a full dental examination may be needed to confirm a diagnosis and plan treatment.'
   },
   {
-    q: 'What should participants bring?',
+    q: '5. What should participants bring?',
     a: 'Participants can bring relevant dental records, details of current medication and information about any ongoing dental concerns. Parents or guardians should accompany children when required.'
   },
   {
-    q: 'What happens if a dental problem is identified?',
+    q: '6. What happens if a dental problem is identified?',
     a: 'The dental team can explain the finding and recommend a follow-up dental appointment or specialist evaluation, depending on the concern.'
   }
 ];

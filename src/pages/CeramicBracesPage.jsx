@@ -294,32 +294,32 @@ const CARE_HABITS = [
 // 7 FAQs from PDF Page 4 & 5
 const FAQS = [
   {
-    q: 'Are ceramic braces completely invisible?',
-    a: 'No. Their tooth-coloured brackets blend with natural teeth, making them far less noticeable than metal braces, but the brackets and orthodontic wire can still be seen up close.'
+    q: '1. Are ceramic braces completely invisible?',
+    a: 'No. Their tooth-coloured brackets blend with natural teeth, making them less noticeable than metal braces, but the brackets and wire can still be seen.'
   },
   {
-    q: 'Do ceramic braces take longer than metal braces?',
-    a: 'Not necessarily. Treatment time depends mainly on the complexity of the alignment problem, the customized treatment plan, and how consistently appointments and instructions are followed. Most treatments finish within 10 to 18 months.'
+    q: '2. Do ceramic braces take longer than metal braces?',
+    a: 'Not necessarily. Treatment time depends mainly on the complexity of the alignment problem, the treatment plan and how consistently appointments and instructions are followed.'
   },
   {
-    q: 'Do ceramic braces stain?',
-    a: 'Ceramic brackets are generally stain-resistant and will not absorb colours from food or drinks. However, the clear elastic ties used with braces can discolour with curry, coffee, or tea. These ties are replaced with fresh, clean ones at every monthly appointment.'
+    q: '3. Do ceramic braces stain?',
+    a: 'Ceramic brackets are generally stain-resistant. However, elastic ties used with braces can discolour, particularly with certain foods and drinks. Good oral hygiene helps maintain their appearance.'
   },
   {
-    q: 'Are ceramic braces painful?',
-    a: 'Placement is completely painless. You may experience pressure, tenderness, or mild soreness for 2 to 4 days after initial fitting and routine adjustments as teeth begin shifting. This is temporary and can be easily managed with soft foods and orthodontist-recommended relief.'
+    q: '4. Are ceramic braces painful?',
+    a: 'You may experience pressure, tenderness or mild soreness after fitting and adjustments. This usually improves over time.'
   },
   {
-    q: 'Can adults get ceramic braces?',
-    a: 'Yes, absolutely. Adults are great candidates for ceramic braces if their teeth and gums are healthy enough for orthodontic movement. Many working professionals and university students choose ceramic braces for their discreet appearance.'
+    q: '5. Can adults get ceramic braces?',
+    a: 'Yes. Adults may be suitable candidates if their teeth and gums are healthy enough for orthodontic treatment. An assessment is needed to determine suitability.'
   },
   {
-    q: 'Can ceramic braces correct gaps and crowded teeth?',
-    a: 'Yes. Ceramic braces treat many spacing and crowding problems, as well as selected overbites, underbites, and rotated teeth. The exact suitability depends on your individual dental anatomy.'
+    q: '6. Can ceramic braces correct gaps and crowded teeth?',
+    a: 'They can treat many spacing and crowding problems, as well as selected bite irregularities. The exact suitability depends on the individual case.'
   },
   {
-    q: 'How long will I need to wear ceramic braces?',
-    a: 'Treatment typically ranges from 10 to 18 months, though mild cases may take less time and complex jaw irregularities may take up to 2 years. Your orthodontist will provide a realistic timeline after examining your digital scans.'
+    q: '7. How long will I need to wear ceramic braces?',
+    a: 'Treatment may take several months to a few years, depending on the complexity of the case. Your orthodontist can provide a more realistic estimate after an examination.'
   }
 ];
 

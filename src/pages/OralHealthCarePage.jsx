@@ -214,32 +214,32 @@ const PROFESSIONAL_CARE_STEPS = [
 // 7 FAQs from PDF
 const FAQS = [
   {
-    q: 'How many times should I brush my teeth each day?',
-    a: 'Brush twice daily with fluoride toothpaste. Take care to clean all tooth surfaces gently and follow your dentist\'s advice if you have specific oral health concerns.'
+    q: '1. How many times should I brush my teeth each day?',
+    a: "Brush twice daily with fluoride toothpaste. Take care to clean all tooth surfaces gently and follow your dentist's advice if you have specific oral health concerns."
   },
   {
-    q: 'Is brushing enough to keep my mouth healthy?',
-    a: 'Brushing is essential, but cleaning between your teeth, maintaining a balanced diet and attending regular dental examinations are also important.'
+    q: '2. Is brushing enough to keep my mouth healthy?',
+    a: 'Brushing is essential, but cleaning between your teeth, maintaining a balanced diet and attending dental examinations are also important.'
   },
   {
-    q: 'Why do my gums bleed when I brush?',
-    a: 'Bleeding can be a sign of gum inflammation (gingivitis), although other causes are possible. Arrange a dental examination if it continues rather than avoiding the affected area when cleaning.'
+    q: '3. Why do my gums bleed when I brush?',
+    a: 'Bleeding can be a sign of gum inflammation, although other causes are possible. Arrange a dental examination if it continues rather than avoiding the affected area when cleaning.'
   },
   {
-    q: 'Does everyone need professional dental cleaning?',
+    q: '4. Does everyone need professional dental cleaning?',
     a: 'Not necessarily at the same frequency. Your dentist can determine whether cleaning is needed based on plaque and tartar accumulation and the condition of your gums.'
   },
   {
-    q: 'How can I protect my child\'s teeth?',
+    q: "5. How can I protect my child's teeth?",
     a: 'Encourage twice-daily brushing with age-appropriate fluoride toothpaste, supervise brushing when needed, limit frequent sugary foods and drinks, and arrange dental visits as recommended.'
   },
   {
-    q: 'Can poor oral health affect general health?',
-    a: 'Oral diseases can affect eating, speaking, comfort and quality of life. Some oral conditions are also associated with broader health concerns, so persistent symptoms deserve appropriate medical and dental attention.'
+    q: '6. Can poor oral health affect general health?',
+    a: 'Oral diseases can affect eating, speaking, comfort and quality of life. Some oral conditions are also associated with broader health concerns, so persistent symptoms deserve appropriate attention.'
   },
   {
-    q: 'When should I book an oral health appointment?',
-    a: 'Arrange a visit if you have tooth pain, bleeding gums, persistent sensitivity, recurring ulcers or other unexplained changes. Regular preventive visits are also valuable even when you have no noticeable symptoms.'
+    q: '7. When should I book an oral health appointment?',
+    a: 'Arrange a visit if you have tooth pain, bleeding gums, persistent sensitivity, recurring ulcers or other unexplained changes. Regular preventive visits are also valuable when you have no symptoms.'
   }
 ];
 

@@ -154,23 +154,28 @@ const REMOTE_FEATURES = [
 
 const FAQS = [
   {
-    q: 'What makes Jerushaligne different from brands like Invisalign or Toothsi?',
-    a: 'Most aligner brands require sending scans to third-party providers, causing 3 to 4 weeks of waiting time and high markup fees. Jerushaligne is manufactured directly in our own digital dental lab. With just a digital impression, your aligners are ready in just 2 days at up to 50% lower costs.'
+    q: '1. What makes Jerushaligne different from brands like Invisalign or Toothsi?',
+    a: 'Most aligner brands require sending scans to third-party providers, causing 3 to 4 weeks of waiting time and high markup fees. Jerushaligne is manufactured in our own digital dental lab. With just a digital impression, your aligners are ready in just 2 days at up to 50% lower costs.'
   },
   {
-    q: 'How fast can I get my Jerushaligne clear aligners after my scan?',
-    a: 'Thanks to our in-house 3D printing and CAD/CAM setup, your aligners are manufactured and ready for fitting in just 2 days following your initial 3D digital impression.'
+    q: '2. How fast can I get my Jerushaligne clear aligners after my scan?',
+    a: 'Thanks to our in-house 3D printing and CAD/CAM setup, your aligners are manufactured and ready for fitting in just 2 days following your digital impression.'
   },
   {
-    q: 'Where can I learn more about Jerushaligne?',
-    a: 'You can explore detailed treatment info, view patient transformation galleries, and request virtual consultations directly on our dedicated brand website: www.jerushaligne.com.'
+    q: '3. Where can I learn more about Jerushaligne?',
+    a: (
+      <>
+        You can explore detailed treatment info, view patient transformation galleries and request virtual consultations directly on our dedicated website:{" "}
+        <a href="https://www.jerushaligne.com" target="_blank" rel="noopener noreferrer" className="text-brandBlue font-semibold underline hover:text-brandSky">www.jerushaligne.com</a>.
+      </>
+    )
   },
   {
-    q: 'How many aligner sets have been manufactured at Jerush Dentofacial?',
+    q: '4. How many aligner sets have been manufactured at Jerush Dentofacial?',
     a: 'Our in-house dental laboratory has successfully crafted over 5,000+ custom Jerushaligne sets for patients seeking rapid, invisible tooth alignment.'
   },
   {
-    q: 'How many hours a day should I wear my Jerushaligne trays?',
+    q: '5. How many hours a day should I wear my Jerushaligne trays?',
     a: 'To achieve optimal results in the predicted timeframe, you should wear your Jerushaligne trays for 20 to 22 hours per day, removing them only while eating, drinking hot/colored beverages, and brushing or flossing.'
   }
 ];

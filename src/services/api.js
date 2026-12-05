@@ -1,5 +1,43 @@
 const API_BASE = '/api';
 
+async function parseApiResponse(res) {
+  const contentType = res.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+
+  if (!res.ok) {
+    const errorBody = isJson ? await res.json().catch(() => ({})) : {};
+    const err = new Error(errorBody.message || `API request failed (${res.status})`);
+    err.status = res.status;
+    err.isApiError = isJson;
+    throw err;
+  }
+
+  if (!isJson) {
+    // Non-JSON (e.g. Vite SPA HTML fallback in pure frontend dev without PHP)
+    const err = new Error('API endpoint did not return JSON');
+    err.status = 502;
+    err.isApiError = false;
+    throw err;
+  }
+
+  const text = await res.text();
+  if (!text || !text.trim()) {
+    const err = new Error('Empty JSON response from server');
+    err.status = 502;
+    err.isApiError = true;
+    throw err;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch (parseErr) {
+    const err = new Error('Malformed JSON response from server');
+    err.status = 502;
+    err.isApiError = true;
+    throw err;
+  }
+}
+
 export const apiClient = {
   get: async (url) => {
     const token = localStorage.getItem('jerush_admin_token');
@@ -9,11 +47,7 @@ export const apiClient = {
       headers['X-Admin-Token'] = token;
     }
     const res = await fetch(`${API_BASE}${url}`, { headers });
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(error.message || 'API request failed');
-    }
-    return res.json();
+    return parseApiResponse(res);
   },
 
   post: async (url, data) => {
@@ -30,11 +64,22 @@ export const apiClient = {
       headers,
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(error.message || 'API request failed');
+    return parseApiResponse(res);
+  },
+
+  postForm: async (url, formData) => {
+    const token = localStorage.getItem('jerush_admin_token');
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+      headers['X-Admin-Token'] = token;
     }
-    return res.json();
+    const res = await fetch(`${API_BASE}${url}`, {
+      method: 'POST',
+      headers,
+      body: formData
+    });
+    return parseApiResponse(res);
   },
 
   put: async (url, data) => {
@@ -51,11 +96,7 @@ export const apiClient = {
       headers,
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(error.message || 'API request failed');
-    }
-    return res.json();
+    return parseApiResponse(res);
   },
 
   delete: async (url) => {
@@ -69,10 +110,6 @@ export const apiClient = {
       method: 'DELETE',
       headers
     });
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(error.message || 'API request failed');
-    }
-    return res.json();
+    return parseApiResponse(res);
   }
 };

@@ -13,13 +13,19 @@ export default function PageBreadcrumbHero({ title, breadcrumbs = [] }) {
     return true;
   });
 
+  const resolvedTitle =
+    title ||
+    normalizedCrumbs.find((c) => c.active)?.label ||
+    normalizedCrumbs[normalizedCrumbs.length - 1]?.label ||
+    '';
+
   const handleLinkClick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const shareLinks = {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`,
-    twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(title)}`,
+    twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(resolvedTitle)}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`,
     instagram: 'https://www.instagram.com/jerush_dentoface/'
   };
@@ -32,23 +38,26 @@ export default function PageBreadcrumbHero({ title, breadcrumbs = [] }) {
           <li className="jerush-breadcrumb-item">
             <Link to="/" onClick={handleLinkClick}>Home</Link>
           </li>
-          {normalizedCrumbs.map((crumb, idx) => (
-            <React.Fragment key={idx}>
-              <li className="jerush-breadcrumb-separator">/</li>
-              <li className={`jerush-breadcrumb-item ${crumb.active ? 'active' : ''}`}>
-                {crumb.path ? (
-                  <Link to={crumb.path} onClick={handleLinkClick}>{crumb.label}</Link>
-                ) : (
-                  <span>{crumb.label}</span>
-                )}
-              </li>
-            </React.Fragment>
-          ))}
+          {normalizedCrumbs.map((crumb, idx) => {
+            const target = crumb.path || crumb.href;
+            return (
+              <React.Fragment key={idx}>
+                <li className="jerush-breadcrumb-separator">/</li>
+                <li className={`jerush-breadcrumb-item ${crumb.active ? 'active' : ''}`}>
+                  {target ? (
+                    <Link to={target} onClick={handleLinkClick}>{crumb.label}</Link>
+                  ) : (
+                    <span>{crumb.label}</span>
+                  )}
+                </li>
+              </React.Fragment>
+            );
+          })}
         </ul>
 
         {/* Title + Share row */}
         <div className="jerush-breadcrumb-title-row">
-          <h1 className="jerush-contact-hero-title">{title}</h1>
+          <h1 className="jerush-contact-hero-title">{resolvedTitle}</h1>
           <div className="jerush-share-via">
             <span className="jerush-share-label">Share Via:</span>
             <div className="jerush-share-icons">

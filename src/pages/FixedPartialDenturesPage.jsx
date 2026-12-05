@@ -233,27 +233,27 @@ const BEFORE_AFTER_CASES = [
 const FAQS = [
   {
     q: 'Is a dental crown the same as a bridge?',
-    a: 'No. A crown covers and strengthens an existing natural tooth that is damaged or weakened, while a bridge replaces one or more missing teeth by anchoring an artificial tooth (pontic) to adjacent supporting teeth or dental implants.'
+    a: 'No. A crown covers an existing tooth, while a bridge replaces a missing tooth or teeth using supporting structures.'
   },
   {
     q: 'Are crowns and bridges permanently fixed?',
-    a: 'Yes. Both dental crowns and fixed bridges are bonded securely to your teeth using high-strength dental cements. They remain firmly in place during everyday eating, speaking, and brushing, and are not removed by the patient.'
+    a: 'They are designed to remain in place during everyday use and are not normally removed by the patient.'
   },
   {
     q: 'Does getting a crown or bridge hurt?',
-    a: 'No. The tooth preparation procedure is performed under gentle local anaesthesia, ensuring complete comfort. Some mild temporary sensitivity or gum tenderness can occur for a few days afterward, which resolves smoothly.'
+    a: 'The procedure is performed with appropriate pain control. Some temporary sensitivity or gum tenderness may occur afterward.'
   },
   {
     q: 'How long do crowns and bridges last?',
-    a: 'Their lifespan typically ranges from 10 to 15+ years with diligent oral hygiene, regular flossing, balanced bite habits, and routine dental check-ups. High-grade materials like Monolithic Zirconia offer exceptional long-term fracture resistance.'
+    a: 'Their lifespan varies with the material, oral hygiene, bite and daily habits. Regular dental check-ups help monitor their condition.'
   },
   {
     q: 'Can a bridge replace multiple missing teeth?',
-    a: 'Yes, in suitable clinical situations, a fixed bridge can replace several missing teeth. Your prosthodontist evaluates the span length, the bone support of adjacent anchor teeth, and bite forces to determine if a bridge or dental implants offer the best long-term prognosis.'
+    a: 'In suitable cases, a bridge can replace more than one missing tooth. The number of teeth and the strength of the supporting structures determine whether it is appropriate.'
   },
   {
     q: 'How do I care for crowns and bridges?',
-    a: 'Brush twice daily with a soft toothbrush, clean between teeth and underneath the artificial bridge pontic using specialized superfloss, interdental brushes, or water flossers, avoid biting excessively hard objects, and visit your dentist for bi-annual check-ups and professional cleanings.'
+    a: 'Brush twice daily, clean between the teeth and under the bridge as instructed, and attend regular dental reviews.'
   }
 ];
 
@@ -318,6 +318,7 @@ export default function FixedPartialDenturesPage() {
     <div className="bg-slate-50 min-h-screen text-slate-800 selection:bg-brandSky selection:text-white">
       {/* ─── Breadcrumb ─── */}
       <PageBreadcrumbHero
+        title="Fixed Partial Dentures"
         breadcrumbs={[
           { label: 'Dental Care', path: '/dental-care' },
           { label: 'Prosthodontic Care', path: '/dental-care/prosthodontic-care' },
