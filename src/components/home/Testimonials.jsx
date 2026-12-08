@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { Play, Star, X } from 'lucide-react';
 
 const ROW_1_CARDS = [
@@ -442,7 +443,13 @@ export default function Testimonials({ reviews = [] }) {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-12 px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl mx-auto text-center mb-12 px-6"
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
@@ -452,7 +459,7 @@ export default function Testimonials({ reviews = [] }) {
               Patient Voices
             </span>
           </div>
-          <h2 className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2">
+          <h2 style={{ lineHeight: 1.4 }} className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2 leading-[1.4]">
             Stories of Smiles{' '}
             <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent font-extrabold">
               Voices of Healing
@@ -461,10 +468,16 @@ export default function Testimonials({ reviews = [] }) {
           <p className="text-secondary text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed">
             Read and watch how <span className="text-brandSky font-bold">they shared their experience</span> and the <span className="text-brandSky font-bold">real human touch</span> they received through clinical transformations and recovery testimonials.
           </p>
-        </div>
+        </motion.div>
 
         {/* Infinite Scrolling Marquee Container (pauses automatically when scrolled offscreen) */}
-        <div className={`space-y-6 overflow-hidden py-4 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
+          transition={{ duration: 1.0, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className={`space-y-6 overflow-hidden py-4 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}
+        >
           {/* Row 1: Right to Left */}
           <div className="marquee-row-1 relative flex overflow-hidden">
             <div className="animate-marquee-left flex gap-6 pr-6">
@@ -480,7 +493,7 @@ export default function Testimonials({ reviews = [] }) {
               {mergedRow2Cards.map((card) => renderCard(card, 'dup'))} {/* Double rendering for loop */}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Video Modal Player (YouTube) */}

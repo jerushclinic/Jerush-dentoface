@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS `doctors` (
   `image` MEDIUMTEXT DEFAULT NULL,
   `fallback_img` VARCHAR(255) DEFAULT NULL,
   `specialties` TEXT NOT NULL, -- JSON array of strings
+  `centres` TEXT DEFAULT NULL, -- JSON array of regional centre IDs (thuckalay, chennai, trichy, dubai)
   `bio` TEXT NOT NULL,
   `schedule` VARCHAR(255) DEFAULT NULL,
   `facebook` VARCHAR(255) DEFAULT NULL,
@@ -332,14 +333,38 @@ CREATE TABLE IF NOT EXISTS `gallery_event_photos` (
   CONSTRAINT `fk_gallery_event` FOREIGN KEY (`event_id`) REFERENCES `gallery_events`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 14. GENERAL SHOWCASE GALLERY TABLE
-CREATE TABLE IF NOT EXISTS `gallery_showcase` (
+-- 14. ADVANCED TECHNOLOGIES GALLERY TABLE
+CREATE TABLE IF NOT EXISTS `technology_gallery` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `url` MEDIUMTEXT NOT NULL,
+  `image_url` MEDIUMTEXT NOT NULL,
+  `unit` VARCHAR(100) NOT NULL DEFAULT 'dental-unit', -- 'dental-unit', 'cosmetic-unit', 'body-contouring-unit'
   `caption` VARCHAR(255) DEFAULT '',
-  `category` VARCHAR(100) DEFAULT 'clinic',
-  `type` VARCHAR(50) DEFAULT 'photo',
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  `is_home_cover` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_technology_unit` (`unit`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 15. HOMEPAGE TREATMENTS SHOWCASE TABLE (Advanced Dental & Cosmetic Treatments carousel)
+CREATE TABLE IF NOT EXISTS `homepage_treatments` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `slug` VARCHAR(160) DEFAULT '',
+  `category` VARCHAR(50) NOT NULL DEFAULT 'cosmetic', -- 'cosmetic', 'dental', 'hair', 'body'
+  `title` VARCHAR(255) NOT NULL,
+  `subtitle` VARCHAR(255) DEFAULT '',
+  `image` MEDIUMTEXT DEFAULT NULL,
+  `path` VARCHAR(255) DEFAULT '/treatments',
+  `tag` VARCHAR(120) DEFAULT '',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_home_treat_cat_order` (`category`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `homepage_treatments_meta` (
+  `id` TINYINT PRIMARY KEY,
+  `initialized` TINYINT(1) NOT NULL DEFAULT 0,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

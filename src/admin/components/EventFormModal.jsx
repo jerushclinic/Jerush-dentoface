@@ -240,7 +240,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
     setLoadingExisting(true);
     setLoadPhotosError('');
 
-    galleryService.getEventById(eventId)
+    galleryService.getEventById(eventId, { includeDrafts: true })
       .then((data) => {
         if (cancelled || !data) return;
         if (Array.isArray(data.photos)) {
@@ -284,12 +284,13 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
 
       if (event && event.id) {
         const initialCover = event.cover_image ? normalizeImageUrl(event.cover_image) : '';
+        const initialStatus = String(event.status || 'published').trim().toLowerCase() === 'draft' ? 'draft' : 'published';
         setForm({
           title: event.title || '',
           event_date: event.event_date || '',
           description: event.description || '',
           cover_image: initialCover,
-          status: event.status || 'published'
+          status: initialStatus
         });
         setExistingPhotos(Array.isArray(event.photos) ? event.photos : []);
         cleanup = loadExistingPhotos(event.id);

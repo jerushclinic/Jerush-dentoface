@@ -41,12 +41,15 @@ async function parseApiResponse(res) {
 export const apiClient = {
   get: async (url) => {
     const token = localStorage.getItem('jerush_admin_token');
-    const headers = {};
+    const headers = {
+      'Cache-Control': 'no-cache',
+      'Pragma': 'no-cache'
+    };
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
       headers['X-Admin-Token'] = token;
     }
-    const res = await fetch(`${API_BASE}${url}`, { headers });
+    const res = await fetch(`${API_BASE}${url}`, { headers, cache: 'no-store' });
     return parseApiResponse(res);
   },
 
@@ -62,6 +65,7 @@ export const apiClient = {
     const res = await fetch(`${API_BASE}${url}`, {
       method: 'POST',
       headers,
+      cache: 'no-store',
       body: JSON.stringify(data)
     });
     return parseApiResponse(res);
@@ -77,6 +81,7 @@ export const apiClient = {
     const res = await fetch(`${API_BASE}${url}`, {
       method: 'POST',
       headers,
+      cache: 'no-store',
       body: formData
     });
     return parseApiResponse(res);
@@ -94,6 +99,7 @@ export const apiClient = {
     const res = await fetch(`${API_BASE}${url}`, {
       method: 'PUT',
       headers,
+      cache: 'no-store',
       body: JSON.stringify(data)
     });
     return parseApiResponse(res);
@@ -108,7 +114,8 @@ export const apiClient = {
     }
     const res = await fetch(`${API_BASE}${url}`, {
       method: 'DELETE',
-      headers
+      headers,
+      cache: 'no-store'
     });
     return parseApiResponse(res);
   }

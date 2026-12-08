@@ -1,5 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const REVEAL_VIEWPORT = { once: true, amount: 'some', margin: '0px 0px -85px 0px' };
 
 export default function WelcomeSection() {
   const navigate = useNavigate();
@@ -10,7 +14,7 @@ export default function WelcomeSection() {
   };
 
   return (
-    <section id="jerush-about-welcome" className="w-full py-16 lg:py-20 bg-slate-50 font-body relative overflow-hidden text-left">
+    <section id="jerush-about-welcome" className="w-full py-10 sm:py-16 lg:py-20 bg-slate-50 font-body relative overflow-hidden text-left">
       {/* Decorative Background Elements (zero-blur radial gradients) */}
       <div
         className="absolute -top-20 -right-40 w-[440px] h-[440px] rounded-full pointer-events-none"
@@ -22,17 +26,23 @@ export default function WelcomeSection() {
       />
       <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:30px_30px]"></div>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-center">
           {/* Left Column: Stylized Doctor Image */}
-          <div className="lg:col-span-5 relative flex justify-center">
+          <motion.div
+            initial={{ opacity: 0, x: -18, scale: 0.988 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.98, ease: SMOOTH_EASE }}
+            className="lg:col-span-5 relative flex justify-center"
+          >
             <div
               className="absolute -inset-6 rounded-[3rem] opacity-75 pointer-events-none"
               style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.12) 0%, transparent 72%)' }}
             />
 
-            <div className="relative w-full max-w-md min-h-[560px] rounded-[2rem] lg:rounded-tl-[80px] lg:rounded-br-[80px] overflow-hidden shadow-2xl border border-slate-100 bg-white p-3 group">
-              <div className="w-full h-full rounded-[1.5rem] lg:rounded-tl-[70px] lg:rounded-br-[70px] overflow-hidden relative">
+            <div className="relative w-full max-w-[360px] sm:max-w-md aspect-square lg:aspect-auto lg:h-[560px] rounded-[2rem] lg:rounded-tl-[80px] lg:rounded-br-[80px] overflow-hidden shadow-2xl border border-slate-100 bg-white p-2.5 sm:p-3 flex group">
+              <div className="w-full h-full flex-1 rounded-[1.5rem] lg:rounded-tl-[70px] lg:rounded-br-[70px] overflow-hidden relative">
                 <img
                   src="/images/dr-bladbin-binila.webp"
                   alt="Dr. Bladbin & Dr. Binila - Directors"
@@ -43,46 +53,69 @@ export default function WelcomeSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-40"></div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Welcome Texts and Interactive Timeline */}
-          <div className="lg:col-span-7 text-left space-y-6 lg:pl-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10">
-              <span className="w-2 h-2 rounded-full bg-brandSky relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-brandSky"></span>
-              </span>
-              <span className="text-[10px] font-bold text-brandBlue uppercase tracking-wider font-headline">
-                About Jerush
-              </span>
-            </div>
+          <div className="lg:col-span-7 text-left space-y-5 sm:space-y-6 lg:pl-4">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={{ duration: 0.92, delay: 0.14, ease: SMOOTH_EASE }}
+              className="space-y-5 sm:space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10">
+                <span className="w-2 h-2 rounded-full bg-brandSky relative">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-brandSky"></span>
+                </span>
+                <span className="text-[10px] font-bold text-brandBlue uppercase tracking-wider font-headline">
+                  About Jerush
+                </span>
+              </div>
 
-            <h2 className="font-headline font-extrabold text-3xl sm:text-4xl lg:text-5xl text-primary leading-tight">
-              Excellence in{' '}
-              <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
-                Dentistry, Skin & Facial Aesthetics
-              </span>
-            </h2>
+              <h2
+                style={{ lineHeight: 1.4 }}
+                className="font-headline font-extrabold text-3xl sm:text-4xl lg:text-5xl text-primary leading-[1.4]"
+              >
+                Excellence in{' '}
+                <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+                  Dentistry, Skin & Facial Aesthetics
+                </span>
+              </h2>
 
-            <div className="border-l-4 border-brandSky pl-4 py-1.5">
-              <p className="text-base sm:text-lg font-bold text-slate-700 font-headline leading-snug">
-                Jerush Dentoface: Transforming Dental & Cosmetic Care Since 2002
+              <div className="border-l-4 border-brandSky pl-4 py-1.5">
+                <p className="text-base sm:text-lg font-bold text-slate-700 font-headline leading-snug">
+                  Jerush Dentoface: Transforming Dental & Cosmetic Care Since 2002
+                </p>
+              </div>
+
+              <p className="text-secondary text-sm sm:text-base leading-relaxed max-w-2xl">
+                Jerush Dentofacial & Cosmetic Laser Centre was established in 2002 with a mission to revolutionize dental care and cosmetic treatments. From the very beginning, we have been at the forefront of innovation, combining advanced technology with a patient-centric approach to deliver exceptional healthcare services.
               </p>
-            </div>
-
-            <p className="text-secondary text-sm sm:text-base leading-relaxed max-w-2xl">
-              Jerush Dentofacial & Cosmetic Laser Centre was established in 2002 with a mission to revolutionize dental care and cosmetic treatments. From the very beginning, we have been at the forefront of innovation, combining advanced technology with a patient-centric approach to deliver exceptional healthcare services.
-            </p>
+            </motion.div>
 
             {/* Key Milestones Interactive Vertical Timeline */}
             <div className="space-y-6 pt-4 text-left">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-headline">
+              <motion.h4
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={REVEAL_VIEWPORT}
+                transition={{ duration: 0.78, delay: 0.22, ease: SMOOTH_EASE }}
+                className="text-xs font-bold uppercase tracking-wider text-slate-400 font-headline"
+              >
                 Key Milestones in Our Journey
-              </h4>
+              </motion.h4>
 
               <div className="relative border-l-2 border-slate-100 pl-6 space-y-8">
                 {/* Timeline Step 1 */}
-                <div className="relative group/timeline-item">
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={{ duration: 0.82, delay: 0.26, ease: SMOOTH_EASE }}
+                  className="relative group/timeline-item"
+                >
                   <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-white border-2 border-brandBlue flex items-center justify-center transition-all duration-300 group-hover/timeline-item:border-brandSky group-hover/timeline-item:scale-125 shadow-sm">
                     <div className="w-1.5 h-1.5 rounded-full bg-brandBlue transition-all duration-300 group-hover/timeline-item:bg-brandSky"></div>
                   </div>
@@ -95,10 +128,16 @@ export default function WelcomeSection() {
                   <p className="text-secondary text-xs sm:text-sm mt-1.5 max-w-xl leading-relaxed">
                     Established with a vision to integrate world-class facial aesthetics, cosmetic laser dermatology, and precision dental diagnostics under one roof.
                   </p>
-                </div>
+                </motion.div>
 
                 {/* Timeline Step 2 */}
-                <div className="relative group/timeline-item">
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={{ duration: 0.82, delay: 0.4, ease: SMOOTH_EASE }}
+                  className="relative group/timeline-item"
+                >
                   <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-white border-2 border-brandBlue flex items-center justify-center transition-all duration-300 group-hover/timeline-item:border-brandSky group-hover/timeline-item:scale-125 shadow-sm">
                     <div className="w-1.5 h-1.5 rounded-full bg-brandBlue transition-all duration-300 group-hover/timeline-item:bg-brandSky"></div>
                   </div>
@@ -111,10 +150,16 @@ export default function WelcomeSection() {
                   <p className="text-secondary text-xs sm:text-sm mt-1.5 max-w-xl leading-relaxed">
                     To meet the growing demand for high-quality dental care, we expanded our facility, adding 10 new advanced dental care units and expanding laboratory services.
                   </p>
-                </div>
+                </motion.div>
 
                 {/* Timeline Step 3 */}
-                <div className="relative group/timeline-item">
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={{ duration: 0.82, delay: 0.54, ease: SMOOTH_EASE }}
+                  className="relative group/timeline-item"
+                >
                   <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-white border-2 border-brandBlue flex items-center justify-center transition-all duration-300 group-hover/timeline-item:border-brandSky group-hover/timeline-item:scale-125 shadow-sm">
                     <div className="w-1.5 h-1.5 rounded-full bg-brandBlue transition-all duration-300 group-hover/timeline-item:bg-brandSky"></div>
                   </div>
@@ -127,12 +172,18 @@ export default function WelcomeSection() {
                   <p className="text-secondary text-xs sm:text-sm mt-1.5 max-w-xl leading-relaxed">
                     Expanding regional presence with state-of-the-art diagnostic facilities and international medical liaison services, serving over 100,000+ smiling patients globally.
                   </p>
-                </div>
+                </motion.div>
               </div>
             </div>
 
             {/* CTA button */}
-            <div className="pt-6">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={{ duration: 0.82, delay: 0.58, ease: SMOOTH_EASE }}
+              className="pt-6"
+            >
               <a
                 href="#"
                 onClick={handleReadMoreClick}
@@ -144,9 +195,9 @@ export default function WelcomeSection() {
                   <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
                   </svg>
-                </span>
-              </a>
-            </div>
+                  </span>
+                </a>
+            </motion.div>
           </div>
         </div>
       </div>

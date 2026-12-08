@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { doctorService } from '../../services/doctorService';
 import DoctorProfileModal from '../common/DoctorProfileModal';
 import DoctorCard from '../common/DoctorCard';
@@ -94,42 +95,57 @@ export default function DoctorsTeam({ doctors }) {
   const handleMouseLeave = () => { isPausedRef.current = false; };
 
   return (
-    <section ref={sectionRef} id="jerush-doctors" className="w-full py-16 lg:py-20 bg-white font-body relative overflow-hidden text-left">
+    <section ref={sectionRef} id="jerush-doctors" className="w-full py-20 sm:py-24 lg:py-28 bg-white font-body relative overflow-hidden text-left">
 
       {/* Decorative gradients (zero-blur radial gradient) */}
       <div
-        className="absolute -top-20 -left-20 w-[380px] h-[380px] rounded-full pointer-events-none"
+        className="absolute -top-20 -left-20 w-[520px] h-[520px] rounded-full pointer-events-none"
         style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-[1440px] xl:max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
         {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 mb-3.5 shadow-xs">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl mx-auto text-center mb-8 sm:mb-10"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 mb-4 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-brandSky"></span>
             </span>
-            <span className="text-[10px] sm:text-[11px] font-bold text-brandBlue uppercase tracking-wider font-headline">
+            <span className="text-[11px] font-bold text-brandBlue uppercase tracking-wider font-headline">
               Our Specialists
             </span>
           </div>
-          <h2 className="font-headline font-extrabold text-2xl sm:text-3xl lg:text-4xl text-slate-900 leading-tight tracking-tight">
+          <h2
+            style={{ lineHeight: 1.4 }}
+            className="font-headline font-extrabold text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] text-slate-900 leading-[1.4] tracking-tight"
+          >
             Meet Our{' '}
-            <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-brandBlue via-[#1479BD] to-brandSky bg-clip-text text-transparent">
               Specialized Medical Team
             </span>
           </h2>
-          <p className="text-secondary text-xs sm:text-sm md:text-base mt-2.5 sm:mt-3 leading-relaxed font-normal text-slate-600 max-w-2xl mx-auto">
+          <p className="text-secondary text-sm sm:text-base lg:text-[17px] mt-3.5 leading-relaxed font-medium max-w-2xl mx-auto">
             Consult with our certified surgeons, orthodontists and aesthetic dermatologists for personalized diagnostics.
           </p>
-        </div>
+        </motion.div>
 
         {/* Carousel Control Bar — at the top of the card on the right side */}
-        <div className="flex justify-end items-center gap-2.5 mb-3 sm:mb-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
+          transition={{ duration: 1.0, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        >
+        <div className="flex justify-end items-center gap-3 mb-4 sm:mb-5">
           <button
             onClick={scrollPrev}
-            className="w-10 h-10 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:border-brandBlue hover:text-brandBlue hover:bg-slate-50 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer"
+            className="w-11 h-11 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:border-brandBlue hover:text-brandBlue hover:bg-slate-50 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer"
             aria-label="Previous specialist"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -138,7 +154,7 @@ export default function DoctorsTeam({ doctors }) {
           </button>
           <button
             onClick={scrollNext}
-            className="w-10 h-10 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:border-brandBlue hover:text-brandBlue hover:bg-slate-50 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer"
+            className="w-11 h-11 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:border-brandBlue hover:text-brandBlue hover:bg-slate-50 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer"
             aria-label="Next specialist"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -154,7 +170,7 @@ export default function DoctorsTeam({ doctors }) {
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleMouseEnter}
           onTouchEnd={handleMouseLeave}
-          className="flex gap-4 sm:gap-6 overflow-x-auto pt-2 pb-8 px-0 sm:px-1 scroll-smooth snap-x snap-mandatory scrollbar-hide"
+          className="flex gap-4 sm:gap-6 lg:gap-7 xl:gap-8 overflow-x-auto pt-2 pb-8 px-0 sm:px-1 scroll-smooth snap-x snap-mandatory scrollbar-hide"
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
@@ -165,11 +181,13 @@ export default function DoctorsTeam({ doctors }) {
             <DoctorCard
               key={doc.id}
               doctor={doc}
+              size="lg"
               onClick={() => setSelectedDoctor(doc)}
-              className="shrink-0 w-full min-w-full sm:min-w-0 sm:w-[280px] md:w-[calc((100%-24px)/2)] lg:w-[calc((100%-72px)/4)] snap-start"
+              className="shrink-0 w-full min-w-full sm:min-w-0 sm:w-[300px] md:w-[calc((100%-24px)/2)] lg:w-[calc((100%-84px)/4)] xl:w-[calc((100%-96px)/4)] snap-start"
             />
           ))}
         </div>
+        </motion.div>
       </div>
 
       {/* Doctor Profile Modal */}

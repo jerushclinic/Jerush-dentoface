@@ -1,18 +1,5 @@
 export const upcomingEvents = [
   {
-    id: 'onam-celebration',
-    tabLabel: 'Onam Festivities',
-    title: 'Grand Onam Celebrations',
-    tagline: 'Tradition woven with warmth, flowers, and togetherness',
-    category: 'Cultural Heritage',
-    date: 'September 05, 2025',
-    location: 'Jerush Main Campus, Thuckalay',
-    coverImage: '/images/events/onam-2025/pookolam-by-doctors.webp',
-    galleryEventId: 11,
-    description:
-      'In traditional attire, our dental surgeons, cosmetic specialists, and care coordinators came together around intricate floral Pookalam artistry—celebrating the spirit of harmony that defines patient life at Jerush.'
-  },
-  {
     id: 'anniversary-24',
     tabLabel: '24th Anniversary',
     title: '24th Anniversary Milestone',
@@ -21,7 +8,7 @@ export const upcomingEvents = [
     date: 'September 05, 2026',
     location: 'Jerush Dentofacial & Cosmetic Laser Centre, Thuckalay',
     coverImage: '/images/events/jerushaligne-opening-event/jerush-doctors-ceo.webp',
-    galleryEventId: 8,
+    galleryEventId: null,
     description:
       'Commemorating more than two decades of ethical dentistry, facial surgery, and cosmetic laser care across four Regional Centres in Tamil Nadu and UAE—shaped by the trust of over 100,000 patients.'
   },

@@ -75,7 +75,13 @@ export default function ChairmansDesk() {
 
       <div className="max-w-7xl mx-auto px-6 relative z-10 space-y-24">
         {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl mx-auto text-center mb-16"
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
@@ -85,7 +91,7 @@ export default function ChairmansDesk() {
               Leadership
             </span>
           </div>
-          <h2 className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2">
+          <h2 style={{ lineHeight: 1.4 }} className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2 leading-[1.4]">
             Meet Our{' '}
             <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
               Founders & Directors
@@ -94,12 +100,18 @@ export default function ChairmansDesk() {
           <p className="text-secondary text-sm sm:text-base mt-4 leading-relaxed">
             The visionary clinical leadership driving South India's premier dental and facial aesthetic groups.
           </p>
-        </div>
+        </motion.div>
 
         {/* Doctor 1: Dr. A. Bladbin */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left: Image Column */}
-          <div className="lg:col-span-5 relative flex justify-center">
+          <motion.div
+            initial={{ opacity: 0, x: -18, scale: 0.988 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 relative flex justify-center"
+          >
             <div
               className="absolute -inset-6 rounded-3xl opacity-75 pointer-events-none"
               style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.11) 0%, transparent 70%)' }}
@@ -119,10 +131,16 @@ export default function ChairmansDesk() {
                 />
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Content Column */}
-          <div className="lg:col-span-7 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, x: 18 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+            transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 space-y-6"
+          >
             <div className="space-y-1">
               <span className="text-xs font-bold text-brandSky uppercase tracking-widest leading-none block">
                 Founder & Chairman: Jerush Groups
@@ -190,13 +208,19 @@ export default function ChairmansDesk() {
                 Book with Doctor
               </a>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Doctor 2: Dr. C. Binila Asir */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-12">
           {/* Left: Content Column (Desktop order 1, Mobile order 2) */}
-          <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
+          <motion.div
+            initial={{ opacity: 0, x: -18 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+            transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 space-y-6 order-2 lg:order-1"
+          >
             <div className="space-y-1">
               <span className="text-xs font-bold text-brandSky uppercase tracking-widest leading-none block">
                 Director & Co-Founder
@@ -234,10 +258,16 @@ export default function ChairmansDesk() {
                 Book with Doctor
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Image Column (Desktop order 2, Mobile order 1) */}
-          <div className="lg:col-span-5 relative flex justify-center order-1 lg:order-2">
+          <motion.div
+            initial={{ opacity: 0, x: 18, scale: 0.988 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
+            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 relative flex justify-center order-1 lg:order-2"
+          >
             <div className="absolute -inset-4 bg-gradient-to-tr from-brandBlue/10 to-brandSky/10 rounded-3xl blur-2xl opacity-75 pointer-events-none"></div>
             <div className="relative w-full max-w-sm rounded-2xl overflow-hidden shadow-xl border border-slate-100 bg-white p-3 group">
               <div className="absolute top-0 right-0 w-36 h-36 rounded-full bg-brandSky/5 group-hover:bg-gradient-to-br group-hover:from-brandBlue/20 group-hover:to-brandSky/30 group-hover:scale-125 transition-all duration-500 pointer-events-none -translate-y-10 translate-x-10" />
@@ -253,7 +283,7 @@ export default function ChairmansDesk() {
                 />
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 

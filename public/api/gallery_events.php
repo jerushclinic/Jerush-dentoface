@@ -84,6 +84,16 @@ function ensureGallerySchema($db) {
               `type` VARCHAR(50) DEFAULT 'photo',
               `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+            CREATE TABLE IF NOT EXISTS `technology_gallery` (
+              `id` INT AUTO_INCREMENT PRIMARY KEY,
+              `image_url` MEDIUMTEXT NOT NULL,
+              `unit` VARCHAR(100) NOT NULL DEFAULT 'dental-unit',
+              `caption` VARCHAR(255) DEFAULT '',
+              `is_home_cover` TINYINT(1) NOT NULL DEFAULT 0,
+              `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+              INDEX `idx_technology_unit` (`unit`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
 
         if (!hasTableColumn($db, 'gallery_events', 'status')) {
@@ -111,6 +121,16 @@ function ensureGallerySchema($db) {
                 hasTableColumn($db, 'gallery_event_photos', 'caption', true);
             } catch (Exception $e) {
                 error_log("Schema add gallery_event_photos.caption skipped: " . $e->getMessage());
+            }
+        }
+
+        // Self-heal: add `is_home_cover` to technology_gallery for pinned homepage unit cards
+        if (!hasTableColumn($db, 'technology_gallery', 'is_home_cover')) {
+            try {
+                $db->exec("ALTER TABLE `technology_gallery` ADD COLUMN `is_home_cover` TINYINT(1) NOT NULL DEFAULT 0 AFTER `caption`");
+                hasTableColumn($db, 'technology_gallery', 'is_home_cover', true);
+            } catch (Exception $e) {
+                error_log("Schema add technology_gallery.is_home_cover skipped: " . $e->getMessage());
             }
         }
 
@@ -374,6 +394,11 @@ function cleanupOrphanUploadFile($db, $imageUrl) {
         if (intval($stmtShow->fetchColumn()) > 0) {
             return;
         }
+        $stmtTech = $db->prepare("SELECT COUNT(*) FROM `technology_gallery` WHERE `image_url` = ?");
+        $stmtTech->execute([$imageUrl]);
+        if (intval($stmtTech->fetchColumn()) > 0) {
+            return;
+        }
 
         $relative = ltrim($imageUrl, '/');
         if (strpos($relative, '..') !== false) {
@@ -404,6 +429,361 @@ function getRequestPayload() {
 }
 
 $scope = isset($_GET['scope']) ? $_GET['scope'] : 'events';
+
+// =========================================================================
+// ADVANCED TECHNOLOGIES GALLERY SCOPE (?scope=technologies)
+// =========================================================================
+if ($scope === 'technologies') {
+    $normalizeTechUnit = function ($raw) {
+        $val = strtolower(trim((string)$raw));
+        if ($val === 'cosmetic' || $val === 'cosmetic-unit' || strpos($val, 'cosmetic') !== false || strpos($val, 'skin') !== false || strpos($val, 'laser') !== false) {
+            return 'cosmetic-unit';
+        }
+        if ($val === 'body' || $val === 'body-contouring' || $val === 'body-contouring-unit' || strpos($val, 'body') !== false || strpos($val, 'contour') !== false) {
+            return 'body-contouring-unit';
+        }
+        return 'dental-unit';
+    };
+
+    $action = isset($_GET['action']) ? $_GET['action'] : '';
+
+    // Allow POST ?scope=technologies&action=update&id=... as WAF-safe alias for PUT
+    $techMethod = $method;
+    if ($method === 'POST' && $action === 'update' && isset($_GET['id'])) {
+        $techMethod = 'PUT';
+    }
+
+    switch ($techMethod) {
+        case 'GET':
+            try {
+                $unitParam = isset($_GET['unit']) ? strtolower(trim((string)$_GET['unit'])) : '';
+                if (!empty($unitParam) && $unitParam !== 'all') {
+                    $cleanUnit = $normalizeTechUnit($unitParam);
+                    $stmt = $db->prepare("SELECT * FROM `technology_gallery` WHERE `unit` = ? ORDER BY `id` DESC");
+                    $stmt->execute([$cleanUnit]);
+                } else {
+                    $stmt = $db->query("SELECT * FROM `technology_gallery` ORDER BY `id` DESC");
+                }
+                $rows = $stmt->fetchAll();
+                foreach ($rows as &$row) {
+                    $row['id'] = intval($row['id']);
+                    $row['image_url'] = normalizeApiImageUrl($row['image_url'] ?? '');
+                    $row['unit'] = $normalizeTechUnit($row['unit'] ?? 'dental-unit');
+                    $row['caption'] = isset($row['caption']) ? (string)$row['caption'] : '';
+                    $row['is_home_cover'] = !empty($row['is_home_cover']) ? 1 : 0;
+                }
+                sendJson($rows);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to load technology photos: " . $e->getMessage()], 500);
+            }
+            break;
+
+        case 'POST':
+            verifyAdminToken();
+            $input = getRequestPayload();
+
+            // Pin (or unpin) a specific technology photo as its unit's homepage card cover
+            if ($action === 'set_home_cover') {
+                $targetId = isset($_GET['id']) ? intval($_GET['id']) : (isset($input['id']) ? intval($input['id']) : 0);
+                if ($targetId <= 0) {
+                    sendJson(["message" => "Photo ID is required."], 400);
+                }
+                $wantCover = true;
+                if (array_key_exists('is_home_cover', $input)) {
+                    $rawFlag = $input['is_home_cover'];
+                    $wantCover = !($rawFlag === false || $rawFlag === 0 || $rawFlag === '0' || $rawFlag === 'false' || $rawFlag === '');
+                }
+                try {
+                    if (!hasTableColumn($db, 'technology_gallery', 'is_home_cover')) {
+                        $db->exec("ALTER TABLE `technology_gallery` ADD COLUMN `is_home_cover` TINYINT(1) NOT NULL DEFAULT 0");
+                        hasTableColumn($db, 'technology_gallery', 'is_home_cover', true);
+                    }
+                    $curStmt = $db->prepare("SELECT `id`, `unit`, `image_url`, `caption` FROM `technology_gallery` WHERE `id` = ?");
+                    $curStmt->execute([$targetId]);
+                    $targetRow = $curStmt->fetch();
+                    if (!$targetRow) {
+                        sendJson(["message" => "Technology photo not found."], 404);
+                    }
+                    $targetUnit = $normalizeTechUnit($targetRow['unit'] ?? 'dental-unit');
+
+                    $clearStmt = $db->prepare("UPDATE `technology_gallery` SET `is_home_cover` = 0 WHERE `unit` = ?");
+                    $clearStmt->execute([$targetUnit]);
+
+                    $finalFlag = 0;
+                    if ($wantCover) {
+                        $pinStmt = $db->prepare("UPDATE `technology_gallery` SET `is_home_cover` = 1 WHERE `id` = ?");
+                        $pinStmt->execute([$targetId]);
+                        $finalFlag = 1;
+                    }
+
+                    logActivity(
+                        "Technology home cover updated",
+                        ($finalFlag ? "Pinned photo #" : "Cleared home cover #") . $targetId . " for " . $targetUnit,
+                        "gallery"
+                    );
+                    sendJson([
+                        "success" => true,
+                        "item" => [
+                            "id" => $targetId,
+                            "image_url" => normalizeApiImageUrl($targetRow['image_url'] ?? ''),
+                            "unit" => $targetUnit,
+                            "caption" => isset($targetRow['caption']) ? (string)$targetRow['caption'] : '',
+                            "is_home_cover" => $finalFlag
+                        ]
+                    ]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to update home cover: " . $e->getMessage()], 500);
+                }
+            }
+
+            // Bulk delete selected technology photos
+            if ($action === 'bulk_delete') {
+                $ids = isset($input['ids']) && is_array($input['ids']) ? array_values(array_filter(array_map('intval', $input['ids']))) : [];
+                if (empty($ids)) {
+                    sendJson(["success" => true, "deleted_ids" => []]);
+                }
+                try {
+                    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                    $selStmt = $db->prepare("SELECT `id`, `image_url` FROM `technology_gallery` WHERE `id` IN ({$placeholders})");
+                    $selStmt->execute($ids);
+                    $rowsToDelete = $selStmt->fetchAll();
+
+                    $delStmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `id` IN ({$placeholders})");
+                    $delStmt->execute($ids);
+
+                    foreach ($rowsToDelete as $r) {
+                        if (!empty($r['image_url'])) {
+                            cleanupOrphanUploadFile($db, $r['image_url']);
+                        }
+                    }
+
+                    logActivity("Technology photos deleted", "Deleted " . count($rowsToDelete) . " technology photos", "gallery");
+                    sendJson(["success" => true, "deleted_ids" => $ids]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to delete technology photos: " . $e->getMessage()], 500);
+                }
+            }
+
+            // Clear all (or one unit)
+            if ($action === 'clear_all') {
+                $unitParam = isset($_GET['unit']) ? strtolower(trim((string)$_GET['unit'])) : (isset($input['unit']) ? strtolower(trim((string)$input['unit'])) : 'all');
+                try {
+                    if (!empty($unitParam) && $unitParam !== 'all') {
+                        $cleanUnit = $normalizeTechUnit($unitParam);
+                        $selStmt = $db->prepare("SELECT `image_url` FROM `technology_gallery` WHERE `unit` = ?");
+                        $selStmt->execute([$cleanUnit]);
+                        $urls = $selStmt->fetchAll(PDO::FETCH_COLUMN);
+                        $delStmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `unit` = ?");
+                        $delStmt->execute([$cleanUnit]);
+                    } else {
+                        $urls = $db->query("SELECT `image_url` FROM `technology_gallery`")->fetchAll(PDO::FETCH_COLUMN);
+                        $db->exec("DELETE FROM `technology_gallery`");
+                    }
+                    foreach ($urls as $u) {
+                        if (!empty($u)) cleanupOrphanUploadFile($db, $u);
+                    }
+                    sendJson(["success" => true, "cleared" => count($urls)]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to clear technology photos: " . $e->getMessage()], 500);
+                }
+            }
+
+            // Upload one or multiple technology images (multipart files OR JSON URLs/base64)
+            $unit = $normalizeTechUnit($input['unit'] ?? ($input['category'] ?? 'dental-unit'));
+            $defaultCaption = isset($input['caption']) ? trim((string)$input['caption']) : '';
+            $uploadedFiles = extractUploadedFilesList(['photos', 'photo', 'files', 'file', 'image']);
+            $inserted = [];
+
+            try {
+                $insStmt = $db->prepare("INSERT INTO `technology_gallery` (`image_url`, `unit`, `caption`) VALUES (?, ?, ?)");
+
+                if (!empty($uploadedFiles)) {
+                    $captionsArr = [];
+                    if (isset($_POST['captions'])) {
+                        $captionsArr = is_array($_POST['captions']) ? $_POST['captions'] : (json_decode((string)$_POST['captions'], true) ?: []);
+                    }
+                    foreach ($uploadedFiles as $idx => $fileEntry) {
+                        $savedUrl = saveUploadedFile($fileEntry, 'tech', 'technologies');
+                        if (!empty($savedUrl)) {
+                            $cap = isset($captionsArr[$idx]) ? trim((string)$captionsArr[$idx]) : $defaultCaption;
+                            $insStmt->execute([$savedUrl, $unit, $cap]);
+                            $inserted[] = [
+                                "id" => intval($db->lastInsertId()),
+                                "image_url" => $savedUrl,
+                                "unit" => $unit,
+                                "caption" => $cap,
+                                "is_home_cover" => 0
+                            ];
+                        }
+                    }
+                }
+
+                // Also accept JSON batch `photos: [...]` or single `url` / `image_url`
+                $jsonPhotos = [];
+                if (isset($input['photos']) && is_array($input['photos'])) {
+                    $jsonPhotos = $input['photos'];
+                } elseif (!empty($input['image_url']) || !empty($input['url'])) {
+                    $jsonPhotos = [[
+                        'url' => trim((string)($input['image_url'] ?? $input['url'])),
+                        'caption' => $defaultCaption,
+                        'name' => $input['name'] ?? ''
+                    ]];
+                }
+
+                foreach ($jsonPhotos as $entry) {
+                    $rawUrl = is_array($entry) ? trim((string)($entry['image_url'] ?? ($entry['url'] ?? ''))) : trim((string)$entry);
+                    $origName = is_array($entry) ? trim((string)($entry['name'] ?? '')) : '';
+                    $cap = is_array($entry) && isset($entry['caption']) ? trim((string)$entry['caption']) : $defaultCaption;
+                    $entryUnit = is_array($entry) && !empty($entry['unit']) ? $normalizeTechUnit($entry['unit']) : $unit;
+                    if (empty($rawUrl)) continue;
+                    $savedUrl = saveBase64Image(['url' => $rawUrl, 'name' => $origName], 'tech', 'technologies');
+                    if (!empty($savedUrl)) {
+                        $insStmt->execute([$savedUrl, $entryUnit, $cap]);
+                        $inserted[] = [
+                            "id" => intval($db->lastInsertId()),
+                            "image_url" => $savedUrl,
+                            "unit" => $entryUnit,
+                            "caption" => $cap,
+                            "is_home_cover" => 0
+                        ];
+                    }
+                }
+
+                if (empty($inserted)) {
+                    sendJson(["message" => "Please select one or more image files from your computer or paste an image URL."], 400);
+                }
+
+                logActivity("Technology photos added", "Uploaded " . count($inserted) . " photo(s) to " . $unit, "gallery");
+                sendJson([
+                    "success" => true,
+                    "items" => $inserted,
+                    "item" => $inserted[0]
+                ]);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to upload technology photo(s): " . $e->getMessage()], 500);
+            }
+            break;
+
+        case 'PUT':
+            verifyAdminToken();
+            if (!isset($_GET['id'])) {
+                sendJson(["message" => "Photo ID is required."], 400);
+            }
+            $id = intval($_GET['id']);
+            $input = getRequestPayload();
+            try {
+                $curStmt = $db->prepare("SELECT * FROM `technology_gallery` WHERE `id` = ?");
+                $curStmt->execute([$id]);
+                $current = $curStmt->fetch();
+                if (!$current) {
+                    sendJson(["message" => "Technology photo not found."], 404);
+                }
+                $newUnit = isset($input['unit']) ? $normalizeTechUnit($input['unit']) : $current['unit'];
+                $newCaption = array_key_exists('caption', $input) ? trim((string)$input['caption']) : ($current['caption'] ?? '');
+                $newUrl = $current['image_url'];
+                $uploadedFiles = extractUploadedFilesList(['file', 'image', 'photo']);
+                if (!empty($uploadedFiles)) {
+                    $uploaded = saveUploadedFile($uploadedFiles[0], 'tech', 'technologies');
+                    if (!empty($uploaded)) $newUrl = $uploaded;
+                } elseif (!empty($input['image_url']) || !empty($input['url'])) {
+                    $candidate = trim((string)($input['image_url'] ?? $input['url']));
+                    if ($candidate !== $current['image_url']) {
+                        $newUrl = saveBase64Image($candidate, 'tech', 'technologies');
+                    }
+                }
+
+                $oldUnit = $normalizeTechUnit($current['unit'] ?? 'dental-unit');
+                $currentCover = !empty($current['is_home_cover']) ? 1 : 0;
+                $hasCoverInput = array_key_exists('is_home_cover', $input);
+                if ($hasCoverInput) {
+                    $rawFlag = $input['is_home_cover'];
+                    $newIsHomeCover = ($rawFlag === true || $rawFlag === 1 || $rawFlag === '1' || $rawFlag === 'true') ? 1 : 0;
+                } else {
+                    // If moved to a different unit without explicitly pinning, clear cover flag so target unit's cover stays intact
+                    $newIsHomeCover = ($newUnit !== $oldUnit) ? 0 : $currentCover;
+                }
+
+                if ($newIsHomeCover === 1) {
+                    $clearStmt = $db->prepare("UPDATE `technology_gallery` SET `is_home_cover` = 0 WHERE `unit` = ? AND `id` <> ?");
+                    $clearStmt->execute([$newUnit, $id]);
+                }
+
+                $updStmt = $db->prepare("UPDATE `technology_gallery` SET `image_url` = ?, `unit` = ?, `caption` = ?, `is_home_cover` = ? WHERE `id` = ?");
+                $updStmt->execute([$newUrl, $newUnit, $newCaption, $newIsHomeCover, $id]);
+
+                if ($newUrl !== $current['image_url'] && !empty($current['image_url'])) {
+                    cleanupOrphanUploadFile($db, $current['image_url']);
+                }
+
+                sendJson([
+                    "success" => true,
+                    "item" => [
+                        "id" => $id,
+                        "image_url" => $newUrl,
+                        "unit" => $newUnit,
+                        "caption" => $newCaption,
+                        "is_home_cover" => $newIsHomeCover
+                    ]
+                ]);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to update technology photo: " . $e->getMessage()], 500);
+            }
+            break;
+
+        case 'DELETE':
+            verifyAdminToken();
+            if ($action === 'clear_all') {
+                $unitParam = isset($_GET['unit']) ? strtolower(trim((string)$_GET['unit'])) : 'all';
+                try {
+                    if (!empty($unitParam) && $unitParam !== 'all') {
+                        $cleanUnit = $normalizeTechUnit($unitParam);
+                        $selStmt = $db->prepare("SELECT `image_url` FROM `technology_gallery` WHERE `unit` = ?");
+                        $selStmt->execute([$cleanUnit]);
+                        $urls = $selStmt->fetchAll(PDO::FETCH_COLUMN);
+                        $delStmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `unit` = ?");
+                        $delStmt->execute([$cleanUnit]);
+                    } else {
+                        $urls = $db->query("SELECT `image_url` FROM `technology_gallery`")->fetchAll(PDO::FETCH_COLUMN);
+                        $db->exec("DELETE FROM `technology_gallery`");
+                    }
+                    foreach ($urls as $u) {
+                        if (!empty($u)) cleanupOrphanUploadFile($db, $u);
+                    }
+                    sendJson(["success" => true, "cleared" => count($urls)]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to clear technology photos: " . $e->getMessage()], 500);
+                }
+            }
+
+            if (!isset($_GET['id'])) {
+                sendJson(["message" => "Photo ID is required."], 400);
+            }
+            $id = intval($_GET['id']);
+            try {
+                $selStmt = $db->prepare("SELECT `image_url` FROM `technology_gallery` WHERE `id` = ?");
+                $selStmt->execute([$id]);
+                $oldUrl = $selStmt->fetchColumn();
+
+                $stmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `id` = ?");
+                $stmt->execute([$id]);
+
+                if (!empty($oldUrl)) {
+                    cleanupOrphanUploadFile($db, $oldUrl);
+                }
+
+                logActivity("Technology photo deleted", "Deleted technology photo ID " . $id, "gallery");
+                sendJson(["success" => true, "id" => $id]);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to delete technology photo: " . $e->getMessage()], 500);
+            }
+            break;
+
+        default:
+            sendJson(["message" => "Method not allowed."], 405);
+            break;
+    }
+    exit();
+}
 
 // =========================================================================
 // GENERAL SHOWCASE GALLERY SCOPE (?scope=showcase)
@@ -546,6 +926,9 @@ $hasStatusCol = hasTableColumn($db, 'gallery_events', 'status');
 
 switch ($method) {
     case 'GET':
+        $wantsAdminView = isset($_GET['admin']) && ($_GET['admin'] === '1' || $_GET['admin'] === 'true');
+        $isAdminCheck = $wantsAdminView && isAdminAuthenticated();
+
         if (isset($_GET['id'])) {
             $id = intval($_GET['id']);
             try {
@@ -555,13 +938,20 @@ switch ($method) {
 
                 if ($event) {
                     $event['id'] = intval($event['id']);
-                    $event['status'] = !empty($event['status']) ? $event['status'] : 'published';
+                    $rawStatus = isset($event['status']) ? strtolower(trim((string)$event['status'])) : 'published';
+                    $event['status'] = ($rawStatus === 'draft') ? 'draft' : 'published';
+
+                    // Hide draft albums from public visitors (only authenticated admin requests can view drafts)
+                    if ($event['status'] === 'draft' && !$isAdminCheck) {
+                        sendJson(["message" => "Event not found."], 404);
+                    }
+
                     $event['cover_image'] = normalizeApiImageUrl($event['cover_image'] ?? '');
 
                     // Column-safe SELECT: works whether or not `caption` column exists
                     $photoSql = $hasCaptionCol
-                        ? "SELECT `id`, `image_url`, `caption` FROM `gallery_event_photos` WHERE `event_id` = ? ORDER BY `id` ASC"
-                        : "SELECT `id`, `image_url` FROM `gallery_event_photos` WHERE `event_id` = ? ORDER BY `id` ASC";
+                        ? "SELECT `id`, `image_url`, `caption` FROM `gallery_event_photos` WHERE `event_id` = ? AND `image_url` IS NOT NULL AND TRIM(`image_url`) != '' ORDER BY `id` ASC"
+                        : "SELECT `id`, `image_url` FROM `gallery_event_photos` WHERE `event_id` = ? AND `image_url` IS NOT NULL AND TRIM(`image_url`) != '' ORDER BY `id` ASC";
                     $photoStmt = $db->prepare($photoSql);
                     $photoStmt->execute([$id]);
                     $photos = $photoStmt->fetchAll();
@@ -585,19 +975,17 @@ switch ($method) {
             }
         } else {
             try {
-                $isAdminCheck = isAdminAuthenticated();
-
                 if ($isAdminCheck || !$hasStatusCol) {
-                    $sql = "SELECT e.*, COUNT(p.id) as photo_count
+                    $sql = "SELECT e.*, COUNT(CASE WHEN p.image_url IS NOT NULL AND TRIM(p.image_url) != '' THEN 1 END) as photo_count
                             FROM `gallery_events` e
                             LEFT JOIN `gallery_event_photos` p ON e.id = p.event_id
                             GROUP BY e.id
                             ORDER BY e.id DESC";
                 } else {
-                    $sql = "SELECT e.*, COUNT(p.id) as photo_count
+                    $sql = "SELECT e.*, COUNT(CASE WHEN p.image_url IS NOT NULL AND TRIM(p.image_url) != '' THEN 1 END) as photo_count
                             FROM `gallery_events` e
                             LEFT JOIN `gallery_event_photos` p ON e.id = p.event_id
-                            WHERE e.status = 'published' OR e.status IS NULL OR e.status = ''
+                            WHERE e.status IS NULL OR TRIM(e.status) = '' OR LOWER(TRIM(e.status)) = 'published'
                             GROUP BY e.id
                             ORDER BY e.id DESC";
                 }
@@ -608,7 +996,8 @@ switch ($method) {
                 foreach ($rows as &$row) {
                     $row['id'] = intval($row['id']);
                     $row['photo_count'] = intval($row['photo_count']);
-                    $row['status'] = !empty($row['status']) ? $row['status'] : 'published';
+                    $rawStatus = isset($row['status']) ? strtolower(trim((string)$row['status'])) : 'published';
+                    $row['status'] = ($rawStatus === 'draft') ? 'draft' : 'published';
                     $row['cover_image'] = normalizeApiImageUrl($row['cover_image'] ?? '');
                 }
                 sendJson($rows);
@@ -754,6 +1143,74 @@ switch ($method) {
                     $db->rollBack();
                 }
                 sendJson(["message" => "Failed to delete photos: " . $e->getMessage()], 500);
+            }
+        } elseif ($action === 'update_event') {
+            $id = isset($_GET['id']) ? intval($_GET['id']) : (isset($input['id']) ? intval($input['id']) : 0);
+            if ($id <= 0) {
+                sendJson(["message" => "Event ID is required for update."], 400);
+            }
+
+            try {
+                $curStmt = $db->prepare("SELECT * FROM `gallery_events` WHERE `id` = ?");
+                $curStmt->execute([$id]);
+                $current = $curStmt->fetch();
+
+                if (!$current) {
+                    sendJson(["message" => "Event not found (ID $id)."], 404);
+                }
+
+                $title = array_key_exists('title', $input) ? trim((string)$input['title']) : $current['title'];
+                $description = array_key_exists('description', $input) ? trim((string)$input['description']) : ($current['description'] ?: '');
+                if (array_key_exists('event_date', $input)) {
+                    $event_date = trim((string)$input['event_date']);
+                } elseif (array_key_exists('date', $input)) {
+                    $event_date = trim((string)$input['date']);
+                } else {
+                    $event_date = $current['event_date'];
+                }
+
+                $rawStatus = array_key_exists('status', $input) && trim((string)$input['status']) !== ''
+                    ? strtolower(trim((string)$input['status']))
+                    : strtolower(trim((string)($current['status'] ?? 'published')));
+                $status = ($rawStatus === 'draft') ? 'draft' : 'published';
+
+                if (array_key_exists('cover_image', $input)) {
+                    $rawCover = trim((string)$input['cover_image']);
+                    $coverUrl = !empty($rawCover) ? saveBase64Image($rawCover, 'event_cover', 'events') : '';
+                } elseif (array_key_exists('coverImage', $input)) {
+                    $rawCover = trim((string)$input['coverImage']);
+                    $coverUrl = !empty($rawCover) ? saveBase64Image($rawCover, 'event_cover', 'events') : '';
+                } else {
+                    $coverUrl = $current['cover_image'];
+                }
+
+                if (empty($title) || empty($event_date)) {
+                    sendJson(["message" => "Event Title and Date are required."], 400);
+                }
+
+                if ($hasPhotosInitCol && $hasStatusCol) {
+                    $sql = "UPDATE `gallery_events` SET `title` = ?, `description` = ?, `event_date` = ?, `cover_image` = ?, `status` = ?, `photos_initialized` = 1 WHERE `id` = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$title, $description, $event_date, $coverUrl, $status, $id]);
+                } elseif ($hasStatusCol) {
+                    $sql = "UPDATE `gallery_events` SET `title` = ?, `description` = ?, `event_date` = ?, `cover_image` = ?, `status` = ? WHERE `id` = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$title, $description, $event_date, $coverUrl, $status, $id]);
+                } else {
+                    $sql = "UPDATE `gallery_events` SET `title` = ?, `description` = ?, `event_date` = ?, `cover_image` = ? WHERE `id` = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$title, $description, $event_date, $coverUrl, $id]);
+                }
+
+                logActivity("Event updated", "Updated event: " . $title . " (status: " . $status . ")", "gallery");
+                sendJson([
+                    "success" => true,
+                    "id" => $id,
+                    "cover_image" => $coverUrl,
+                    "status" => $status
+                ]);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to update event: " . $e->getMessage()], 500);
             }
         } elseif ($action === 'clear_album_photos') {
             $eventId = isset($input['event_id']) ? intval($input['event_id']) : (isset($_GET['event_id']) ? intval($_GET['event_id']) : 0);
@@ -924,7 +1381,10 @@ switch ($method) {
             } else {
                 $event_date = $current['event_date'];
             }
-            $status = array_key_exists('status', $input) && $input['status'] !== '' ? trim((string)$input['status']) : (!empty($current['status']) ? $current['status'] : 'published');
+            $rawStatus = array_key_exists('status', $input) && trim((string)$input['status']) !== ''
+                ? strtolower(trim((string)$input['status']))
+                : strtolower(trim((string)($current['status'] ?? 'published')));
+            $status = ($rawStatus === 'draft') ? 'draft' : 'published';
 
             if (array_key_exists('cover_image', $input)) {
                 $rawCover = trim((string)$input['cover_image']);

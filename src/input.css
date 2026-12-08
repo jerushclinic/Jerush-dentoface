@@ -419,7 +419,8 @@ h1, h2,
 }
 
 .jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link:hover,
-.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link.active-trigger {
+.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link.active-trigger,
+.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-mega-trigger.open > .jerush-nav-link {
   color: #38bdf8 !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
@@ -430,8 +431,10 @@ h1, h2,
 }
 
 .jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link:hover .jerush-arrow,
-.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link.active-trigger .jerush-arrow {
+.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-nav-link.active-trigger .jerush-arrow,
+.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%2338BDF8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  transform: rotate(180deg);
 }
 
 /* Language Selector on Transparent Hero Header: White Text & Translucent Border */
@@ -497,7 +500,8 @@ h1, h2,
 }
 
 .jerush-header.sticky-nav .jerush-nav-link:hover,
-.jerush-header.sticky-nav .jerush-nav-link.active-trigger {
+.jerush-header.sticky-nav .jerush-nav-link.active-trigger,
+.jerush-header.sticky-nav .jerush-mega-trigger.open > .jerush-nav-link {
   color: var(--color-secondary) !important;
 }
 
@@ -506,8 +510,10 @@ h1, h2,
 }
 
 .jerush-header.sticky-nav .jerush-nav-link:hover .jerush-arrow,
-.jerush-header.sticky-nav .jerush-nav-link.active-trigger .jerush-arrow {
+.jerush-header.sticky-nav .jerush-nav-link.active-trigger .jerush-arrow,
+.jerush-header.sticky-nav .jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  transform: rotate(180deg);
 }
 
 .jerush-header.sticky-nav #langSelectBtn {
@@ -697,7 +703,7 @@ h1, h2,
 }
 
 .jerush-nav-item {
-  height: 100%;
+  height: auto;
   display: flex;
   align-items: center;
 }
@@ -708,11 +714,11 @@ h1, h2,
   font-size: 0.84rem;
   color: var(--color-primary);
   text-decoration: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  height: 100%;
-  padding: 0 3px;
+  height: auto;
+  padding: 6px 3px;
   position: relative;
   transition: color var(--transition-fast);
   white-space: nowrap;
@@ -721,26 +727,27 @@ h1, h2,
 @media (min-width: 1440px) {
   .jerush-nav-link {
     font-size: 0.875rem;
-    padding: 0 4px;
+    padding: 6px 4px;
   }
 }
 
 @media (min-width: 1600px) {
   .jerush-nav-link {
     font-size: 0.90625rem;
-    padding: 0 6px;
+    padding: 6px 6px;
   }
 }
 
 @media (min-width: 1720px) {
   .jerush-nav-link {
     font-size: 0.9375rem;
-    padding: 0 8px;
+    padding: 6px 8px;
   }
 }
 
 .jerush-nav-link:hover,
-.jerush-nav-link.active-trigger {
+.jerush-nav-link.active-trigger,
+.jerush-mega-trigger.open > .jerush-nav-link {
   color: var(--color-secondary);
 }
 
@@ -755,7 +762,8 @@ h1, h2,
 }
 
 .jerush-nav-link:hover .jerush-arrow,
-.jerush-nav-link.active-trigger .jerush-arrow {
+.jerush-nav-link.active-trigger .jerush-arrow,
+.jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
   transform: rotate(180deg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
@@ -773,6 +781,13 @@ h1, h2,
   height: 16px;
   background: transparent;
   z-index: 998;
+  display: none;
+  pointer-events: none;
+}
+
+.dropdown-simple:hover::after {
+  display: block;
+  pointer-events: auto;
 }
 
 .jerush-dropdown-menu {
@@ -822,16 +837,22 @@ h1, h2,
   position: static;
 }
 
-/* Hover bridge extending below specific mega-trigger nav link so hover is seamlessly maintained across border */
+/* Hover bridge active ONLY while the menu is already open, so hovering below closed nav text never triggers a popup */
 .jerush-mega-trigger > .jerush-nav-link::after {
   content: '';
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
-  height: 20px;
+  left: -10px;
+  right: -10px;
+  height: 44px;
   background: transparent;
   z-index: 998;
+  display: none;
+  pointer-events: none;
+}
+
+.jerush-mega-trigger.open > .jerush-nav-link::after {
+  display: block;
   pointer-events: auto;
 }
 
@@ -885,8 +906,7 @@ h1, h2,
   z-index: -1;
 }
 
-.jerush-mega-trigger.open .jerush-megamenu,
-.jerush-mega-trigger:hover .jerush-megamenu {
+.jerush-mega-trigger.open .jerush-megamenu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;

@@ -1,14 +1,41 @@
 import React from 'react';
-import { Undo, Redo } from 'lucide-react';
+import { Undo, Redo, MapPin, Check, Building2 } from 'lucide-react';
 import FormModal from './FormModal';
 import TagInput from './TagInput';
 import useUndoRedo from '../hooks/useUndoRedo';
+import {
+  SELECTABLE_CENTRES,
+  ALL_CENTRE_IDS,
+  resolveDoctorCentres,
+  formatDoctorCentreLabel
+} from '../../data/doctorCentres';
 
 const EMPTY_DOCTOR = {
-  name: '', role: '', qualification: '', experience: '', image: '', fallbackImg: '', bio: '', schedule: '', specialties: [], sort_order: ''
+  name: '',
+  role: '',
+  qualification: '',
+  experience: '',
+  image: '',
+  fallbackImg: '',
+  bio: '',
+  schedule: '',
+  specialties: [],
+  centres: ['thuckalay'],
+  sort_order: ''
 };
 
 export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
+  const isEditing = Boolean(doctor && doctor.id);
+
+  const buildInitialForm = React.useCallback((doc) => {
+    if (!doc) return { ...EMPTY_DOCTOR };
+    return {
+      ...EMPTY_DOCTOR,
+      ...doc,
+      centres: resolveDoctorCentres(doc)
+    };
+  }, []);
+
   const {
     state: form,
     setState: setForm,
@@ -17,11 +44,11 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
     canUndo,
     canRedo,
     reset
-  } = useUndoRedo(doctor || EMPTY_DOCTOR);
+  } = useUndoRedo(buildInitialForm(doctor));
 
   React.useEffect(() => {
-    reset(doctor || EMPTY_DOCTOR);
-  }, [doctor, open, reset]);
+    reset(buildInitialForm(doctor));
+  }, [doctor, open, reset, buildInitialForm]);
 
   // Handle keyboard shortcuts for Undo/Redo
   React.useEffect(() => {
@@ -30,7 +57,7 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
     const handleKeyDown = (e) => {
       const isZ = e.key.toLowerCase() === 'z';
       const isY = e.key.toLowerCase() === 'y';
-      
+
       if ((e.ctrlKey || e.metaKey) && isZ && !e.shiftKey) {
         e.preventDefault();
         undo();
@@ -45,6 +72,29 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
   }, [open, undo, redo]);
 
   const [imageTab, setImageTab] = React.useState('upload'); // 'upload' | 'url'
+
+  const selectedCentres = Array.isArray(form.centres) && form.centres.length > 0
+    ? form.centres
+    : ['thuckalay'];
+  const isAllCentresSelected = ALL_CENTRE_IDS.every((id) => selectedCentres.includes(id));
+
+  const toggleCentre = (centreId) => {
+    const exists = selectedCentres.includes(centreId);
+    let next;
+    if (exists) {
+      // Keep at least one centre selected
+      if (selectedCentres.length === 1) return;
+      next = selectedCentres.filter((id) => id !== centreId);
+    } else {
+      next = ALL_CENTRE_IDS.filter((id) => id === centreId || selectedCentres.includes(id));
+    }
+    setForm({ ...form, centres: next }, true);
+  };
+
+  const handleToggleAllCentres = () => {
+    const next = isAllCentresSelected ? ['thuckalay'] : [...ALL_CENTRE_IDS];
+    setForm({ ...form, centres: next }, true);
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -81,12 +131,15 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: name === 'sort_order' ? (value === '' ? '' : Number(value)) : value }, false); // false = debounced history save
+    setForm({ ...form, [name]: name === 'sort_order' ? (value === '' ? '' : Number(value)) : value }, false);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(form);
+    onSave({
+      ...form,
+      centres: selectedCentres
+    });
     onClose();
   };
 
@@ -94,7 +147,7 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
   const labelCls = "text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block";
 
   return (
-    <FormModal open={open} onClose={onClose} title={doctor ? 'Edit Doctor' : 'Add New Doctor'} subtitle="Fill in the doctor's profile details">
+    <FormModal open={open} onClose={onClose} title={isEditing ? 'Edit Doctor' : 'Add New Doctor'} subtitle="Fill in the doctor's profile details and hospital centre assignment">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
@@ -118,16 +171,86 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
           </div>
           <div>
             <label className={labelCls}>Display Position</label>
-            <input 
-              name="sort_order" 
-              type="number" 
-              min="1" 
-              value={form.sort_order ?? ''} 
-              onChange={handleChange} 
-              placeholder="e.g. 1" 
-              className={inputCls} 
+            <input
+              name="sort_order"
+              type="number"
+              min="1"
+              value={form.sort_order ?? ''}
+              onChange={handleChange}
+              placeholder="e.g. 1"
+              className={inputCls}
             />
             <p className="text-[9px] text-slate-400 mt-1">Order on site (1 = First)</p>
+          </div>
+        </div>
+
+        {/* Dedicated Hospital Centre(s) Selector */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-brandBlue dark:text-brandSky" />
+                <span>Hospital Centre(s)</span>
+              </label>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Select one or more regional centres where this doctor practices
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleAllCentres}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                isAllCentresSelected
+                  ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white border-transparent shadow-sm'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brandSky/60 hover:text-brandBlue'
+              }`}
+            >
+              <Check className={`w-3 h-3 ${isAllCentresSelected ? 'opacity-100' : 'opacity-40'}`} />
+              <span>{isAllCentresSelected ? 'All 4 Centres Selected' : 'Select All 4 Centres'}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {SELECTABLE_CENTRES.map((centre) => {
+              const isSelected = selectedCentres.includes(centre.id);
+              return (
+                <button
+                  key={centre.id}
+                  type="button"
+                  onClick={() => toggleCentre(centre.id)}
+                  className={`relative flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                    isSelected
+                      ? 'bg-gradient-to-br from-brandBlue/10 to-brandSky/10 dark:from-brandBlue/25 dark:to-brandSky/20 border-brandSky shadow-sm ring-1 ring-brandSky/30'
+                      : 'bg-white dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 hover:border-brandSky/50 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 w-4 h-4 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-brandBlue to-brandSky border-transparent text-white'
+                        : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                  </span>
+
+                  <span className="min-w-0">
+                    <span className={`block text-xs font-extrabold leading-tight ${isSelected ? 'text-brandBlue dark:text-white' : 'text-slate-700 dark:text-slate-200'}`}>
+                      {centre.compact}
+                    </span>
+                    <span className="block text-[10px] font-medium text-slate-400 dark:text-slate-400 mt-0.5 truncate">
+                      {centre.sublabel}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-brandBlue dark:text-brandSky pt-0.5">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span>Assigned: {formatDoctorCentreLabel(selectedCentres)}</span>
           </div>
         </div>
 
@@ -202,10 +325,10 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
 
         <div>
           <label className={labelCls}>Specialties</label>
-          <TagInput 
-            value={form.specialties} 
-            onChange={(tags) => setForm({ ...form, specialties: tags }, true)} // true = immediate history save
-            placeholder="Type a specialty and press Enter" 
+          <TagInput
+            value={form.specialties}
+            onChange={(tags) => setForm({ ...form, specialties: tags }, true)}
+            placeholder="Type a specialty and press Enter"
           />
         </div>
 
@@ -216,13 +339,13 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
 
         <div>
           <label className={labelCls}>Schedule</label>
-          <textarea 
-            name="schedule" 
-            value={form.schedule || ''} 
-            onChange={handleChange} 
-            placeholder="e.g. Mon - Sat (10:00 AM - 6:00 PM)&#10;Sun (10:00 AM - 2:00 PM)" 
-            rows={2} 
-            className={`${inputCls} resize-y min-h-[70px]`} 
+          <textarea
+            name="schedule"
+            value={form.schedule || ''}
+            onChange={handleChange}
+            placeholder="e.g. Mon - Sat (10:00 AM - 6:00 PM)&#10;Sun (10:00 AM - 2:00 PM)"
+            rows={2}
+            className={`${inputCls} resize-y min-h-[70px]`}
           />
         </div>
 
@@ -234,8 +357,8 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
               onClick={undo}
               disabled={!canUndo}
               className={`px-3.5 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800/80 text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-                canUndo 
-                  ? 'bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer active:scale-95' 
+                canUndo
+                  ? 'bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer active:scale-95'
                   : 'bg-slate-50 dark:bg-slate-950/20 text-slate-300 dark:text-slate-700 cursor-not-allowed border-dashed'
               }`}
               title="Undo last edit (Ctrl+Z)"
@@ -248,8 +371,8 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
               onClick={redo}
               disabled={!canRedo}
               className={`px-3.5 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800/80 text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-                canRedo 
-                  ? 'bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer active:scale-95' 
+                canRedo
+                  ? 'bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer active:scale-95'
                   : 'bg-slate-50 dark:bg-slate-950/20 text-slate-300 dark:text-slate-700 cursor-not-allowed border-dashed'
               }`}
               title="Redo (Ctrl+Y)"
@@ -258,13 +381,13 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
               Redo
             </button>
           </div>
-          
+
           <div className="flex gap-3 justify-end">
             <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-750 dark:hover:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 transition-colors cursor-pointer border-none">
               Cancel
             </button>
             <button type="submit" className="px-6 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-xl font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer border-none">
-              {doctor ? 'Save Changes' : 'Add Doctor'}
+              {isEditing ? 'Save Changes' : 'Add Doctor'}
             </button>
           </div>
         </div>
@@ -272,4 +395,3 @@ export default function DoctorFormModal({ open, onClose, onSave, doctor }) {
     </FormModal>
   );
 }
-

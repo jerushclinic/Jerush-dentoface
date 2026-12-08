@@ -907,6 +907,7 @@ export default function AppRoutes() {
       <Route path="/camps" element={<DentalCampsPage />} />
       <Route path="/dental-camps" element={<DentalCampsPage />} />
       <Route path="/events" element={<EventsPage />} />
+      <Route path="/events/:eventSlug" element={<EventsPage />} />
       <Route path="/medical-tourism" element={<MedicalTourismPage />} />
       <Route path="/medical-tourism/" element={<MedicalTourismPage />} />
       <Route path="/video-testimonials" element={<VideoTestimonialsPage />} />

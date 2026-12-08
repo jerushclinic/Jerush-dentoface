@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
+import { formatDoctorCentreLabel } from '../../data/doctorCentres';
 
 export default function DoctorProfileModal({ doctor, onClose }) {
   const navigate = useNavigate();
@@ -95,6 +97,10 @@ export default function DoctorProfileModal({ doctor, onClose }) {
               <p className="text-[11px] text-slate-400 font-semibold uppercase">
                 {doctor.qualification}
               </p>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brandBlue bg-brandBlue/5 border border-brandBlue/15 px-2.5 py-1 rounded-full">
+                <MapPin className="w-3 h-3 text-brandSky shrink-0" />
+                <span>{formatDoctorCentreLabel(doctor)}</span>
+              </div>
               <p className="text-secondary text-xs sm:text-sm leading-relaxed">
                 {doctor.bio}
               </p>

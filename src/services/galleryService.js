@@ -1,5 +1,90 @@
 import { apiClient } from "./api";
 
+// Shared Technology Gallery Unit Tabs (4 tabs: All + 3 clinical units)
+export const TECHNOLOGY_UNITS = [
+  { id: 'all', label: 'All Units', shortLabel: 'All' },
+  { id: 'dental-unit', label: 'Dental Unit', shortLabel: 'Dental Unit' },
+  { id: 'cosmetic-unit', label: 'Cosmetic Unit', shortLabel: 'Cosmetic Unit' },
+  { id: 'body-contouring-unit', label: 'Body Contouring Unit', shortLabel: 'Body Contouring Unit' }
+];
+
+export const SELECTABLE_TECHNOLOGY_UNITS = TECHNOLOGY_UNITS.filter((u) => u.id !== 'all');
+
+export const normalizeTechnologyUnit = (raw) => {
+  const val = String(raw || '').toLowerCase().trim();
+  if (val === 'cosmetic' || val === 'cosmetic-unit' || val.includes('cosmetic') || val.includes('skin') || val.includes('laser')) {
+    return 'cosmetic-unit';
+  }
+  if (val === 'body' || val === 'body-contouring' || val === 'body-contouring-unit' || val.includes('body') || val.includes('contour')) {
+    return 'body-contouring-unit';
+  }
+  return 'dental-unit';
+};
+
+export const getTechnologyUnitLabel = (unitId) => {
+  const clean = normalizeTechnologyUnit(unitId);
+  return SELECTABLE_TECHNOLOGY_UNITS.find((u) => u.id === clean)?.label || 'Dental Unit';
+};
+
+const TECH_STORAGE_KEY = 'jerush_technology_gallery';
+
+const sanitizeTechPhoto = (item) => {
+  if (!item) return null;
+  const cleanUrl = normalizeImageUrl(item.image_url || item.url || '');
+  if (!cleanUrl) return null;
+  return {
+    ...item,
+    id: item.id,
+    image_url: cleanUrl,
+    unit: normalizeTechnologyUnit(item.unit || item.category),
+    caption: typeof item.caption === 'string' ? item.caption.trim() : '',
+    is_home_cover: item.is_home_cover === true || Number(item.is_home_cover) === 1
+  };
+};
+
+const getLocalTechPhotos = () => {
+  try {
+    const raw = localStorage.getItem(TECH_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(sanitizeTechPhoto).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveLocalTechPhotos = (list) => {
+  try {
+    const clean = (Array.isArray(list) ? list : []).map(sanitizeTechPhoto).filter(Boolean);
+    localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(clean));
+  } catch (e) {
+    console.warn('localStorage quota exceeded saving technology gallery cache:', e);
+  }
+};
+
+const notifyTechGalleryUpdated = (list) => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('jerush_tech_gallery_updated', { detail: list }));
+  }
+};
+
+// Generate clean SEO-friendly URL slug from an event object or title
+export const toEventSlug = (titleOrEvent, fallbackId = '') => {
+  const title = typeof titleOrEvent === 'object' && titleOrEvent !== null
+    ? (titleOrEvent.title || '')
+    : String(titleOrEvent || '');
+  const id = typeof titleOrEvent === 'object' && titleOrEvent !== null
+    ? (titleOrEvent.id ?? fallbackId)
+    : fallbackId;
+  const slug = title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || (id ? `event-${id}` : 'event');
+};
+
 // Determine whether an error represents offline / unreachable API vs real auth/validation/SQL error
 const shouldFallbackToLocal = (err) => {
   if (!err) return true;
@@ -76,9 +161,13 @@ const sanitizeEvent = (event) => {
     finalCount = rawCount;
   }
 
+  const normalizedStatus = String(event.status || 'published').trim().toLowerCase() === 'draft'
+    ? 'draft'
+    : 'published';
+
   return {
     ...event,
-    status: event.status || 'published',
+    status: normalizedStatus,
     cover_image: cover,
     ...(normalizedPhotos !== undefined ? { photos: normalizedPhotos } : {}),
     photo_count: finalCount
@@ -142,9 +231,11 @@ const saveLocalShowcase = (list) => {
 };
 
 export const galleryService = {
-  getEvents: async () => {
+  getEvents: async ({ includeDrafts = false } = {}) => {
+    const cacheBust = `_t=${Date.now()}`;
+    const query = includeDrafts ? `?admin=1&${cacheBust}` : `?${cacheBust}`;
     try {
-      const data = await apiClient.get('/gallery_events.php');
+      const data = await apiClient.get(`/gallery_events.php${query}`);
       if (Array.isArray(data)) {
         const prevLocal = getLocalEvents();
         const prevMap = new Map(prevLocal.map(ev => [String(ev.id), ev]));
@@ -156,19 +247,29 @@ export const galleryService = {
           }
           return clean;
         });
-        saveLocalEvents(sanitized);
-        return sanitized;
+        if (includeDrafts) {
+          saveLocalEvents(sanitized);
+          return sanitized;
+        }
+        return sanitized.filter(ev => ev.status !== 'draft');
       }
       return [];
     } catch (e) {
       console.warn("API unavailable for getEvents, using local cache:", e);
-      return getLocalEvents();
+      const local = getLocalEvents();
+      return includeDrafts ? local : local.filter(ev => ev.status !== 'draft');
     }
   },
 
-  getEventById: async (id) => {
+  getAdminEvents: async () => {
+    return galleryService.getEvents({ includeDrafts: true });
+  },
+
+  getEventById: async (id, { includeDrafts = false } = {}) => {
+    const cacheBust = `_t=${Date.now()}`;
+    const adminPart = includeDrafts ? '&admin=1' : '';
     try {
-      const data = await apiClient.get(`/gallery_events.php?id=${id}`);
+      const data = await apiClient.get(`/gallery_events.php?id=${id}${adminPart}&${cacheBust}`);
       if (data && data.id) {
         const clean = sanitizeEvent(data);
         const list = getLocalEvents();
@@ -181,6 +282,9 @@ export const galleryService = {
       }
     } catch (e) {
       if (!shouldFallbackToLocal(e) && e.status !== 404) {
+        throw e;
+      }
+      if (e?.status === 404 && !includeDrafts) {
         throw e;
       }
       console.warn(`API failed for event id ${id}, trying local cache:`, e);
@@ -246,16 +350,31 @@ export const galleryService = {
   },
 
   updateEvent: async (id, data) => {
+    const normalizedPayload = {
+      ...data,
+      status: String(data?.status || 'published').trim().toLowerCase() === 'draft' ? 'draft' : 'published'
+    };
     try {
-      const res = await apiClient.put(`/gallery_events.php?id=${id}`, data);
+      let res;
+      try {
+        // Prefer POST ?action=update_event (never blocked by shared-hosting firewalls/WAFs)
+        res = await apiClient.post(`/gallery_events.php?action=update_event&id=${id}`, normalizedPayload);
+      } catch (postErr) {
+        if (postErr?.status === 400 || postErr?.status === 404 || postErr?.status === 405) {
+          res = await apiClient.put(`/gallery_events.php?id=${id}`, normalizedPayload);
+        } else {
+          throw postErr;
+        }
+      }
       const list = getLocalEvents();
       const idx = list.findIndex(ev => String(ev.id) === String(id));
       if (idx !== -1) {
         list[idx] = sanitizeEvent({
           ...list[idx],
-          ...data,
+          ...normalizedPayload,
           photos_initialized: 1,
-          ...(res?.cover_image !== undefined ? { cover_image: res.cover_image } : {})
+          ...(res?.cover_image !== undefined ? { cover_image: res.cover_image } : {}),
+          ...(res?.status !== undefined ? { status: res.status } : {})
         });
         saveLocalEvents(list);
       }
@@ -268,7 +387,7 @@ export const galleryService = {
       const list = getLocalEvents();
       const idx = list.findIndex(ev => String(ev.id) === String(id));
       if (idx !== -1) {
-        list[idx] = sanitizeEvent({ ...list[idx], ...data, photos_initialized: 1 });
+        list[idx] = sanitizeEvent({ ...list[idx], ...normalizedPayload, photos_initialized: 1 });
         saveLocalEvents(list);
         return { success: true, offline: true };
       }
@@ -566,10 +685,264 @@ export const galleryService = {
     return { success: true };
   },
 
-  // General Showcase Gallery Methods (MySQL persisted, zero old placeholders)
+  // Advanced Technologies Gallery Methods (MySQL persisted under /uploads/technologies/, zero placeholder photos)
+  getTechnologyPhotos: async () => {
+    try {
+      const data = await apiClient.get(`/gallery_events.php?scope=technologies&_t=${Date.now()}`);
+      if (Array.isArray(data)) {
+        const clean = data.map(sanitizeTechPhoto).filter(Boolean);
+        saveLocalTechPhotos(clean);
+        return clean;
+      }
+      return [];
+    } catch (e) {
+      console.warn('API unavailable for technology photos, using local cache:', e);
+      return getLocalTechPhotos();
+    }
+  },
+
+  addTechnologyPhotos: async (items, unit = 'dental-unit', onProgress) => {
+    const cleanUnit = normalizeTechnologyUnit(unit);
+    const listInput = Array.isArray(items) ? items : [items];
+    const validItems = listInput.filter((it) => it && (it.blob || it.url || it.image_url));
+    if (validItems.length === 0) return { success: true, items: [] };
+
+    const binaryItems = validItems.filter((it) => it.blob && typeof Blob !== 'undefined' && it.blob instanceof Blob);
+    const jsonItems = validItems.filter((it) => !(it.blob && typeof Blob !== 'undefined' && it.blob instanceof Blob));
+
+    const insertedAll = [];
+    let processedCount = 0;
+
+    try {
+      // 1. Upload binary files in small reliable batches of 3 via multipart/form-data
+      const BATCH_SIZE = 3;
+      for (let i = 0; i < binaryItems.length; i += BATCH_SIZE) {
+        const chunk = binaryItems.slice(i, i + BATCH_SIZE);
+        const formData = new FormData();
+        formData.append('unit', cleanUnit);
+        const captions = [];
+        chunk.forEach((it, idx) => {
+          formData.append('photos[]', it.blob, it.name || `tech_${Date.now()}_${idx}.jpg`);
+          captions.push(it.caption || '');
+        });
+        formData.append('captions', JSON.stringify(captions));
+
+        const res = await apiClient.postForm('/gallery_events.php?scope=technologies', formData);
+        const returned = Array.isArray(res?.items) ? res.items : (res?.item ? [res.item] : []);
+        insertedAll.push(...returned.map(sanitizeTechPhoto).filter(Boolean));
+        processedCount += chunk.length;
+        if (typeof onProgress === 'function') {
+          onProgress(processedCount, validItems.length);
+        }
+      }
+
+      // 2. Upload any URL / base64 items via JSON
+      if (jsonItems.length > 0) {
+        const res = await apiClient.post('/gallery_events.php?scope=technologies', {
+          unit: cleanUnit,
+          photos: jsonItems.map((it) => ({
+            url: it.image_url || it.url,
+            name: it.name || '',
+            caption: it.caption || '',
+            unit: it.unit ? normalizeTechnologyUnit(it.unit) : cleanUnit
+          }))
+        });
+        const returned = Array.isArray(res?.items) ? res.items : (res?.item ? [res.item] : []);
+        insertedAll.push(...returned.map(sanitizeTechPhoto).filter(Boolean));
+        processedCount += jsonItems.length;
+        if (typeof onProgress === 'function') {
+          onProgress(processedCount, validItems.length);
+        }
+      }
+
+      if (insertedAll.length === 0) {
+        const err = new Error('The server did not save the uploaded photo(s). Please check upload permissions.');
+        err.isApiError = true;
+        err.status = 500;
+        throw err;
+      }
+
+      const prev = getLocalTechPhotos();
+      const next = [...insertedAll.reverse(), ...prev];
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      return { success: true, items: insertedAll };
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+      // Offline dev-only local fallback when PHP server is unreachable
+      const prev = getLocalTechPhotos();
+      let maxId = prev.reduce((m, it) => Math.max(m, Number(it.id) || 0), 0);
+      const localCreated = validItems
+        .map((it) =>
+          sanitizeTechPhoto({
+            id: ++maxId,
+            image_url: it.image_url || it.url,
+            unit: cleanUnit,
+            caption: it.caption || '',
+            is_home_cover: false
+          })
+        )
+        .filter(Boolean);
+      const next = [...localCreated.reverse(), ...prev];
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      if (typeof onProgress === 'function') onProgress(validItems.length, validItems.length);
+      return { success: true, offline: true, items: localCreated };
+    }
+  },
+
+  updateTechnologyPhoto: async (id, data) => {
+    const hasCoverFlag = Boolean(data) && Object.prototype.hasOwnProperty.call(data, 'is_home_cover');
+    const payload = {
+      unit: normalizeTechnologyUnit(data.unit),
+      caption: typeof data.caption === 'string' ? data.caption.trim() : '',
+      ...(hasCoverFlag ? { is_home_cover: data.is_home_cover ? 1 : 0 } : {}),
+      ...(data.image_url || data.url ? { image_url: data.image_url || data.url } : {})
+    };
+
+    const mergeUpdated = (list, updatedItem) => {
+      const targetUnit = normalizeTechnologyUnit(updatedItem.unit);
+      const isPinned = updatedItem.is_home_cover === true || Number(updatedItem.is_home_cover) === 1;
+      return list.map((it) => {
+        if (String(it.id) === String(id)) {
+          const movedUnit = normalizeTechnologyUnit(it.unit) !== targetUnit;
+          const nextCover = hasCoverFlag || Object.prototype.hasOwnProperty.call(updatedItem, 'is_home_cover')
+            ? isPinned
+            : (movedUnit ? false : Boolean(it.is_home_cover));
+          return { ...it, ...updatedItem, unit: targetUnit, is_home_cover: nextCover };
+        }
+        if (isPinned && normalizeTechnologyUnit(it.unit) === targetUnit) {
+          return { ...it, is_home_cover: false };
+        }
+        return it;
+      });
+    };
+
+    try {
+      let res;
+      try {
+        res = await apiClient.post(`/gallery_events.php?scope=technologies&action=update&id=${id}`, payload);
+      } catch (postErr) {
+        if (postErr?.status === 401 || postErr?.status === 403) throw postErr;
+        res = await apiClient.put(`/gallery_events.php?scope=technologies&id=${id}`, payload);
+      }
+      const updated = sanitizeTechPhoto(res?.item || { ...payload, id });
+      const prev = getLocalTechPhotos();
+      const next = mergeUpdated(prev, updated || { ...payload, id });
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      return updated;
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+      const prev = getLocalTechPhotos();
+      const next = mergeUpdated(prev, { id, ...payload });
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      return { id, ...payload, ...(hasCoverFlag ? { is_home_cover: Boolean(data.is_home_cover) } : {}) };
+    }
+  },
+
+  setTechnologyHomeCover: async (id, { unit, active = true } = {}) => {
+    const wantCover = Boolean(active);
+    const applyToCache = (list, resolvedUnit, resolvedFlag) => {
+      const cleanUnit = resolvedUnit ? normalizeTechnologyUnit(resolvedUnit) : null;
+      const targetRow = list.find((it) => String(it.id) === String(id));
+      const unitToUpdate = cleanUnit || (targetRow ? normalizeTechnologyUnit(targetRow.unit) : null);
+      if (!unitToUpdate) return list;
+      return list.map((it) => {
+        if (normalizeTechnologyUnit(it.unit) !== unitToUpdate) return it;
+        return {
+          ...it,
+          is_home_cover: resolvedFlag && String(it.id) === String(id)
+        };
+      });
+    };
+
+    try {
+      const res = await apiClient.post(`/gallery_events.php?scope=technologies&action=set_home_cover&id=${id}`, {
+        id: Number(id),
+        is_home_cover: wantCover ? 1 : 0
+      });
+      const updatedItem = res?.item ? sanitizeTechPhoto(res.item) : null;
+      const resolvedUnit = updatedItem?.unit || unit;
+      const resolvedFlag = updatedItem ? updatedItem.is_home_cover : wantCover;
+      const prev = getLocalTechPhotos();
+      const next = applyToCache(prev, resolvedUnit, resolvedFlag);
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      return {
+        success: true,
+        item: updatedItem || { id, unit: resolvedUnit ? normalizeTechnologyUnit(resolvedUnit) : 'dental-unit', is_home_cover: resolvedFlag }
+      };
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+      const prev = getLocalTechPhotos();
+      const next = applyToCache(prev, unit, wantCover);
+      saveLocalTechPhotos(next);
+      notifyTechGalleryUpdated(next);
+      return { success: true, offline: true, item: { id, unit: unit ? normalizeTechnologyUnit(unit) : 'dental-unit', is_home_cover: wantCover } };
+    }
+  },
+
+  deleteTechnologyPhoto: async (id) => {
+    try {
+      await apiClient.delete(`/gallery_events.php?scope=technologies&id=${id}`);
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+    }
+    const prev = getLocalTechPhotos();
+    const next = prev.filter((it) => String(it.id) !== String(id));
+    saveLocalTechPhotos(next);
+    notifyTechGalleryUpdated(next);
+    return { success: true };
+  },
+
+  deleteTechnologyPhotos: async (ids) => {
+    const cleanIds = (Array.isArray(ids) ? ids : []).map((v) => Number(v)).filter(Boolean);
+    if (cleanIds.length === 0) return { success: true, deleted_ids: [] };
+    try {
+      await apiClient.post('/gallery_events.php?scope=technologies&action=bulk_delete', { ids: cleanIds });
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+    }
+    const idSet = new Set(cleanIds.map(String));
+    const prev = getLocalTechPhotos();
+    const next = prev.filter((it) => !idSet.has(String(it.id)));
+    saveLocalTechPhotos(next);
+    notifyTechGalleryUpdated(next);
+    return { success: true, deleted_ids: cleanIds };
+  },
+
+  clearTechnologyPhotos: async (unit = 'all') => {
+    const unitParam = unit && unit !== 'all' ? normalizeTechnologyUnit(unit) : 'all';
+    try {
+      await apiClient.post(`/gallery_events.php?scope=technologies&action=clear_all&unit=${unitParam}`, { unit: unitParam });
+    } catch (e) {
+      if (!shouldFallbackToLocal(e)) {
+        throw e;
+      }
+    }
+    const prev = getLocalTechPhotos();
+    const next = unitParam === 'all' ? [] : prev.filter((it) => it.unit !== unitParam);
+    saveLocalTechPhotos(next);
+    notifyTechGalleryUpdated(next);
+    return { success: true };
+  },
+
+  // General Showcase Gallery Methods (legacy reference)
   getShowcaseItems: async () => {
     try {
-      const data = await apiClient.get('/gallery_events.php?scope=showcase');
+      const data = await apiClient.get(`/gallery_events.php?scope=showcase&_t=${Date.now()}`);
       if (Array.isArray(data)) {
         saveLocalShowcase(data);
         return data;

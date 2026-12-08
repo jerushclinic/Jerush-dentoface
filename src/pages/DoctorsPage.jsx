@@ -9,6 +9,11 @@ import {
 } from 'lucide-react';
 import { doctorService } from '../services/doctorService';
 import { doctors as mockDoctors } from '../data/doctors';
+import {
+  REGIONAL_CENTRES,
+  resolveDoctorCentres as getDoctorCentres,
+  formatDoctorCentreLabel as getDoctorCentreBadge
+} from '../data/doctorCentres';
 import DoctorProfileModal from '../components/common/DoctorProfileModal';
 
 // Animated floating glassy cards data for the Hero Banner
@@ -64,120 +69,6 @@ const FLOATING_GLASS_CARDS = [
     tilt: 'rotate-[6deg] lg:-translate-y-3'
   }
 ];
-
-// 4 Regional Hospital Centres for Location Filtering
-const REGIONAL_CENTRES = [
-  { id: 'all', label: 'All Locations', shortLabel: 'All Locations' },
-  { id: 'thuckalay', label: 'Thuckalay - Kanyakumari', shortLabel: 'Thuckalay - Kanyakumari', city: 'Thuckalay - Kanyakumari' },
-  { id: 'chennai', label: 'Chennai', shortLabel: 'Chennai', city: 'Chennai' },
-  { id: 'trichy', label: 'Trichy', shortLabel: 'Trichy', city: 'Trichy' },
-  { id: 'dubai', label: 'Dubai', shortLabel: 'Dubai', city: 'Dubai' }
-];
-
-// Doctor to Regional Hospital Centres Mapping
-const DOCTOR_CENTRES = {
-  // Dr. A. Bladbin (All 4 Regional Centres)
-  1: ['thuckalay', 'chennai', 'trichy', 'dubai'],
-  // Dr. C. Binila Bladbin (All 4 Regional Centres)
-  2: ['thuckalay', 'chennai', 'trichy', 'dubai'],
-  // Dr. Sherine Ponraj (Thuckalay HQ)
-  3: ['thuckalay'],
-  // Dr. S. Brindha (Chennai Centre)
-  4: ['chennai'],
-  // Dr. U. Nivedan / Nivedhan (Chennai Centre)
-  5: ['chennai'],
-  // Dr. V. Jasmin Shamili (Thuckalay HQ)
-  6: ['thuckalay'],
-  // Dr. C. J. Aishwarya (Thuckalay HQ)
-  7: ['thuckalay'],
-  // Dr. L. V. Saru Padma (Chennai Centre)
-  8: ['chennai'],
-  // Dr. S. Geetha Priya (Trichy Centre)
-  9: ['trichy'],
-  // Dr. T. Ameega Jolly (Thuckalay HQ)
-  10: ['thuckalay'],
-  // Dr. S. Abiram Prasaanth (Chennai Centre)
-  11: ['chennai'],
-  // Dr. A. Vijayalakshmi (Thuckalay HQ)
-  12: ['thuckalay'],
-  // Dr. R. Ranisha (Thuckalay HQ)
-  13: ['thuckalay'],
-  // Dr. Priyadharshini (Thuckalay HQ)
-  14: ['thuckalay'],
-  // Dr. P. G. Suryambika (Thuckalay HQ)
-  15: ['thuckalay'],
-  // Dr. C. Monicka (Chennai Centre)
-  16: ['chennai'],
-  // Dr. E. S. Jincy (Dubai Centre)
-  17: ['dubai']
-};
-
-const NAME_CENTRE_RULES = [
-  { match: (n) => n.includes('BLADBIN') && !n.includes('BINILA'), centres: ['thuckalay', 'chennai', 'trichy', 'dubai'] },
-  { match: (n) => n.includes('BINILA'), centres: ['thuckalay', 'chennai', 'trichy', 'dubai'] },
-  { match: (n) => n.includes('SHERINE'), centres: ['thuckalay'] },
-  { match: (n) => n.includes('JASMIN'), centres: ['thuckalay'] },
-  { match: (n) => n.includes('BRINDHA'), centres: ['chennai'] },
-  { match: (n) => n.includes('NIVEDAN') || n.includes('NIVETHAN') || n.includes('NIVEDHAN'), centres: ['chennai'] },
-  { match: (n) => n.includes('SARU') || n.includes('SAARU'), centres: ['chennai'] },
-  { match: (n) => n.includes('GEETHA'), centres: ['trichy'] },
-  { match: (n) => n.includes('ABIRAM'), centres: ['chennai'] },
-  { match: (n) => n.includes('NERANJANA') || n.includes('NIRANJANA'), centres: ['chennai'] },
-  { match: (n) => n.includes('MONICKA'), centres: ['chennai'] },
-  { match: (n) => n.includes('JINCY'), centres: ['dubai'] }
-];
-
-const getDoctorCentres = (doc) => {
-  if (!doc) return ['thuckalay'];
-
-  const name = (doc.name || '').toUpperCase();
-  const matchedRule = NAME_CENTRE_RULES.find((rule) => rule.match(name));
-  if (matchedRule) return matchedRule.centres;
-
-  if (DOCTOR_CENTRES[doc.id]) {
-    return DOCTOR_CENTRES[doc.id];
-  }
-
-  const branchStr = (doc.branch || doc.centre || doc.location || '').toLowerCase();
-  const parsed = new Set();
-  if (branchStr) {
-    if (branchStr.includes('thuckalay') || branchStr.includes('kanyakumari')) parsed.add('thuckalay');
-    if (branchStr.includes('chennai')) parsed.add('chennai');
-    if (branchStr.includes('trichy')) parsed.add('trichy');
-    if (branchStr.includes('dubai') || branchStr.includes('uae')) parsed.add('dubai');
-  }
-  if (parsed.size > 0) return Array.from(parsed);
-
-  return ['thuckalay'];
-};
-
-const CENTRE_SHORT_LABELS = {
-  thuckalay: 'Thuckalay (HQ)',
-  chennai: 'Chennai Centre',
-  trichy: 'Trichy Centre',
-  dubai: 'Dubai Centre'
-};
-
-const CENTRE_COMPACT_NAMES = {
-  thuckalay: 'Thuckalay',
-  chennai: 'Chennai',
-  trichy: 'Trichy',
-  dubai: 'Dubai'
-};
-
-const getDoctorCentreBadge = (doc, currentActiveCentre) => {
-  if (CENTRE_SHORT_LABELS[currentActiveCentre]) {
-    return CENTRE_SHORT_LABELS[currentActiveCentre];
-  }
-
-  const centres = getDoctorCentres(doc);
-  if (centres.length === 4) return 'All 4 Regional Centres';
-  if (centres.length === 1) return CENTRE_SHORT_LABELS[centres[0]] || 'Thuckalay (HQ)';
-
-  const names = centres.map((c) => CENTRE_COMPACT_NAMES[c] || c);
-  if (names.length === 2) return `${names[0]} & ${names[1]}`;
-  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
-};
 
 // Specialty Categories for Filtering (Dental / Hair / Skin / Body focus)
 const SPECIALTY_CATEGORIES = [

@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { useSearchParams, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar, Camera, Maximize2, ArrowRight, ChevronLeft, ChevronRight,
   ChevronDown, Image as ImageIcon, Search, Layers, Sparkles, Filter,
-  CheckCircle2, Award, Eye, X, Star, RefreshCw, AlertCircle
+  CheckCircle2, Award, Eye, X, Star, RefreshCw, AlertCircle, Share2, Check
 } from 'lucide-react';
-import { galleryService, normalizeImageUrl } from '../services/galleryService';
+import { galleryService, normalizeImageUrl, toEventSlug } from '../services/galleryService';
 
 // Organic Constellation Slot Geometry around Hero (populated strictly from live uploaded albums)
 const HERO_CARD_SLOTS = [
@@ -63,20 +63,20 @@ const CATEGORIES = [
   { id: 'outreach', label: 'Community Outreach' }
 ];
 
-// Helper to categorize events dynamically
+// Helper to categorize events dynamically (uses word-boundary matching so "community" doesn't match "unit")
 const getEventCategory = (ev) => {
   const t = ((ev.title || '') + ' ' + (ev.description || '')).toLowerCase();
-  if (t.includes('opening') || t.includes('inaugur') || t.includes('unit') || t.includes('technology') || t.includes('jerushaligne')) {
-    return { id: 'inauguration', label: 'Inauguration & Tech', badge: 'Flagship Inauguration' };
-  }
-  if (t.includes('birthday') || t.includes('bladbin') || t.includes('founder') || t.includes('chairman') || t.includes('crescita') || t.includes('anniversary')) {
-    return { id: 'milestones', label: 'Milestones & Leadership', badge: 'Leadership Milestone' };
-  }
-  if (t.includes('onam') || t.includes('christmas') || t.includes('estrella') || t.includes('festival') || t.includes('pookolam') || t.includes('pookalam')) {
+  if (/\b(onam|christmas|estrella|festival|pookolam|pookalam|diwali|pongal)\b/.test(t)) {
     return { id: 'cultural', label: 'Cultural & Festivals', badge: 'Cultural Festival' };
   }
-  if (t.includes('camp') || t.includes('screening') || t.includes('community') || t.includes('health')) {
+  if (/\b(camp|screening|community|outreach)\b/.test(t)) {
     return { id: 'outreach', label: 'Community Outreach', badge: 'Medical Camp' };
+  }
+  if (/\b(opening|inauguration|inaugural|units?|technology|jerushaligne|launch)\b/.test(t)) {
+    return { id: 'inauguration', label: 'Inauguration & Tech', badge: 'Flagship Inauguration' };
+  }
+  if (/\b(birthday|bladbin|founder|chairman|crescita|anniversary|milestone)\b/.test(t)) {
+    return { id: 'milestones', label: 'Milestones & Leadership', badge: 'Leadership Milestone' };
   }
   return { id: 'celebration', label: 'Celebrations', badge: 'Hospital Celebration' };
 };
@@ -224,6 +224,8 @@ const sortEventsByDate = (eventList) => {
 export default function EventsPage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const { eventSlug } = useParams();
+  const navigate = useNavigate();
 
   // Jerush Events States
   const [events, setEvents] = useState([]);
@@ -231,18 +233,20 @@ export default function EventsPage() {
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingAlbumPhotos, setLoadingAlbumPhotos] = useState(false);
   const [albumLoadError, setAlbumLoadError] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [selectedYear, setSelectedYear] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const touchStartXRef = useRef(null);
 
   // Load published events list on mount
   useEffect(() => {
     setLoadingEvents(true);
     galleryService.getEvents()
       .then(data => {
-        const publishedEvents = (data || []).filter(e => e.status !== 'draft');
+        const publishedEvents = (data || []).filter(e => String(e.status || 'published').toLowerCase() !== 'draft');
         const sortedEvents = sortEventsByDate(publishedEvents);
         setEvents(sortedEvents);
         setLoadingEvents(false);
@@ -253,35 +257,14 @@ export default function EventsPage() {
       });
   }, []);
 
-  // Check URL parameter for specific event linking & reset to events list on navigation
+  // Update browser tab title dynamically when opening/closing an event album
   useEffect(() => {
-    const eventIdParam = searchParams.get('eventId');
-    if (eventIdParam) {
-      setLoadingEvents(true);
-      setLoadingAlbumPhotos(true);
-      setAlbumLoadError('');
-      galleryService.getEventById(eventIdParam)
-        .then(data => {
-          if (data && data.status === 'draft') {
-            setSelectedEvent(null);
-          } else {
-            setSelectedEvent(data);
-          }
-          setLoadingEvents(false);
-          setLoadingAlbumPhotos(false);
-        })
-        .catch(err => {
-          console.error("Error loading event photos from parameter:", err);
-          setAlbumLoadError(err?.message || 'Unable to load album photos right now.');
-          setLoadingEvents(false);
-          setLoadingAlbumPhotos(false);
-        });
+    if (selectedEvent?.title) {
+      document.title = `${selectedEvent.title} | Jerush Dentofacial`;
     } else {
-      setSelectedEvent(null);
-      setLoadingAlbumPhotos(false);
-      setAlbumLoadError('');
+      document.title = 'Event Albums & Celebrations | Jerush Dentofacial';
     }
-  }, [searchParams, location.key, location.pathname, location.state]);
+  }, [selectedEvent?.title]);
 
   const fetchSelectedEventDetails = (eventId) => {
     setAlbumLoadError('');
@@ -291,8 +274,8 @@ export default function EventsPage() {
       .then(data => {
         if (data) {
           setSelectedEvent(prev =>
-            prev && String(prev.id) === String(data.id)
-              ? { ...prev, ...data, photos: Array.isArray(data.photos) ? data.photos : [] }
+            !prev || String(prev.id) === String(data.id)
+              ? { ...(prev || {}), ...data, photos: Array.isArray(data.photos) ? data.photos : [] }
               : prev
           );
           if (Array.isArray(data.photos)) {
@@ -314,18 +297,105 @@ export default function EventsPage() {
       });
   };
 
+  // Sync URL (/events/:eventSlug or legacy /events?eventId=...) with active album
+  useEffect(() => {
+    const eventIdParam = searchParams.get('eventId');
+
+    // 1. Legacy ?eventId= link: load event and replace URL with clean event-name slug
+    if (eventIdParam) {
+      setLoadingAlbumPhotos(true);
+      setAlbumLoadError('');
+      galleryService.getEventById(eventIdParam)
+        .then(data => {
+          if (data && String(data.status || 'published').toLowerCase() !== 'draft') {
+            setSelectedEvent(data);
+            navigate(`/events/${toEventSlug(data)}`, { replace: true });
+          } else {
+            setSelectedEvent(null);
+            navigate('/events', { replace: true });
+          }
+          setLoadingAlbumPhotos(false);
+        })
+        .catch(err => {
+          console.error("Error loading event photos from parameter:", err);
+          setAlbumLoadError(err?.message || 'Unable to load album photos right now.');
+          setLoadingAlbumPhotos(false);
+        });
+      return;
+    }
+
+    // 2. Clean slug route (/events/<event-name>)
+    if (eventSlug) {
+      const normalizedSlug = decodeURIComponent(eventSlug).toLowerCase().trim();
+
+      // If already selected and matches slug, ensure photos are loaded
+      if (selectedEvent && (toEventSlug(selectedEvent) === normalizedSlug || String(selectedEvent.id) === normalizedSlug)) {
+        if (!Array.isArray(selectedEvent.photos) && !loadingAlbumPhotos && !albumLoadError) {
+          fetchSelectedEventDetails(selectedEvent.id);
+        }
+        return;
+      }
+
+      if (events.length > 0) {
+        const matched = events.find(
+          (ev) => toEventSlug(ev) === normalizedSlug || String(ev.id) === normalizedSlug
+        );
+        if (matched) {
+          setSelectedEvent(matched);
+          fetchSelectedEventDetails(matched.id);
+        } else if (!loadingEvents) {
+          // Unknown/draft slug -> return cleanly to all events
+          setSelectedEvent(null);
+          navigate('/events', { replace: true });
+        }
+      } else if (!loadingEvents) {
+        setSelectedEvent(null);
+        navigate('/events', { replace: true });
+      }
+      return;
+    }
+
+    // 3. Base /events route -> show all albums grid
+    setSelectedEvent(null);
+    setLightboxPhoto(null);
+    setLoadingAlbumPhotos(false);
+    setAlbumLoadError('');
+  }, [eventSlug, searchParams, events, loadingEvents, location.state]);
+
+  const handleBackToAllEvents = () => {
+    setSelectedEvent(null);
+    setLightboxPhoto(null);
+    setAlbumLoadError('');
+    navigate('/events');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleEventClick = (eventItem) => {
+    if (!eventItem) return;
+    const slug = toEventSlug(eventItem);
     setSelectedEvent(eventItem);
     setAlbumLoadError('');
+    navigate(`/events/${slug}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (eventItem && Array.isArray(eventItem.photos) && eventItem.photos.length > 0) {
+    if (Array.isArray(eventItem.photos) && eventItem.photos.length > 0) {
       setLoadingAlbumPhotos(false);
     } else {
       setLoadingAlbumPhotos(true);
     }
 
     fetchSelectedEventDetails(eventItem.id);
+  };
+
+  const handleCopyAlbumLink = () => {
+    if (!selectedEvent) return;
+    const url = `${window.location.origin}/events/${toEventSlug(selectedEvent)}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2200);
+      }).catch(() => {});
+    }
   };
 
   const openLightbox = (photo, index) => {
@@ -428,6 +498,8 @@ export default function EventsPage() {
     return selectedEvent?.photos || [];
   }, [selectedEvent]);
 
+  const isResolvingRouteEvent = Boolean((eventSlug || searchParams.get('eventId')) && !selectedEvent);
+
   return (
     <div className="bg-slate-50 text-slate-800 min-h-screen pt-0 font-body relative overflow-hidden text-left">
 
@@ -435,24 +507,49 @@ export default function EventsPage() {
       <div className="absolute top-[600px] left-1/4 w-[600px] h-[600px] bg-brandBlue/5 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-[900px] right-10 w-[500px] h-[500px] bg-brandSky/5 rounded-full blur-[140px] pointer-events-none" />
 
+      {/* Direct-Link Event Resolution Skeleton (avoids flashing all-events hero on direct /events/:slug visit or refresh) */}
+      {isResolvingRouteEvent && (
+        <>
+          <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white pt-24 pb-10 sm:pt-32 sm:pb-14">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+              <div className="h-9 w-40 rounded-full bg-white/15 animate-pulse" />
+              <div className="h-10 sm:h-12 w-3/4 max-w-2xl rounded-2xl bg-white/15 animate-pulse" />
+              <div className="h-4 w-2/3 max-w-xl rounded-full bg-white/10 animate-pulse" />
+            </div>
+          </section>
+          <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 2xl:px-16 py-10">
+            <div className="columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-6">
+              {[220, 180, 240, 200, 210, 190, 230, 175].map((h, i) => (
+                <div
+                  key={i}
+                  style={{ height: `${h}px` }}
+                  className="break-inside-avoid rounded-2xl sm:rounded-3xl bg-slate-200/70 animate-pulse mb-4 sm:mb-6"
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
       {/* ─── 1. GRAND CELEBRATION EXHIBITION PAVILION & SHOWCASE FAN HERO ─── */}
       {/* ─── 1A. GRAND CELEBRATION EXHIBITION PAVILION HERO (ALL EVENTS VIEW) ─── */}
-      {!selectedEvent && (
-        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0F294D] via-[#1B4B82] to-[#2563A6] text-white min-h-screen min-h-[100dvh] flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10 select-none">
+      {!selectedEvent && !isResolvingRouteEvent && (
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white min-h-0 md:min-h-[100dvh] flex flex-col justify-between pt-24 pb-12 sm:pt-28 sm:pb-14 md:pt-32 md:pb-10 select-none">
 
           {/* Ambient atmospheric sunburst & celebratory flares */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/15 rounded-full blur-[140px]" />
-            <div className="absolute top-1/4 -left-48 w-[500px] h-[500px] bg-brandSky/25 rounded-full blur-[120px]" />
-            <div className="absolute top-1/3 -right-48 w-[500px] h-[500px] bg-amber-300/15 rounded-full blur-[120px]" />
-            <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent" />
+            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] md:w-[850px] h-[520px] md:h-[850px] bg-white/10 rounded-full blur-[120px] md:blur-[140px]" />
+            <div className="absolute top-1/4 -left-48 w-[360px] md:w-[500px] h-[360px] md:h-[500px] bg-brandSky/20 rounded-full blur-[110px]" />
+            <div className="absolute top-1/3 -right-48 w-[360px] md:w-[500px] h-[360px] md:h-[500px] bg-amber-300/12 rounded-full blur-[110px]" />
+            <div className="absolute inset-0 opacity-35 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/25 via-transparent to-transparent" />
           </div>
 
           {/* ══════════════════════════════════════════════════════════════════
               GIANT ARCHITECTURAL BACKDROP TYPOGRAPHY: "JERUSH CELEBRATIONS"
+              (Desktop & tablet only so mobile hero stays clean and compact)
               ══════════════════════════════════════════════════════════════════ */}
-          <div className="flex absolute top-20 sm:top-24 md:top-28 lg:top-32 xl:top-36 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-2 sm:px-4">
-            <span className="font-headline font-black text-3xl sm:text-5xl md:text-7xl lg:text-[88px] xl:text-[115px] 2xl:text-[145px] uppercase tracking-wider text-white/20 sm:text-white/25 leading-none drop-shadow-sm whitespace-nowrap text-center">
+          <div className="hidden md:flex absolute md:top-28 lg:top-32 xl:top-36 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-4">
+            <span className="font-headline font-black md:text-7xl lg:text-[88px] xl:text-[115px] 2xl:text-[145px] uppercase tracking-wider text-white/20 leading-none drop-shadow-sm whitespace-nowrap text-center">
               JERUSH CELEBRATIONS
             </span>
           </div>
@@ -544,84 +641,68 @@ export default function EventsPage() {
           {/* ══════════════════════════════════════════════════════════════════
               FOREGROUND HERO STAGE (Center-Focused Typography & Quick CTAs)
               ══════════════════════════════════════════════════════════════════ */}
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex-1 flex flex-col justify-center items-center w-full my-auto py-8">
+          <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 text-center flex-1 flex flex-col justify-center items-center w-full my-auto py-3 md:py-8">
 
             {/* Two-Color Title with Cursive Accent Font, conforming to 1.40 Line Height */}
             <motion.h1
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
               style={{ lineHeight: 1.4 }}
-              className="text-3xl sm:text-5xl md:text-6xl font-headline font-black text-white leading-[1.4] tracking-tight drop-shadow-sm max-w-4xl mx-auto"
+              className="text-[28px] sm:text-5xl md:text-6xl font-headline font-black text-white leading-[1.4] tracking-tight drop-shadow-sm max-w-4xl mx-auto"
             >
               Moments of Joy, Milestones &amp;{' '}
-              <span className="font-cursive font-normal text-transparent bg-clip-text bg-gradient-to-r from-brandSky via-cyan-300 to-sky-200 text-4xl sm:text-6xl md:text-7xl lg:text-[76px] capitalize px-2 tracking-normal inline-block overflow-visible drop-shadow-[0_2px_20px_rgba(30,151,212,0.4)]">
+              <span className="font-cursive font-normal text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-cyan-200 text-[42px] sm:text-6xl md:text-7xl lg:text-[76px] capitalize px-1 sm:px-2 tracking-normal inline-block overflow-visible drop-shadow-[0_2px_18px_rgba(14,165,233,0.45)]">
                 Grand Celebrations
               </span>
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-sm sm:text-base text-slate-100 font-normal leading-relaxed max-w-2xl mx-auto mt-4 px-2"
+              transition={{ duration: 0.65, delay: 0.16 }}
+              className="text-[13px] sm:text-base text-slate-100/90 font-normal leading-relaxed max-w-md sm:max-w-2xl mx-auto mt-3 sm:mt-4"
             >
-              Immerse yourself in our clinical inaugurations, surgical milestones, hospital anniversaries, and vibrant team celebrations across Jerush Centre of Excellence.
+              Explore our clinical inaugurations, surgical milestones, hospital anniversaries, and team celebrations across Jerush Centres of Excellence.
             </motion.p>
 
-            {/* Scroll Action Button */}
+            {/* Compact Live Archive Counters + Scroll Action Button */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="mt-8 flex items-center justify-center gap-3"
+              transition={{ duration: 0.6, delay: 0.24 }}
+              className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto"
             >
+              {!loadingEvents && events.length > 0 && (
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-sky-100 md:hidden">
+                  <span className="flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-brandSky" />
+                    <strong className="text-white font-extrabold">{events.length}</strong> {events.length === 1 ? 'Album' : 'Albums'}
+                  </span>
+                  {totalPhotosCount > 0 && (
+                    <>
+                      <span className="w-1 h-1 rounded-full bg-white/40" />
+                      <span className="flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-brandSky" />
+                        <strong className="text-white font-extrabold">{totalPhotosCount}</strong> Photos
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
                   const el = document.getElementById('exhibition-gallery');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="py-3 px-8 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md text-white border border-white/50 font-headline font-bold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2 group"
+                className="py-2.5 sm:py-3 px-7 sm:px-8 rounded-full bg-white text-[#0F294D] md:bg-white/20 md:hover:bg-white/35 md:text-white backdrop-blur-md border border-white/60 md:border-white/50 font-headline font-bold text-xs sm:text-sm shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2 group"
               >
                 <span>Browse All Albums</span>
-                <ChevronDown className="w-4 h-4 text-sky-200 group-hover:translate-y-0.5 transition-transform" />
+                <ChevronDown className="w-4 h-4 text-brandBlue md:text-sky-200 group-hover:translate-y-0.5 transition-transform" />
               </button>
             </motion.div>
-
-            {/* Mobile Floating Cards Mini Strip (Only visible on small screens < md) */}
-            <div className="md:hidden mt-6 w-full overflow-x-auto pb-2 scrollbar-none flex items-center gap-3 px-2">
-              {liveFloatingHeroCards.slice(0, 4).map((card) => (
-                <div
-                  key={card.id}
-                  onClick={() => {
-                    const targetId = card.eventId || card.id;
-                    const ev = events.find(e => String(e.id) === String(targetId)) || {
-                      id: targetId,
-                      title: card.fullTitle,
-                      event_date: card.date,
-                      cover_image: card.image,
-                      photo_count: card.photoCount
-                    };
-                    handleEventClick(ev);
-                  }}
-                  className="shrink-0 w-36 rounded-2xl p-2 bg-white/15 backdrop-blur-xl border border-white/30 text-left shadow-lg cursor-pointer active:scale-95 transition-all"
-                >
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/40 mb-1.5 flex items-center justify-center">
-                    {card.image ? (
-                      <img src={card.image} alt={card.title} className="w-full h-full object-cover" loading="lazy" />
-                    ) : (
-                      <Camera className="w-5 h-5 text-sky-200/60" />
-                    )}
-                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-950/80 text-white text-[9px] font-bold">
-                      {card.photoCount}
-                    </span>
-                  </div>
-                  <p className="text-[10px] font-headline font-bold text-white truncate">{card.title}</p>
-                  <span className="text-[8px] text-sky-200 font-semibold">{card.date}</span>
-                </div>
-              ))}
-            </div>
 
           </div>
         </section>
@@ -629,7 +710,7 @@ export default function EventsPage() {
 
       {/* ─── 1B. DETAILED EVENT EXHIBITION HERO BANNER (Full-width Dark Navy) ─── */}
       {selectedEvent && (
-        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0F294D] via-[#1B4B82] to-[#2563A6] text-white pt-28 sm:pt-32 lg:pt-36 pb-12 sm:pb-16 select-none shadow-lg">
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white pt-24 pb-8 sm:pt-32 sm:pb-14 lg:pt-36 lg:pb-16 select-none shadow-lg">
           {/* Cover image ambient background */}
           {selectedEvent.cover_image && (
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -638,59 +719,79 @@ export default function EventsPage() {
                 alt=""
                 className="w-full h-full object-cover object-center opacity-25 scale-110 filter blur-sm"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0F294D]/90 via-[#1B4B82]/85 to-[#0F294D]" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0A1F3D]/90 via-[#153F73]/85 to-[#0A1F3D]" />
             </div>
           )}
 
           {/* Atmospheric Lights */}
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-white/10 rounded-full blur-[140px] pointer-events-none" />
-          <div className="absolute top-1/4 -right-48 w-[500px] h-[500px] bg-brandSky/20 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] sm:w-[850px] h-[520px] sm:h-[850px] bg-white/10 rounded-full blur-[120px] sm:blur-[140px] pointer-events-none" />
+          <div className="absolute top-1/4 -right-48 w-[360px] sm:w-[500px] h-[360px] sm:h-[500px] bg-brandSky/20 rounded-full blur-[110px] pointer-events-none" />
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
-            {/* Top Navigation & Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/20">
+            {/* Top Navigation & Controls (Single crisp row on mobile) */}
+            <div className="flex items-center justify-between gap-2 mb-5 sm:mb-6 pb-3.5 sm:pb-4 border-b border-white/20">
               <button
-                onClick={() => setSelectedEvent(null)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md text-white border border-white/30 text-xs sm:text-sm font-headline font-bold shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+                onClick={handleBackToAllEvents}
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md text-white border border-white/30 text-xs sm:text-sm font-headline font-bold shadow-md active:scale-95 transition-all cursor-pointer group shrink-0"
               >
                 <ChevronLeft className="w-4 h-4 text-sky-200 group-hover:-translate-x-0.5 transition-transform" />
-                <span>Back to All Exhibitions</span>
+                <span className="sm:hidden">All Events</span>
+                <span className="hidden sm:inline">Back to All Events</span>
               </button>
 
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md text-sky-200 border border-white/25 text-xs font-bold shadow-sm">
-                <Layers className="w-4 h-4 text-brandSky" />
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-white/15 backdrop-blur-md text-sky-200 border border-white/25 text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
+                <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brandSky" />
                 <span className="text-white font-extrabold">
                   {loadingAlbumPhotos ? (selectedEvent.photo_count || displayedPhotos.length) : displayedPhotos.length}
                 </span>
-                <span>Photographs in Exhibition</span>
+                <span className="sm:hidden">Photos</span>
+                <span className="hidden sm:inline">Photos in Album</span>
               </div>
             </div>
 
             {/* Badges: Date + Category */}
-            <div className="flex flex-wrap items-center gap-2.5 mb-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200 uppercase tracking-wider bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/25 shadow-xs">
-                <Calendar className="w-3.5 h-3.5 text-brandSky" />
-                <span>{selectedEvent.event_date}</span>
-              </span>
-              <span className="text-xs font-bold text-white uppercase tracking-wider bg-brandSky/30 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-brandSky/50 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              {selectedEvent.event_date && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-sky-200 uppercase tracking-wider bg-white/15 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-white/25 shadow-xs">
+                  <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brandSky" />
+                  <span>{selectedEvent.event_date}</span>
+                </span>
+              )}
+              <span className="text-[10px] sm:text-xs font-bold text-white uppercase tracking-wider bg-brandSky/30 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-brandSky/50 shadow-xs">
                 {getEventCategory(selectedEvent).badge}
               </span>
-              <span className="text-xs font-semibold text-slate-300 bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
+              <span className="hidden sm:inline-flex text-xs font-semibold text-slate-300 bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
                 Jerush Regional Centre
               </span>
             </div>
 
-            {/* Event Headline conforming to 1.40 Line Height */}
-            <h1
-              style={{ lineHeight: 1.4 }}
-              className="font-headline font-black text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-[1.4] max-w-4xl"
-            >
-              {selectedEvent.title}
-            </h1>
+            {/* Event Headline conforming to 1.40 Line Height & Two-Color Title Convention */}
+            {(() => {
+              const words = String(selectedEvent.title || '').trim().split(/\s+/).filter(Boolean);
+              const splitIdx = words.length > 2 ? Math.max(1, words.length - 2) : (words.length > 1 ? 1 : words.length);
+              const basePart = words.slice(0, splitIdx).join(' ');
+              const accentPart = words.slice(splitIdx).join(' ');
+              return (
+                <h1
+                  style={{ lineHeight: 1.4 }}
+                  className="font-headline font-black text-2xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-[1.4] max-w-4xl"
+                >
+                  {basePart}
+                  {accentPart && (
+                    <>
+                      {' '}
+                      <span className="bg-gradient-to-r from-brandSky via-sky-300 to-white bg-clip-text text-transparent">
+                        {accentPart}
+                      </span>
+                    </>
+                  )}
+                </h1>
+              );
+            })()}
 
             {/* Description */}
             {selectedEvent.description && (
-              <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed font-normal max-w-3xl">
+              <p className="mt-2.5 sm:mt-3 text-[13px] sm:text-base text-slate-200/95 leading-relaxed font-normal max-w-3xl">
                 {selectedEvent.description}
               </p>
             )}
@@ -699,18 +800,26 @@ export default function EventsPage() {
       )}
 
       {/* ─── 2. MAIN CONTENT AREA: EXHIBITIONS GALLERY ─── */}
-      <div id="exhibition-gallery" className="w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 2xl:px-16 relative z-10 py-8 sm:py-12">
+      {!isResolvingRouteEvent && (
+      <div
+        id="exhibition-gallery"
+        className={`w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 2xl:px-16 relative z-10 pb-24 md:pb-14 ${
+          !selectedEvent
+            ? '-mt-5 md:mt-0 rounded-t-[28px] md:rounded-none bg-slate-50 pt-6 sm:pt-8 md:pt-12 shadow-[0_-12px_30px_rgba(10,31,61,0.18)] md:shadow-none'
+            : 'pt-6 sm:pt-10 md:pt-12'
+        }`}
+      >
 
         {/* Section Heading above controls (When viewing all events) */}
         {!selectedEvent && (
-          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-6">
+          <div className="mb-4 sm:mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 sm:border-b sm:border-slate-200/80 sm:pb-5">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-brandBlue font-headline">
+              <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-brandBlue font-headline">
                 Photographic Archives
               </span>
               <h2
                 style={{ lineHeight: 1.4 }}
-                className="text-2xl sm:text-3xl font-headline font-black text-slate-900 tracking-tight leading-[1.4] mt-1"
+                className="text-xl sm:text-3xl font-headline font-black text-slate-900 tracking-tight leading-[1.4] mt-0.5"
               >
                 Explore Every{' '}
                 <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
@@ -718,31 +827,108 @@ export default function EventsPage() {
                 </span>
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md font-normal">
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md font-normal hidden sm:block">
               Filter by celebration category or select by year to explore our complete photographic history across all regional centres.
             </p>
           </div>
         )}
 
-        {/* ─── 4. CONTROLS & FILTER BAR ─── */}
+        {/* ─── 4. CONTROLS & FILTER BAR (Sleek 2-row borderless layout on mobile, unified toolbar on desktop) ─── */}
         {!selectedEvent && (
-          <div className="mb-10 space-y-4">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-sm">
+          <div className="mb-6 sm:mb-9">
+            {/* Mobile & Tablet Compact Controls (< lg) */}
+            <div className="lg:hidden space-y-3">
+              {/* Row 1: Search Input + Compact Year Select Pill side-by-side */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Search albums..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200/90 text-slate-900 text-xs font-medium rounded-full placeholder-slate-400 focus:outline-none focus:border-brandSky focus:ring-2 focus:ring-brandSky/15 transition-all shadow-xs"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
 
-              {/* Category Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                {availableYears.length > 0 && (
+                  <div className="relative shrink-0">
+                    <Calendar className="w-3.5 h-3.5 text-brandBlue absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <select
+                      aria-label="Filter by year"
+                      value={selectedYear}
+                      onChange={(e) => setSelectedYear(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200/90 text-slate-800 text-xs font-headline font-bold rounded-full pl-8 pr-7 py-2.5 focus:outline-none focus:border-brandSky shadow-xs cursor-pointer"
+                    >
+                      <option value="all">All Years</option>
+                      {availableYears.map((year) => (
+                        <option key={year} value={year}>{year}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                )}
+              </div>
+
+              {/* Row 2: Clean edge-to-edge scrollable Category Pills (only populated categories) */}
+              <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
                 {CATEGORIES.map(cat => {
-                  const isActive = selectedCategory === cat.id;
                   const count = cat.id === 'all'
                     ? events.length
                     : events.filter(e => getEventCategory(e).id === cat.id).length;
+                  if (cat.id !== 'all' && count === 0) return null;
+                  const isActive = selectedCategory === cat.id;
                   return (
                     <button
                       key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`px-3.5 py-2 rounded-full text-[11px] font-headline font-bold tracking-wide transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        isActive
+                          ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-brandBlue/20'
+                          : 'bg-white text-slate-600 border border-slate-200/90 hover:border-brandSky/40'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
+                        isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500'
+                      }`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop Single-Row Filter Bar (lg+) */}
+            <div className="hidden lg:flex items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-sm">
+              {/* Category Pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                {CATEGORIES.map(cat => {
+                  const count = cat.id === 'all'
+                    ? events.length
+                    : events.filter(e => getEventCategory(e).id === cat.id).length;
+                  if (cat.id !== 'all' && count === 0) return null;
+                  const isActive = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-headline font-bold uppercase tracking-wider transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 ${
                         isActive
-                          ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-brandBlue/20 scale-[1.02]'
+                          ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-md shadow-brandBlue/20'
                           : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200/70 hover:border-slate-300'
                       }`}
                     >
@@ -758,36 +944,38 @@ export default function EventsPage() {
               </div>
 
               {/* Year Switcher & Search */}
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-                {/* Year segmented toggle */}
-                <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shadow-inner">
-                  <button
-                    onClick={() => setSelectedYear('all')}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      selectedYear === 'all'
-                        ? 'bg-white text-slate-900 shadow-xs font-bold'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    All Years
-                  </button>
-                  {availableYears.map(year => (
+              <div className="flex items-center gap-2.5 shrink-0">
+                {availableYears.length > 0 && (
+                  <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shadow-inner">
                     <button
-                      key={year}
-                      onClick={() => setSelectedYear(year)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        selectedYear === year
+                      type="button"
+                      onClick={() => setSelectedYear('all')}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+                        selectedYear === 'all'
                           ? 'bg-white text-slate-900 shadow-xs font-bold'
                           : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      {year}
+                      All Years
                     </button>
-                  ))}
-                </div>
+                    {availableYears.map(year => (
+                      <button
+                        key={year}
+                        type="button"
+                        onClick={() => setSelectedYear(year)}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+                          selectedYear === year
+                            ? 'bg-white text-slate-900 shadow-xs font-bold'
+                            : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        {year}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-                {/* Search Box */}
-                <div className="relative w-full sm:w-64">
+                <div className="relative w-64">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
@@ -798,6 +986,7 @@ export default function EventsPage() {
                   />
                   {searchQuery && (
                     <button
+                      type="button"
                       onClick={() => setSearchQuery('')}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
@@ -806,7 +995,6 @@ export default function EventsPage() {
                   )}
                 </div>
               </div>
-
             </div>
           </div>
         )}
@@ -836,7 +1024,7 @@ export default function EventsPage() {
                   transition={{ duration: 0.3 }}
                 >
                   {/* 3-Column Layered Photo Deck Album Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 lg:gap-10">
                     {filteredEvents.map((ev) => {
                       const categoryInfo = getEventCategory(ev);
                       const photoCount = ev.photo_count || (ev.photos ? ev.photos.length : 0);
@@ -844,52 +1032,30 @@ export default function EventsPage() {
                         <div
                           key={ev.id}
                           onClick={() => handleEventClick(ev)}
-                          className="relative group cursor-pointer text-left flex flex-col p-2.5 -m-2.5"
+                          className="relative group cursor-pointer text-left flex flex-col md:p-2.5 md:-m-2.5"
                         >
-                          {/* Physical Photo Deck Effect: Layer 2 */}
-                          <div className="absolute inset-2.5 rounded-3xl bg-slate-200/50 transform rotate-1 group-hover:rotate-2.5 group-hover:scale-[1.01] group-hover:-translate-y-1.5 transition-transform duration-300 pointer-events-none" />
+                          {/* Physical Photo Deck Effect: Layer 2 (Desktop only for clean mobile alignment) */}
+                          <div className="hidden md:block absolute inset-2.5 rounded-3xl bg-slate-200/50 transform rotate-1 group-hover:rotate-2.5 group-hover:scale-[1.01] group-hover:-translate-y-1.5 transition-transform duration-300 pointer-events-none" />
 
                           {/* Physical Photo Deck Effect: Layer 1 */}
-                          <div className="absolute inset-2.5 rounded-3xl bg-slate-100 transform -rotate-1 group-hover:-rotate-2 group-hover:scale-[1.01] group-hover:-translate-y-2 transition-transform duration-300 pointer-events-none" />
+                          <div className="hidden md:block absolute inset-2.5 rounded-3xl bg-slate-100 transform -rotate-1 group-hover:-rotate-2 group-hover:scale-[1.01] group-hover:-translate-y-2 transition-transform duration-300 pointer-events-none" />
 
                           {/* Main Card Surface with glitch-free CSS hover lift */}
-                          <div className="relative bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm group-hover:shadow-2xl group-hover:border-brandSky/60 transform transition-all duration-300 ease-out group-hover:-translate-y-2 flex flex-col justify-between h-full">
+                          <div className="relative bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm group-hover:shadow-2xl group-hover:border-brandSky/60 transform transition-all duration-300 ease-out md:group-hover:-translate-y-2 active:scale-[0.99] flex flex-col justify-between h-full">
 
                             <div>
-                              {/* Cover Image Frame */}
-                              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 p-2.5">
-                                <div className="w-full h-full rounded-2xl overflow-hidden relative shadow-inner">
+                              {/* Clean, Unobstructed Cover Image Frame */}
+                              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 p-2 sm:p-2.5">
+                                <div className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden relative shadow-inner">
                                   <EventImage
                                     src={ev.cover_image}
                                     alt={ev.title}
                                     eager
                                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
                                   />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity" />
 
-                                  {/* Top Left: Category Badge */}
-                                  <div className="absolute top-3 left-3 flex items-center gap-1 bg-white/90 backdrop-blur-md px-3 py-1 rounded-xl border border-white/40 shadow-sm">
-                                    <span className="text-[10px] font-headline font-extrabold uppercase tracking-wider text-slate-800">
-                                      {categoryInfo.badge}
-                                    </span>
-                                  </div>
-
-                                  {/* Top Right: Photo Counter Badge */}
-                                  <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-xl border border-white/20 shadow-md">
-                                    <Layers className="w-3.5 h-3.5 text-brandSky" />
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-white">
-                                      {photoCount} Photos
-                                    </span>
-                                  </div>
-
-                                  {/* Bottom Left on Image: Event Date */}
-                                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-950/60 backdrop-blur-md border border-white/10">
-                                    <Calendar className="w-3 h-3 text-brandSky" />
-                                    <span>{ev.event_date}</span>
-                                  </div>
-
-                                  {/* Hover overlay hint */}
-                                  <div className="absolute inset-0 bg-brandBlue/20 backdrop-blur-2xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                  {/* Hover overlay hint (Desktop only) */}
+                                  <div className="hidden md:flex absolute inset-0 bg-brandBlue/20 backdrop-blur-2xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center">
                                     <span className="px-4 py-2 rounded-xl bg-white text-slate-900 font-headline font-bold text-xs uppercase tracking-wider shadow-xl border border-slate-200 flex items-center gap-2 transform group-hover:scale-105 transition-transform">
                                       <Maximize2 className="w-3.5 h-3.5 text-brandBlue" /> Open Exhibition Album
                                     </span>
@@ -897,20 +1063,33 @@ export default function EventsPage() {
                                 </div>
                               </div>
 
-                              {/* Card Content */}
-                              <div className="p-6 pb-4">
-                                <h3 className="font-headline font-black text-xl leading-snug text-slate-900 group-hover:text-brandBlue transition-colors line-clamp-2">
+                              {/* Card Content with Clean Metadata Row (Zero text overlays covering photos) */}
+                              <div className="p-4 sm:p-6 pb-3 sm:pb-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                  <span className="text-[10px] font-headline font-extrabold uppercase tracking-wider text-brandBlue bg-brandBlue/8 px-2.5 py-0.5 rounded-full">
+                                    {categoryInfo.badge}
+                                  </span>
+                                  {ev.event_date && (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                                      <Calendar className="w-3 h-3 text-brandSky shrink-0" />
+                                      <span>{ev.event_date}</span>
+                                    </span>
+                                  )}
+                                </div>
+                                <h3 className="font-headline font-black text-base sm:text-xl leading-snug text-slate-900 group-hover:text-brandBlue transition-colors line-clamp-2">
                                   {ev.title}
                                 </h3>
-                                <p className="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed line-clamp-2 font-normal">
-                                  {ev.description}
-                                </p>
+                                {ev.description && (
+                                  <p className="text-slate-600 text-xs sm:text-sm mt-1.5 sm:mt-2.5 leading-relaxed line-clamp-2 font-normal">
+                                    {ev.description}
+                                  </p>
+                                )}
                               </div>
                             </div>
 
-                            {/* Card Footer: Photo Stack Preview Strip & Explore Button */}
-                            <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between">
-                              {/* Mini Photo Strip */}
+                            {/* Card Footer: Photo Count / Preview Strip & Explore Button */}
+                            <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              {/* Mini Photo Strip or Clean Photo Count Pill */}
                               {ev.photos && ev.photos.length > 0 ? (
                                 <div className="flex items-center -space-x-2">
                                   {ev.photos.slice(0, 3).map((p, idx) => (
@@ -929,8 +1108,9 @@ export default function EventsPage() {
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-[11px] font-semibold text-slate-400">
-                                  Exhibition Album
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                  <Layers className="w-3.5 h-3.5 text-brandSky" />
+                                  <span>{photoCount > 0 ? `${photoCount} Photos` : 'Coming Soon'}</span>
                                 </span>
                               )}
 
@@ -974,48 +1154,71 @@ export default function EventsPage() {
               transition={{ duration: 0.35 }}
               className="space-y-8"
             >
-              {/* Exhibition Gallery Subheader */}
-              <div className="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+              {/* Clean Photo Gallery Header Bar & Prominent Action Buttons */}
+              <div className="pb-4 sm:pb-5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-brandBlue/10 flex items-center justify-center text-brandBlue">
-                    <Camera className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-headline font-bold text-slate-900 text-lg sm:text-xl">
-                      Exhibition Gallery
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Click any photograph to view in high-resolution full-screen mode.
-                    </p>
-                  </div>
+                  <h2
+                    style={{ lineHeight: 1.4 }}
+                    className="font-headline font-black text-xl sm:text-2xl text-slate-900 leading-[1.4] tracking-tight"
+                  >
+                    Photo{' '}
+                    <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+                      Gallery
+                    </span>
+                  </h2>
+                  {!loadingAlbumPhotos && displayedPhotos.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandBlue/8 border border-brandBlue/15 text-brandBlue text-[11px] font-headline font-extrabold">
+                      <Layers className="w-3.5 h-3.5 text-brandSky" />
+                      {displayedPhotos.length} {displayedPhotos.length === 1 ? 'Photo' : 'Photos'}
+                    </span>
+                  )}
                 </div>
 
-                {/* Return button shortcut */}
-                <button
-                  onClick={() => {
-                    setSelectedEvent(null);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-brandBlue hover:text-white text-slate-700 text-xs font-headline font-bold transition-all shadow-xs cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>All Events</span>
-                </button>
+                {/* High-Contrast Action Buttons: Copy Link + Back to All Events */}
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyAlbumLink}
+                    className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-white hover:bg-brandBlue/5 text-brandBlue border border-brandBlue/25 hover:border-brandBlue/50 text-xs font-headline font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
+                    title="Copy direct link to this event album"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span className="text-emerald-600">Link Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share Album</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleBackToAllEvents}
+                    className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-brandBlue to-brandSky text-white hover:brightness-110 text-xs font-headline font-bold uppercase tracking-wider shadow-md shadow-brandBlue/20 hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>All Events</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Photos Masonry Column Grid */}
+              {/* Photos Masonry Column Grid (Crisp 2-column gallery on mobile, scaling up to 6 cols on wide screens) */}
               {loadingAlbumPhotos ? (
-                <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 2xl:columns-5 3xl:columns-6 gap-6 sm:gap-8 space-y-6 sm:space-y-8 block">
-                  {[320, 240, 380, 260, 340, 220, 300, 280].map((h, i) => (
+                <div className="columns-2 md:columns-3 lg:columns-4 2xl:columns-5 3xl:columns-6 gap-3 sm:gap-6 lg:gap-8 block">
+                  {[220, 170, 250, 190, 230, 180, 210, 200].map((h, i) => (
                     <div
                       key={i}
                       style={{ height: `${h}px` }}
-                      className="break-inside-avoid rounded-3xl bg-slate-200/60 border border-slate-200 animate-pulse mb-8"
+                      className="break-inside-avoid rounded-2xl sm:rounded-3xl bg-slate-200/60 border border-slate-200 animate-pulse mb-3 sm:mb-6 lg:mb-8"
                     />
                   ))}
                 </div>
               ) : displayedPhotos.length > 0 ? (
-                <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 2xl:columns-5 3xl:columns-6 gap-6 sm:gap-8 space-y-6 sm:space-y-8 block">
+                <div className="columns-2 md:columns-3 lg:columns-4 2xl:columns-5 3xl:columns-6 gap-3 sm:gap-6 lg:gap-8 block">
                   {displayedPhotos.map((photo, index) => {
                     const originalIndex = (selectedEvent.photos || []).findIndex(p => p.id === photo.id);
                     const photoIdx = originalIndex !== -1 ? originalIndex : index;
@@ -1024,7 +1227,7 @@ export default function EventsPage() {
                       <div
                         key={photo.id || index}
                         onClick={() => openLightbox(photo, photoIdx)}
-                        className="break-inside-avoid group relative rounded-3xl overflow-hidden border border-slate-200/90 bg-white cursor-pointer shadow-sm hover:shadow-xl hover:border-brandSky/60 transform transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.01] mb-8"
+                        className="break-inside-avoid group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white cursor-pointer shadow-sm hover:shadow-xl hover:border-brandSky/60 transform transition-all duration-300 ease-out sm:hover:-translate-y-1 sm:hover:scale-[1.01] active:scale-[0.98] mb-3 sm:mb-6 lg:mb-8"
                       >
                         <EventImage
                           src={photo.image_url}
@@ -1034,8 +1237,8 @@ export default function EventsPage() {
                           className="w-full h-auto"
                         />
 
-                        {/* Hover Overlay & Expand Button */}
-                        <div className="absolute inset-0 z-20 bg-gradient-to-t from-slate-900/80 via-slate-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+                        {/* Hover Overlay & Expand Button (Desktop hover only — clean tap on mobile) */}
+                        <div className="hidden sm:flex absolute inset-0 z-20 bg-gradient-to-t from-slate-900/80 via-slate-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex-col justify-between p-4">
                           <div className="flex justify-end">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-r from-brandBlue to-brandSky text-white flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
                               <Maximize2 className="w-5 h-5" />
@@ -1073,7 +1276,7 @@ export default function EventsPage() {
                       <RefreshCw className="w-3.5 h-3.5" /> Retry Loading
                     </button>
                     <button
-                      onClick={() => setSelectedEvent(null)}
+                      onClick={handleBackToAllEvents}
                       className="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider cursor-pointer"
                     >
                       &larr; Return to All Events
@@ -1092,7 +1295,7 @@ export default function EventsPage() {
                     We are currently curating and publishing official photos for this celebration album. Please check back soon!
                   </p>
                   <button
-                    onClick={() => setSelectedEvent(null)}
+                    onClick={handleBackToAllEvents}
                     className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     &larr; Return to All Events
@@ -1105,42 +1308,63 @@ export default function EventsPage() {
         </div>
 
       </div>
+      )}
 
-      {/* ─── 7. ULTRA-PREMIUM LIGHTBOX MODAL WITH FILMSTRIP CAROUSEL ─── */}
+      {/* ─── 7. ULTRA-PREMIUM LIGHTBOX MODAL WITH TOUCH SWIPE & FILMSTRIP CAROUSEL ─── */}
       <AnimatePresence>
         {lightboxPhoto && (
-          <div className="fixed inset-0 z-[2000] flex flex-col items-center justify-between p-2 sm:p-6 overflow-hidden">
-            {/* Backdrop Blur */}
+          <div
+            className="fixed inset-0 z-[99999] flex flex-col items-center justify-between p-3 pb-5 sm:p-6 overflow-hidden"
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const endX = e.changedTouches?.[0]?.clientX ?? null;
+              if (endX !== null) {
+                const deltaX = endX - touchStartXRef.current;
+                if (Math.abs(deltaX) > 45) {
+                  if (deltaX < 0) handleNextPhoto();
+                  else handlePrevPhoto();
+                }
+              }
+              touchStartXRef.current = null;
+            }}
+          >
+            {/* True Deep Obsidian Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setLightboxPhoto(null)}
-              className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl"
+              style={{ backgroundColor: 'rgba(2, 6, 23, 0.94)' }}
+              className="absolute inset-0 bg-slate-950/95 backdrop-blur-md"
             />
 
-            {/* Lightbox Top Header Controls */}
-            <div className="relative z-20 w-full max-w-[1800px] flex items-center justify-between py-3 px-4 bg-white/90 border border-white/40 rounded-2xl backdrop-blur-md shadow-2xl">
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold font-headline uppercase tracking-widest text-brandBlue bg-brandSky/10 px-3 py-1 rounded-lg border border-brandSky/20">
-                  Photo {lightboxIndex + 1} of {selectedEvent?.photos?.length || 0}
+            {/* Compact Floating Top Bar */}
+            <div className="relative z-20 w-full flex items-center justify-center pointer-events-none pt-0.5">
+              <div className="pointer-events-auto inline-flex items-center gap-2 sm:gap-3 max-w-[calc(100%-96px)] sm:max-w-2xl px-3.5 sm:px-5 py-2 rounded-full bg-slate-900/90 border border-white/15 shadow-2xl backdrop-blur-md">
+                <span className="text-[11px] sm:text-xs font-headline font-extrabold text-brandSky tabular-nums shrink-0">
+                  {lightboxIndex + 1} / {selectedEvent?.photos?.length || 0}
                 </span>
                 {getImageDisplayName(lightboxPhoto, lightboxIndex, selectedEvent?.title) && (
-                  <span className="text-xs font-medium text-slate-800 hidden sm:inline-block truncate max-w-md">
-                    {getImageDisplayName(lightboxPhoto, lightboxIndex, selectedEvent?.title)}
-                  </span>
+                  <>
+                    <span className="w-1 h-1 rounded-full bg-white/30 shrink-0" />
+                    <span className="text-[11.5px] sm:text-[13px] font-headline font-bold text-white truncate">
+                      {getImageDisplayName(lightboxPhoto, lightboxIndex, selectedEvent?.title)}
+                    </span>
+                  </>
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setLightboxPhoto(null)}
-                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-lg cursor-pointer transition-all border border-slate-200"
-                  title="Close (Esc)"
-                >
-                  &times;
-                </button>
-              </div>
+              <button
+                onClick={() => setLightboxPhoto(null)}
+                className="pointer-events-auto absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-all border border-white/20 shadow-xl backdrop-blur-md active:scale-90 focus:outline-none"
+                title="Close (Esc)"
+                aria-label="Close photo viewer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             {/* Main Lightbox Photo Display */}
@@ -1148,13 +1372,13 @@ export default function EventsPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="relative max-w-[1800px] w-full flex-1 flex items-center justify-center z-10 py-2"
+              className="relative max-w-[1800px] w-full flex-1 flex items-center justify-center z-10 py-2 min-h-0"
             >
               <div className="relative w-full h-full flex items-center justify-center">
                 <img
                   src={normalizeImageUrl(lightboxPhoto.image_url)}
                   alt={getSeoAltText(lightboxPhoto.image_url, selectedEvent?.title, lightboxIndex)}
-                  className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/20 bg-black/60"
+                  className="max-w-full max-h-[68vh] sm:max-h-[72vh] object-contain rounded-2xl shadow-2xl border border-white/20 bg-black/60 select-none"
                 />
 
                 {/* Glowing Circular Nav Buttons */}
@@ -1162,17 +1386,19 @@ export default function EventsPage() {
                   <>
                     <button
                       onClick={(e) => { e.stopPropagation(); handlePrevPhoto(); }}
-                      className="absolute left-1 sm:left-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
+                      className="absolute left-1 sm:left-4 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
                       title="Previous photo (←)"
+                      aria-label="Previous photo"
                     >
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-translate-x-0.5 transition-transform" />
+                      <ChevronLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleNextPhoto(); }}
-                      className="absolute right-1 sm:right-4 w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
+                      className="absolute right-1 sm:right-4 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-brandBlue hover:text-white border border-slate-200 text-slate-800 flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer backdrop-blur-md z-20 group"
                       title="Next photo (→)"
+                      aria-label="Next photo"
                     >
-                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                     </button>
                   </>
                 )}
@@ -1181,12 +1407,12 @@ export default function EventsPage() {
 
             {/* Lightbox Bottom Thumbnail Filmstrip Carousel */}
             {selectedEvent && selectedEvent.photos && selectedEvent.photos.length > 1 && (
-              <div className="relative z-20 w-full max-w-5xl py-2 px-3 bg-slate-900/80 border border-white/10 rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-2 overflow-x-auto scrollbar-hide">
+              <div className="relative z-20 w-full max-w-5xl py-2 px-2.5 sm:px-3 bg-slate-900/85 border border-white/15 rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-2 overflow-x-auto scrollbar-hide">
                 {selectedEvent.photos.map((thumb, idx) => (
                   <button
                     key={thumb.id || idx}
                     onClick={() => { setLightboxPhoto(thumb); setLightboxIndex(idx); }}
-                    className={`w-14 h-14 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer relative ${idx === lightboxIndex
+                    className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer relative ${idx === lightboxIndex
                         ? 'border-brandSky scale-105 shadow-[0_0_12px_#1E97D4]'
                         : 'border-slate-700 opacity-60 hover:opacity-100 hover:border-slate-500'
                       }`}

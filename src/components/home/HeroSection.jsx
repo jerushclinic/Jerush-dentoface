@@ -98,8 +98,22 @@ export default function HeroSection() {
         >
           <source src="/videos/jerush-hero-video.mp4" type="video/mp4" />
         </video>
-        {/* Multi-stage premium dark gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-transparent via-70% to-slate-950"></div>
+        {/* Focused top gradient strictly behind transparent navbar for crisp white link visibility */}
+        <div
+          className="absolute inset-x-0 top-0 h-28 sm:h-32 xl:h-36 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(2, 6, 23, 0.52) 0%, rgba(2, 6, 23, 0.26) 52%, rgba(2, 6, 23, 0) 100%)'
+          }}
+        />
+        {/* Light bottom-only edge vignette behind the floating quick-actions capsule */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-24 sm:h-28 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(2, 6, 23, 0.34) 0%, rgba(2, 6, 23, 0.12) 52%, rgba(2, 6, 23, 0) 100%)'
+          }}
+        />
       </div>
 
       {/* Enclosed Capsule Quick Actions Bar (Desktop Only) */}

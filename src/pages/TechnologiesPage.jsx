@@ -1,376 +1,496 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  CheckCircle2, ChevronRight,
-  Cpu, Calendar
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import PageBreadcrumbHero from '../components/common/PageBreadcrumbHero';
 import TreatmentCtaBanner from '../components/common/TreatmentCtaBanner';
-import { TECHNOLOGIES_DATA, CATEGORIES_DATA } from '../data/technologiesData';
+import {
+  galleryService,
+  TECHNOLOGY_UNITS,
+  getTechnologyUnitLabel,
+  normalizeImageUrl
+} from '../services/galleryService';
 
-export default function TechnologiesPage() {
-  const [activeTab, setActiveTab] = useState('all');
-  const [selectedTech, setSelectedTech] = useState(TECHNOLOGIES_DATA[0]);
-  const [activeImage, setActiveImage] = useState(TECHNOLOGIES_DATA[0].image);
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
-  // Sync activeImage whenever selectedTech changes
-  useEffect(() => {
-    if (selectedTech) {
-      setActiveImage(selectedTech.image);
-    }
-  }, [selectedTech]);
+const UPPERCASE_TOKENS = new Set([
+  '3D', '2D', '4D', '5D', 'CBCT', 'OPG', 'CO2', 'RF', 'HIFU', 'LED',
+  'CAD', 'CAM', 'FDA', 'EMS', 'PRP', 'GFC', 'IPL', 'YAG', 'UV', 'HQ', 'IO', 'RVG'
+]);
 
-  // Auto-cycle through gallery images every 5 seconds
-  useEffect(() => {
-    if (!selectedTech?.gallery || selectedTech.gallery.length <= 1) return;
+// Derive clean human-readable equipment/image name from admin caption or uploaded filename
+const getTechPhotoName = (photo, index = 0) => {
+  if (!photo) return '';
+  if (typeof photo === 'object' && photo.caption && photo.caption.trim()) {
+    return photo.caption.trim();
+  }
 
-    const interval = setInterval(() => {
-      setActiveImage((currentImg) => {
-        const gallery = selectedTech.gallery;
-        const currentIndex = gallery.findIndex((item) => item.url === currentImg);
-        const nextIndex = (currentIndex + 1) % gallery.length;
-        return gallery[nextIndex].url;
-      });
-    }, 5000);
+  const rawUrl = typeof photo === 'object' ? (photo.image_url || photo.url || '') : String(photo);
+  if (rawUrl && !rawUrl.startsWith('data:')) {
+    try {
+      const cleanPath = rawUrl.split('?')[0].split('#')[0];
+      const base = decodeURIComponent(cleanPath.split('/').pop() || '');
+      let nameNoExt = base.replace(/\.[^.]+$/, '');
+      // Strip server-appended timestamp + random hex suffix (e.g. _1796626123_9a1b2c)
+      nameNoExt = nameNoExt.replace(/_\d{8,}(_[a-f0-9]+)?$/i, '');
+      // Strip generic auto-prefix if present
+      nameNoExt = nameNoExt.replace(/^(tech|photo|img|image|dsc)[-_]+(?=[a-z])/i, '');
 
-    return () => clearInterval(interval);
-  }, [selectedTech, activeImage]);
-
-  const filteredTechnologies = activeTab === 'all'
-    ? TECHNOLOGIES_DATA
-    : TECHNOLOGIES_DATA.filter(t => t.category === activeTab);
-
-  // If activeTab changes and current tech is not in filtered list, pick first
-  const handleTabChange = (catId) => {
-    setActiveTab(catId);
-    const newFiltered = catId === 'all'
-      ? TECHNOLOGIES_DATA
-      : TECHNOLOGIES_DATA.filter(t => t.category === catId);
-    if (newFiltered.length > 0 && !newFiltered.some(t => t.id === selectedTech?.id)) {
-      setSelectedTech(newFiltered[0]);
-      setActiveImage(newFiltered[0].image);
-    }
-  };
-
-  const handleSelectTech = (tech) => {
-    setSelectedTech(tech);
-    setActiveImage(tech.image);
-    // Smooth scroll into detail view on mobile
-    if (window.innerWidth < 1024) {
-      const stage = document.getElementById('tech-detail-stage');
-      if (stage) {
-        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const isGeneric = /^(tech|photo|img|image|whatsapp image|screenshot|untitled)[\s_-]*\d*$/i.test(nameNoExt.trim());
+      if (nameNoExt.trim().length > 1 && !isGeneric) {
+        return nameNoExt
+          .replace(/[-_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .split(' ')
+          .map((word) => {
+            const up = word.toUpperCase();
+            if (UPPERCASE_TOKENS.has(up)) return up;
+            if (/^[a-z]\d+[a-z]?$/i.test(word)) return up; // e.g. Y5D, C5
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+          })
+          .join(' ');
       }
+    } catch {
+      // Fall through cleanly
     }
-  };
+  }
+
+  const unitLabel = getTechnologyUnitLabel(photo?.unit);
+  return `${unitLabel} ${index + 1}`;
+};
+
+// Cached-image-safe clean photograph tile (100% unobstructed photo + crisp name right underneath)
+function GalleryPhoto({ src, name, alt, eager = false, onClick }) {
+  const cleanSrc = normalizeImageUrl(src);
+  const imgRef = useRef(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth === 0 && cleanSrc) {
+      setFailed(true);
+    }
+  }, [cleanSrc]);
+
+  if (!cleanSrc || failed) return null;
 
   return (
-    <div className="w-full bg-slate-50 font-body text-left relative pt-0 pb-24 min-h-screen">
-      {/* ─── 1. BREADCRUMB HERO ─── */}
+    <div
+      onClick={onClick}
+      className="break-inside-avoid mb-3 sm:mb-4 lg:mb-5 group rounded-2xl overflow-hidden bg-white border border-slate-200/85 shadow-xs hover:shadow-xl hover:border-brandSky/50 transition-all duration-300 ease-out sm:hover:-translate-y-1 active:scale-[0.985] cursor-pointer isolate"
+    >
+      {/* Pure unobstructed photograph */}
+      <div className="overflow-hidden bg-slate-100">
+        <img
+          ref={imgRef}
+          src={cleanSrc}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="w-full h-auto block object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
+      </div>
+
+      {/* Crisp minimal name outside the image */}
+      {name && (
+        <div className="px-3 py-2.5 sm:px-3.5 sm:py-2.5 bg-white border-t border-slate-100">
+          <p
+            title={name}
+            className="font-headline font-bold text-[11.5px] sm:text-[13px] text-slate-800 group-hover:text-brandBlue transition-colors leading-snug line-clamp-2"
+          >
+            {name}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function TechnologiesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialUnit = (() => {
+    const u = (searchParams.get('unit') || '').toLowerCase().trim();
+    return TECHNOLOGY_UNITS.some((t) => t.id === u) ? u : 'all';
+  })();
+
+  const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState(initialUnit);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const touchStartXRef = useRef(null);
+
+  // Sync activeTab if user navigates to /technologies?unit=...
+  useEffect(() => {
+    const u = (searchParams.get('unit') || '').toLowerCase().trim();
+    if (u && TECHNOLOGY_UNITS.some((t) => t.id === u)) {
+      setActiveTab(u);
+    } else if (!u) {
+      setActiveTab('all');
+    }
+  }, [searchParams]);
+
+  const handleSelectTab = (unitId) => {
+    setActiveTab(unitId);
+    if (unitId === 'all') {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ unit: unitId }, { replace: true });
+    }
+  };
+
+  useEffect(() => {
+    document.title = 'Advanced Technologies Gallery | Jerush Dentofacial';
+  }, []);
+
+  // Load live technology photos and auto-sync when tab regains focus or admin uploads photos
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPhotos = (showSpinner = false) => {
+      if (showSpinner) setLoading(true);
+      galleryService
+        .getTechnologyPhotos()
+        .then((data) => {
+          if (cancelled) return;
+          setPhotos(Array.isArray(data) ? data : []);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setLoading(false);
+        });
+    };
+
+    loadPhotos(true);
+
+    const handleUpdated = (e) => {
+      if (Array.isArray(e.detail)) {
+        setPhotos(e.detail);
+      } else {
+        loadPhotos(false);
+      }
+    };
+
+    const handleFocusOrVisible = () => {
+      if (!document.hidden) loadPhotos(false);
+    };
+
+    window.addEventListener('jerush_tech_gallery_updated', handleUpdated);
+    window.addEventListener('focus', handleFocusOrVisible);
+    document.addEventListener('visibilitychange', handleFocusOrVisible);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('jerush_tech_gallery_updated', handleUpdated);
+      window.removeEventListener('focus', handleFocusOrVisible);
+      document.removeEventListener('visibilitychange', handleFocusOrVisible);
+    };
+  }, []);
+
+  const displayedPhotos = useMemo(() => {
+    if (activeTab === 'all') return photos;
+    return photos.filter((p) => p.unit === activeTab);
+  }, [photos, activeTab]);
+
+  // Keep lightbox safe if tab changes
+  useEffect(() => {
+    setLightboxIndex(null);
+  }, [activeTab]);
+
+  const activeLightboxPhoto =
+    lightboxIndex !== null && displayedPhotos[lightboxIndex]
+      ? displayedPhotos[lightboxIndex]
+      : null;
+
+  const activeLightboxName = activeLightboxPhoto
+    ? getTechPhotoName(activeLightboxPhoto, lightboxIndex)
+    : '';
+
+  const handleNext = () => {
+    if (displayedPhotos.length <= 1 || lightboxIndex === null) return;
+    setLightboxIndex((lightboxIndex + 1) % displayedPhotos.length);
+  };
+
+  const handlePrev = () => {
+    if (displayedPhotos.length <= 1 || lightboxIndex === null) return;
+    setLightboxIndex((lightboxIndex - 1 + displayedPhotos.length) % displayedPhotos.length);
+  };
+
+  // Keyboard navigation & scroll lock when lightbox is open
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      else if (e.key === 'ArrowRight') handleNext();
+      else if (e.key === 'ArrowLeft') handlePrev();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxIndex, displayedPhotos.length]);
+
+  return (
+    <div className="w-full bg-slate-50 font-body text-left relative pt-0 pb-24 md:pb-16 min-h-screen overflow-x-clip">
+      {/* Clean Top Breadcrumb Header */}
       <PageBreadcrumbHero
         title="Advanced Technologies"
-        subtitle="Explore our international medical-grade equipment, German CAD/CAM 3D aligner robotics, and FDA-approved laser platforms across Jerush centres."
-        breadcrumbs={[
-          { label: 'Technologies', active: true }
-        ]}
+        breadcrumbs={[{ label: 'Advanced Technologies', active: true }]}
       />
 
-      <div className="jerush-container pt-10 sm:pt-12">
-
-        {/* ─── 2. CENTERED SECTION HEADER & SUBTITLE ─── */}
-        <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 text-brandBlue text-[11px] font-bold uppercase tracking-wider font-headline mb-3.5 shadow-xs">
-            <Cpu className="w-3.5 h-3.5 text-brandSky" />
-            <span>State-of-the-Art Clinical Infrastructure</span>
-          </div>
-
-          <h2 className="font-headline font-black text-2xl sm:text-3xl lg:text-4xl text-slate-900 tracking-tight leading-tight">
-            Precision Technologies Across{' '}
+      {/* Full-Width Edge-to-Edge Masonry Gallery Container */}
+      <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10 pt-8 sm:pt-11">
+        {/* Centered Title + User-Friendly 4-Tab Bar (2x2 clean grid on mobile, sleek centered segmented bar on desktop) */}
+        <div className="flex flex-col items-center text-center mb-7 sm:mb-10">
+          <h2
+            style={{ lineHeight: 1.4 }}
+            className="font-headline font-black text-2xl sm:text-3xl lg:text-[38px] text-slate-900 leading-[1.4] tracking-tight"
+          >
+            Our Clinical{' '}
             <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
-              Dental, Cosmetic &amp; Hair Care
+              Technology Gallery
             </span>
           </h2>
 
-          <p className="text-secondary text-sm sm:text-base mt-3.5 leading-relaxed font-medium max-w-2xl mx-auto text-slate-600">
-            Select any technology from the directory on the left to inspect its multi-angle clinical views, computerized precision parameters, and patient advantages across Jerush centres.
-          </p>
-        </div>
-
-        {/* ─── 3. MASTER-DETAIL INTERACTIVE STUDIO (LEFT LIST, RIGHT SHOWCASE) ─── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-
-          {/* ══════════════ LEFT COLUMN: ALL TECHNOLOGIES SELECTOR ══════════════ */}
-          <div className="lg:col-span-4 xl:col-span-4 flex flex-col space-y-4 lg:sticky lg:top-24">
-
-            {/* Category Filter Tabs */}
-            <div className="grid grid-cols-4 gap-1 p-1 sm:p-1.5 bg-slate-200/70 rounded-2xl border border-slate-300/60 shadow-inner">
-              {CATEGORIES_DATA.map((cat) => {
-                const isActive = activeTab === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => handleTabChange(cat.id)}
-                    className={`w-full py-2 px-1 sm:px-2 rounded-xl font-headline font-bold text-[10px] sm:text-[11px] uppercase tracking-tight sm:tracking-wider transition-all duration-200 cursor-pointer text-center whitespace-nowrap flex items-center justify-center ${isActive
-                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-sm shadow-brandBlue/30'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-white/80'
-                      }`}
-                  >
-                    <span>{cat.id === 'all' ? 'All' : cat.id === 'dental' ? 'Dental' : cat.id === 'cosmetic' ? 'Cosmetic' : 'Hair'}</span>
-                    <span className="ml-0.5 sm:ml-1 opacity-75 text-[9px] sm:text-[10px]">({cat.count})</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* List of Technologies with Vibrant, Visible Hover States & No Clipping */}
-            <div className="space-y-3 pr-0 select-none">
-              {filteredTechnologies.map((tech) => {
-                const isSelected = selectedTech?.id === tech.id;
-
-                return (
-                  <button
-                    key={tech.id}
-                    type="button"
-                    onClick={() => handleSelectTech(tech)}
-                    className={`group relative w-full text-left p-3.5 sm:p-4 rounded-2xl transition-all duration-300 flex items-center justify-between gap-3.5 border cursor-pointer overflow-hidden ${isSelected
-                      ? 'bg-white border-brandBlue shadow-xl shadow-brandBlue/15 ring-2 ring-brandBlue/20 scale-[1.01]'
-                      : 'bg-white hover:bg-gradient-to-r hover:from-white hover:to-sky-50/70 border-slate-200/90 hover:border-brandSky hover:shadow-lg hover:shadow-brandSky/10 hover:-translate-y-0.5'
-                      }`}
-                  >
-                    {/* Left Accent Bar for Selected Item */}
-                    {isSelected && (
-                      <div className="absolute left-0 top-2.5 bottom-2.5 w-1.5 bg-gradient-to-b from-brandBlue to-brandSky rounded-r-full" />
-                    )}
-
-                    {/* Thumbnail with visible hover zoom */}
-                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border transition-all duration-300 relative shadow-xs ${isSelected ? 'border-brandBlue/40 ring-2 ring-brandBlue/20' : 'border-slate-200/80 group-hover:border-brandSky/60 group-hover:ring-2 group-hover:ring-brandSky/20'
-                      }`}>
-                      <img
-                        src={tech.image}
-                        alt={tech.title}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-108"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <span className={`text-[10px] font-extrabold uppercase tracking-wider font-headline block mb-0.5 transition-colors ${tech.category === 'dental'
-                        ? 'text-brandBlue'
-                        : tech.category === 'cosmetic'
-                          ? 'text-sky-600'
-                          : 'text-emerald-600'
-                        }`}>
-                        {tech.categoryLabel}
-                      </span>
-
-                      <h4 className={`font-headline font-bold text-xs sm:text-[13px] leading-snug line-clamp-2 transition-colors duration-200 ${isSelected
-                        ? 'text-brandBlue font-extrabold'
-                        : 'text-slate-900 group-hover:text-brandBlue'
-                        }`}>
-                        {tech.title}
-                      </h4>
-
-                      <p className="text-slate-400 group-hover:text-slate-600 text-[11px] truncate mt-0.5 font-medium transition-colors">
-                        {tech.equipmentName}
-                      </p>
-                    </div>
-
-                    {/* Active Indicator Arrow with Clear Hover Reaction */}
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${isSelected
-                      ? 'bg-gradient-to-r from-brandBlue to-brandSky text-white shadow-xs scale-105'
-                      : 'bg-slate-100 group-hover:bg-brandSky group-hover:text-white text-slate-400 group-hover:scale-110 shadow-xs'
-                      }`}>
-                      <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-          </div>
-
-          {/* ══════════════ RIGHT COLUMN: SAME-PAGE FULL SPECIFICATION STAGE ══════════════ */}
-          <div id="tech-detail-stage" className="lg:col-span-8 xl:col-span-8">
-            <AnimatePresence mode="wait">
-              {selectedTech && (
-                <motion.div
-                  key={selectedTech.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className="bg-white rounded-3xl p-5 sm:p-7 lg:p-8 border border-slate-200/90 shadow-[0_10px_35px_rgba(15,23,42,0.05)] text-left flex flex-col space-y-7"
+          {/* 4 Clean Segmented Tabs: All | Dental Unit | Cosmetic Unit | Body Contouring Unit */}
+          <nav
+            aria-label="Technology units"
+            className="mt-5 sm:mt-6 w-full sm:w-auto max-w-md sm:max-w-none bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-[0_8px_28px_-10px_rgba(14,39,82,0.12)] grid grid-cols-2 sm:inline-flex sm:items-center gap-1.5"
+          >
+            {TECHNOLOGY_UNITS.map((unit) => {
+              const isActive = activeTab === unit.id;
+              const count = unit.id === 'all'
+                ? photos.length
+                : photos.filter((p) => p.unit === unit.id).length;
+              return (
+                <button
+                  key={unit.id}
+                  type="button"
+                  onClick={() => handleSelectTab(unit.id)}
+                  className={`relative px-3.5 py-2.5 sm:px-6 sm:py-2.5 rounded-xl text-[12px] sm:text-[13.5px] font-headline font-bold transition-colors duration-200 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brandSky/50 flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-slate-600 hover:text-brandBlue hover:bg-slate-50'
+                  }`}
                 >
-
-                  {/* ─── 1. LARGE HIGHLIGHTED HERO IMAGE (SMOOTH CROSS-FADE CAROUSEL, NO BLINKING) ─── */}
-                  <div>
-                    <div className="w-full aspect-[16/10] sm:aspect-[16/9] max-h-[460px] rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 relative border border-slate-200/80 shadow-inner group">
-                      {selectedTech.gallery?.map((item) => {
-                        const isCur = activeImage === item.url;
-                        return (
-                          <img
-                            key={item.url}
-                            src={item.url}
-                            alt={item.caption || selectedTech.title}
-                            loading="eager"
-                            className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out group-hover:scale-[1.03] group-hover:duration-[1800ms] will-change-transform ${
-                              isCur ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-
-                    {/* ─── 2. CLINICAL THUMBNAIL GALLERY (BIGGER SIZING IN MOBILE) ─── */}
-                    {selectedTech.gallery && selectedTech.gallery.length > 0 && (
-                      <div className="mt-3.5 sm:mt-4">
-                        <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5">
-                          {selectedTech.gallery.map((item, idx) => {
-                            const isCur = activeImage === item.url;
-                            return (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => setActiveImage(item.url)}
-                                className={`group/thumb relative aspect-[4/3] sm:aspect-[16/10] rounded-xl sm:rounded-2xl overflow-hidden border-2 transition-all duration-300 cursor-pointer ${
-                                  isCur
-                                    ? 'border-brandBlue ring-2 ring-brandBlue/30 shadow-md opacity-100'
-                                    : 'border-slate-200 hover:border-brandSky/60 opacity-60 hover:opacity-100'
-                                }`}
-                              >
-                                <img
-                                  src={item.url}
-                                  alt={item.caption}
-                                  className="w-full h-full object-cover object-center transition-transform duration-300 group-hover/thumb:scale-105"
-                                />
-                                {isCur && (
-                                  <div className="absolute inset-0 bg-brandBlue/10 pointer-events-none" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* ─── 3. TITLE & EQUIPMENT IDENTITY ─── */}
-                  <div className="border-b border-slate-100 pb-5">
-                    <span className={`inline-block px-3 py-1 rounded-md text-[10px] font-headline font-extrabold uppercase tracking-widest border mb-2.5 ${selectedTech.disciplineColor}`}>
-                      {selectedTech.categoryLabel}
+                  {isActive && (
+                    <motion.span
+                      layoutId="techGalleryActiveTab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky shadow-md shadow-brandBlue/25"
+                    />
+                  )}
+                  <span className="relative z-10">{unit.shortLabel}</span>
+                  {photos.length > 0 && (
+                    <span
+                      className={`relative z-10 text-[10px] sm:text-[11px] font-extrabold tabular-nums ${
+                        isActive ? 'text-white/85' : 'text-slate-400'
+                      }`}
+                    >
+                      ({count})
                     </span>
-
-                    <h3 className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-tight">
-                      {selectedTech.title}
-                    </h3>
-
-                    <p className="text-brandBlue font-headline font-bold text-sm sm:text-base mt-1">
-                      {selectedTech.equipmentName}
-                    </p>
-                  </div>
-
-                  {/* ─── 4. CLINICAL OVERVIEW ─── */}
-                  <div>
-                    <h4 className="font-headline font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 mb-2">
-                      Clinical Overview &amp; Mode of Action
-                    </h4>
-                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                      {selectedTech.description}
-                    </p>
-                  </div>
-
-                  {/* ─── 5. PATIENT ADVANTAGES AT JERUSH CENTRES ─── */}
-                  <div>
-                    <h4 className="font-headline font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 mb-3">
-                      Patient Advantages at Jerush Centres
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {selectedTech.advantages.map((adv, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-slate-50/90 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 flex items-start gap-3"
-                        >
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="text-xs sm:text-[13px] text-slate-700 font-medium leading-relaxed">
-                            {adv}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* ─── 6. TECHNICAL SPECIFICATIONS GRID ─── */}
-                  <div>
-                    <h4 className="font-headline font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 mb-3">
-                      Precision Parameters &amp; Technical Specifications
-                    </h4>
-                    <div className="flex flex-wrap gap-2.5">
-                      {selectedTech.keySpecs.map((spec, idx) => (
-                        <div
-                          key={idx}
-                          className="px-3.5 py-2 rounded-xl bg-slate-100/90 text-slate-800 font-headline font-bold text-xs border border-slate-200/80 shadow-xs flex items-center gap-2"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-brandSky" />
-                          <span>{spec}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* ─── 7. DIRECT APPOINTMENT & CONSULTATION ACTION ─── */}
-                  <div className="pt-4 border-t border-slate-100 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-sky-50/40 to-slate-50 p-4 sm:p-5 rounded-2xl border border-sky-100">
-                    <div className="min-w-0">
-                      <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold block mb-0.5">
-                        Associated Treatment:
-                      </span>
-                      <strong className="text-slate-900 font-headline font-bold text-sm sm:text-base leading-snug block">
-                        {selectedTech.relatedTreatment}
-                      </strong>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full xl:w-auto shrink-0">
-                      <Link
-                        to={selectedTech.relatedLink || '/treatments'}
-                        className="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 hover:border-brandSky bg-white text-slate-700 hover:text-brandBlue font-headline font-bold text-xs uppercase tracking-wider transition-all text-center whitespace-nowrap shadow-xs hover:shadow-sm"
-                      >
-                        Learn Treatment
-                      </Link>
-
-                      <Link
-                        to="/contact"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-brandBlue to-brandSky text-white font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all text-center whitespace-nowrap"
-                      >
-                        <Calendar className="w-4 h-4 shrink-0" />
-                        <span>Book Consultation</span>
-                      </Link>
-                    </div>
-                  </div>
-
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* ─── 5. TREATMENT CTA BANNER ─── */}
-        <div className="mt-12 sm:mt-16">
+        {/* Full-Width Unordered Masonry Image Gallery */}
+        {loading ? (
+          <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 sm:gap-4 lg:gap-5 block">
+            {[260, 190, 310, 220, 280, 200, 240, 300, 210, 260].map((h, i) => (
+              <div
+                key={i}
+                style={{ height: `${h}px` }}
+                className="break-inside-avoid rounded-2xl bg-slate-200/70 animate-pulse mb-3 sm:mb-4 lg:mb-5"
+              />
+            ))}
+          </div>
+        ) : displayedPhotos.length > 0 ? (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+              className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 sm:gap-4 lg:gap-5 block"
+            >
+              {displayedPhotos.map((photo, idx) => {
+                const displayName = getTechPhotoName(photo, idx);
+                return (
+                  <GalleryPhoto
+                    key={photo.id || `${photo.image_url}-${idx}`}
+                    src={photo.image_url}
+                    name={displayName}
+                    alt={`${displayName} - ${getTechnologyUnitLabel(photo.unit)} - Jerush Dentofacial`}
+                    eager={idx < 15}
+                    onClick={() => setLightboxIndex(idx)}
+                  />
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        ) : (
+          <div className="max-w-lg mx-auto my-12 py-16 px-8 text-center bg-white border border-slate-200/80 rounded-3xl shadow-xs">
+            <Camera className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <p className="font-headline font-bold text-base text-slate-800">
+              {activeTab === 'all'
+                ? 'Gallery photos coming soon'
+                : `${getTechnologyUnitLabel(activeTab)} photos coming soon`}
+            </p>
+          </div>
+        )}
+
+        {/* Unified Bottom CTA Banner */}
+        <div className="max-w-7xl mx-auto mt-14 sm:mt-20">
           <TreatmentCtaBanner
-            badgeText="STATE-OF-THE-ART CARE"
+            badgeText="READY TO VISIT?"
             titlePrefix="Experience"
-            highlightWord="Technology-Driven"
+            highlightWord="Advanced Clinical"
             titleSuffix="Care"
-            subtitle="Consult with our senior specialists to discover how our German aligner robotics and medical-grade lasers can transform your treatment experience."
-            primaryBtnText="Book Consultation"
+            subtitle="Book a consultation across our 4 Regional Centres in Thuckalay, Trichy, Chennai, and Dubai."
+            primaryBtnText="Book Appointment"
             primaryBtnLink="/contact"
             imageSrc="/images/dental-chair.webp"
           />
         </div>
-
       </div>
+
+      {/* Deep Dark Cinema Lightbox Viewer (highlights the image cleanly with compact floating controls) */}
+      <AnimatePresence>
+        {activeLightboxPhoto && (
+          <div
+            className="fixed inset-0 z-[99999] flex flex-col items-center justify-between p-3 sm:p-5 lg:p-6 overflow-hidden"
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const endX = e.changedTouches?.[0]?.clientX ?? null;
+              if (endX !== null) {
+                const deltaX = endX - touchStartXRef.current;
+                if (Math.abs(deltaX) > 45) {
+                  if (deltaX < 0) handleNext();
+                  else handlePrev();
+                }
+              }
+              touchStartXRef.current = null;
+            }}
+          >
+            {/* True Deep Obsidian Backdrop so the active photo pops sharply */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              onClick={() => setLightboxIndex(null)}
+              style={{ backgroundColor: 'rgba(2, 6, 23, 0.94)' }}
+              className="absolute inset-0 bg-slate-950/95 backdrop-blur-md"
+            />
+
+            {/* Compact Floating Top Bar (auto-width centered info pill + neat circular close button) */}
+            <div className="relative z-20 w-full flex items-center justify-center pointer-events-none pt-0.5">
+              <div className="pointer-events-auto inline-flex items-center gap-2 sm:gap-3 max-w-[calc(100%-96px)] sm:max-w-2xl px-3.5 sm:px-5 py-2 rounded-full bg-slate-900/90 border border-white/15 shadow-2xl backdrop-blur-md">
+                <span className="text-[11px] sm:text-xs font-headline font-extrabold text-brandSky tabular-nums shrink-0">
+                  {lightboxIndex + 1} / {displayedPhotos.length}
+                </span>
+                <span className="w-1 h-1 rounded-full bg-white/30 shrink-0" />
+                <span className="text-[11.5px] sm:text-[13px] font-headline font-bold text-white truncate">
+                  {activeLightboxName}
+                </span>
+                <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-white/30 shrink-0" />
+                <span className="hidden sm:inline-block text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0">
+                  {getTechnologyUnitLabel(activeLightboxPhoto.unit)}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                className="pointer-events-auto absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center cursor-pointer transition-all shadow-xl backdrop-blur-md active:scale-90 focus:outline-none"
+                title="Close (Esc)"
+                aria-label="Close photo viewer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Spotlighted Main Photo Display */}
+            <div
+              onClick={() => setLightboxIndex(null)}
+              className="relative w-full flex-1 flex items-center justify-center z-10 py-3 sm:py-4 min-h-0"
+            >
+              <motion.img
+                key={activeLightboxPhoto.id || lightboxIndex}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                onClick={(e) => e.stopPropagation()}
+                src={normalizeImageUrl(activeLightboxPhoto.image_url)}
+                alt={activeLightboxName}
+                className="max-w-[92vw] sm:max-w-[82vw] max-h-[68vh] sm:max-h-[75vh] object-contain rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 bg-slate-900 select-none"
+              />
+
+              {displayedPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); handlePrev(); }}
+                    className="absolute left-1 sm:left-4 lg:left-6 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-brandSky border border-white/20 hover:border-brandSky text-white flex items-center justify-center transition-all shadow-xl backdrop-blur-md active:scale-90 cursor-pointer z-20 focus:outline-none"
+                    title="Previous photo"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); handleNext(); }}
+                    className="absolute right-1 sm:right-4 lg:right-6 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-brandSky border border-white/20 hover:border-brandSky text-white flex items-center justify-center transition-all shadow-xl backdrop-blur-md active:scale-90 cursor-pointer z-20 focus:outline-none"
+                    title="Next photo"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Compact Centered Thumbnail Filmstrip */}
+            {displayedPhotos.length > 1 && (
+              <div className="relative z-20 max-w-full sm:max-w-3xl p-1.5 bg-slate-900/90 border border-white/15 rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                {displayedPhotos.map((thumb, idx) => (
+                  <button
+                    key={thumb.id || idx}
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer focus:outline-none ${
+                      idx === lightboxIndex
+                        ? 'border-brandSky scale-105 opacity-100 shadow-[0_0_12px_rgba(30,151,212,0.65)]'
+                        : 'border-transparent opacity-45 hover:opacity-90'
+                    }`}
+                  >
+                    <img
+                      src={normalizeImageUrl(thumb.image_url)}
+                      alt={getTechPhotoName(thumb, idx)}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

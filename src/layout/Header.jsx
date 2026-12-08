@@ -317,7 +317,7 @@ export default function Header() {
     location.pathname === '/careers' || location.pathname === '/careers/' ||
     location.pathname === '/doctors' || location.pathname === '/doctors/' ||
     location.pathname === '/find-doctors' || location.pathname === '/find-doctors/' ||
-    location.pathname === '/events' || location.pathname === '/events/' ||
+    location.pathname === '/events' || location.pathname.startsWith('/events/') ||
     location.pathname === '/medical-tourism' || location.pathname === '/medical-tourism/';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
@@ -616,7 +616,7 @@ export default function Header() {
   const handleLinkClick = () => {
     setIsForceClosed(true);
     setActiveHoverMenu(null);
-    setTimeout(() => setIsForceClosed(false), 2000);
+    setTimeout(() => setIsForceClosed(false), 350);
     setIsMobileMenuOpen(false);
     resetNav();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -974,13 +974,23 @@ export default function Header() {
                     </li>
 
                     {/* About Us Mega Menu Trigger */}
-                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'about' ? 'open' : ''}`} onMouseEnter={() => handleMenuEnter('about')} onMouseLeave={handleMenuLeave}>
-                      <Link to="/about" onClick={handleLinkClick} className="jerush-nav-link font-headline">
+                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'about' ? 'open' : ''}`}>
+                      <Link
+                        to="/about"
+                        onClick={handleLinkClick}
+                        onMouseEnter={() => handleMenuEnter('about')}
+                        onMouseLeave={handleMenuLeave}
+                        className="jerush-nav-link font-headline"
+                      >
                         About Jerush <span className="jerush-arrow"></span>
                       </Link>
 
                       {/* About Us Mega Menu Panel - Clean Multi-Column Layout (No Vertical Tabs) */}
-                      <div className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}>
+                      <div
+                        className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}
+                        onMouseEnter={() => handleMenuEnter('about')}
+                        onMouseLeave={handleMenuLeave}
+                      >
                         <div className="jerush-megamenu-inner">
                           {/* Full-width Multi-Column Content */}
                           <div className="jerush-megamenu-content !p-6 flex-grow">
@@ -990,10 +1000,12 @@ export default function Header() {
                                 <h5 className="font-headline font-bold text-sm text-primary mb-3 pb-2 border-b border-slate-200/80">Our Legacy</h5>
                                 <ul className="space-y-2">
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">About Our Hospital</Link></li>
-                                  <li><Link to="/about/milestones-legacy" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Milestones & Legacy</Link></li>
-                                  <li><Link to="/technologies" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Advanced Technologies</Link></li>
-                                  <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Modern Facilities</Link></li>
                                   {/* Temporarily disabled for future re-enable
+                                  <li><Link to="/about/milestones-legacy" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Milestones & Legacy</Link></li>
+                                  */}
+                                  <li><Link to="/technologies" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Advanced Technologies</Link></li>
+                                  {/* Temporarily disabled for future re-enable
+                                  <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Modern Facilities</Link></li>
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Precision Diagnostics</Link></li>
                                   */}
                                 </ul>
@@ -1026,7 +1038,9 @@ export default function Header() {
                               <div className="jerush-grid-column">
                                 <h5 className="font-headline font-bold text-sm text-primary mb-3 pb-2 border-b border-slate-200/80">Quality & Standards</h5>
                                 <ul className="space-y-2">
+                                  {/* Temporarily disabled for future re-enable
                                   <li><Link to="/about/clinical-excellence" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Clinical Excellence</Link></li>
+                                  */}
                                   <li><Link to="/about/ethical-healthcare" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Ethical Healthcare</Link></li>
                                   <li><Link to="/editorial-standards" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Editorial Standards</Link></li>
                                   <li><Link to="/reviews" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Patient Reviews</Link></li>
@@ -1042,13 +1056,23 @@ export default function Header() {
                     </li>
 
                     {/* Medical Services Mega Menu Trigger */}
-                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'treatments' ? 'open' : ''}`} onMouseEnter={() => handleMenuEnter('treatments')} onMouseLeave={handleMenuLeave}>
-                      <Link to="/medical-services" onClick={handleLinkClick} className="jerush-nav-link font-headline">
+                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'treatments' ? 'open' : ''}`}>
+                      <Link
+                        to="/medical-services"
+                        onClick={handleLinkClick}
+                        onMouseEnter={() => handleMenuEnter('treatments')}
+                        onMouseLeave={handleMenuLeave}
+                        className="jerush-nav-link font-headline"
+                      >
                         Medical Services <span className="jerush-arrow"></span>
                       </Link>
 
                       {/* Treatments Mega Menu Panel */}
-                      <div className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}>
+                      <div
+                        className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}
+                        onMouseEnter={() => handleMenuEnter('treatments')}
+                        onMouseLeave={handleMenuLeave}
+                      >
                         <div className="jerush-megamenu-inner">
                           {/* Left Sidebar Categories */}
                           <div className="jerush-megamenu-sidebar">
@@ -1582,13 +1606,23 @@ export default function Header() {
                     </li>
 
                     {/* Smile Stories Mega Menu Trigger */}
-                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'gallery' ? 'open' : ''}`} onMouseEnter={() => handleMenuEnter('gallery')} onMouseLeave={handleMenuLeave}>
-                      <Link to="/smile-stories" onClick={handleLinkClick} className="jerush-nav-link font-headline">
+                    <li className={`jerush-nav-item jerush-mega-trigger ${activeHoverMenu === 'gallery' ? 'open' : ''}`}>
+                      <Link
+                        to="/smile-stories"
+                        onClick={handleLinkClick}
+                        onMouseEnter={() => handleMenuEnter('gallery')}
+                        onMouseLeave={handleMenuLeave}
+                        className="jerush-nav-link font-headline"
+                      >
                         Smile Stories <span className="jerush-arrow"></span>
                       </Link>
 
                       {/* Gallery Mega Menu Panel */}
-                      <div className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}>
+                      <div
+                        className={`jerush-megamenu ${isForceClosed ? 'force-closed' : ''}`}
+                        onMouseEnter={() => handleMenuEnter('gallery')}
+                        onMouseLeave={handleMenuLeave}
+                      >
                         <div className="jerush-megamenu-inner">
                           {/* Left Sidebar Categories */}
                           <div className="jerush-megamenu-sidebar">
@@ -1650,15 +1684,6 @@ export default function Header() {
                                   <ul>
                                     <li><Link to="/video-testimonials" onClick={handleLinkClick}>Clinic Video Tour</Link></li>
                                     <li><Link to="/events" onClick={handleLinkClick}>Hospital Facilities</Link></li>
-                                  </ul>
-                                </div>
-                                <div className="jerush-grid-column">
-                                  <h5>Celebrations & Events</h5>
-                                  <ul>
-                                    <li><Link to="/events" state={{ reset: Date.now() }} onClick={handleLinkClick} className="font-semibold text-brandBlue">Jerush Events & Celebrations</Link></li>
-                                    {/* Temporarily disabled for future re-enable
-                                    <li><Link to="/events" onClick={handleLinkClick}>Flagship Exhibitions</Link></li>
-                                    */}
                                   </ul>
                                 </div>
                                 {/* Temporarily disabled Community & Outreach for future re-enable
@@ -1723,7 +1748,7 @@ export default function Header() {
                 </Link>
               </div>
 
-              {/* Desktop Right Wing: Careers, Medical Tourism, Contact Us (Medical Insights temporarily disabled) */}
+              {/* Desktop Right Wing: Careers, Medical Tourism, Event Albums, Contact Us (Medical Insights temporarily disabled) */}
               <div className="hidden xl:flex jerush-nav-wing jerush-nav-wing-right">
                 <nav className="jerush-nav" aria-label="Main Navigation Right Wing" onMouseLeave={handleMenuLeave}>
                   <ul className="jerush-nav-list">
@@ -1742,6 +1767,11 @@ export default function Header() {
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
                       <NavLink to="/medical-tourism" className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
                         Medical Tourism
+                      </NavLink>
+                    </li>
+                    <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
+                      <NavLink to="/events" state={{ reset: Date.now() }} className={({ isActive }) => `jerush-nav-link ${isActive ? 'active-trigger' : ''}`} onClick={handleLinkClick}>
+                        Event Albums
                       </NavLink>
                     </li>
                     <li className="jerush-nav-item" onMouseEnter={() => handleMenuEnter(null)}>
@@ -2015,6 +2045,25 @@ export default function Header() {
                   })}
 
                   <NavLink
+                    to="/events"
+                    state={{ reset: Date.now() }}
+                    onClick={handleLinkClick}
+                    className={({ isActive }) =>
+                      `col-span-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[13px] transition-all ${
+                        isActive
+                          ? 'bg-white/15 border-white/30 text-white font-bold shadow-sm'
+                          : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-slate-200 hover:text-white font-medium'
+                      }`
+                    }
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Event Albums</span>
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  </NavLink>
+
+                  <NavLink
                     to="/contact"
                     onClick={handleLinkClick}
                     className={({ isActive }) =>
@@ -2149,6 +2198,7 @@ export default function Header() {
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
               </button>
 
+              {/* Temporarily disabled for future re-enable
               <Link
                 to="/about/milestones-legacy"
                 onClick={handleLinkClick}
@@ -2157,6 +2207,7 @@ export default function Header() {
                 <span>Milestones & Legacy</span>
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
               </Link>
+              */}
 
               <Link
                 to="/technologies"
@@ -2167,6 +2218,7 @@ export default function Header() {
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
               </Link>
 
+              {/* Temporarily disabled for future re-enable
               <Link
                 to="/about/clinical-excellence"
                 onClick={handleLinkClick}
@@ -2175,6 +2227,7 @@ export default function Header() {
                 <span>Clinical Excellence</span>
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brandSky group-hover:translate-x-0.5 transition-all" />
               </Link>
+              */}
 
               <Link
                 to="/about/ethical-healthcare"
@@ -2219,6 +2272,7 @@ export default function Header() {
                 <Link to="/about" onClick={handleLinkClick} className="block text-[14px] font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Our History
                 </Link>
+                {/* Temporarily disabled for future re-enable
                 <Link to="/about/milestones-legacy" onClick={handleLinkClick} className="block text-[14px] font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Milestones & Legacy
                 </Link>
@@ -2226,6 +2280,7 @@ export default function Header() {
                 <Link to="/about/clinical-excellence" onClick={handleLinkClick} className="block text-[14px] font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Clinical Excellence
                 </Link>
+                */}
                 <Link to="/about/ethical-healthcare" onClick={handleLinkClick} className="block text-[14px] font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Ethical Healthcare
                 </Link>
@@ -3142,9 +3197,6 @@ export default function Header() {
                   Hair Regrowth Cases
                 </Link>
                 */}
-                <Link to="/events" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
-                  Jerush Events &amp; Celebrations
-                </Link>
                 <Link to="/events" onClick={handleLinkClick} className="block text-xs sm:text-sm font-semibold text-slate-200 hover:text-brandSky transition-colors leading-snug">
                   Hospital Facilities
                 </Link>

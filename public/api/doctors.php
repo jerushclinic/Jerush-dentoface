@@ -4,19 +4,132 @@ require_once 'db.php';
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Helper to ensure sort_order column exists
-function ensureDoctorSortOrderColumn($db) {
-    try {
-        $st = $db->query("SHOW COLUMNS FROM `doctors` LIKE 'sort_order'");
-        if (!$st->fetch()) {
-            $db->exec("ALTER TABLE `doctors` ADD COLUMN `sort_order` INT DEFAULT 0");
+// Ensure schema columns exist safely on live databases (zero manual SQL needed)
+function ensureDoctorSchemaColumns($db) {
+    $columns = [
+        'sort_order' => "ALTER TABLE `doctors` ADD COLUMN `sort_order` INT DEFAULT 0",
+        'centres'    => "ALTER TABLE `doctors` ADD COLUMN `centres` TEXT DEFAULT NULL"
+    ];
+    foreach ($columns as $col => $ddl) {
+        try {
+            $st = $db->query("SHOW COLUMNS FROM `doctors` LIKE " . $db->quote($col));
+            if (!$st->fetch()) {
+                $db->exec($ddl);
+            }
+        } catch (Exception $e) {
+            // Ignore if already exists or ALTER permission restricted
         }
-    } catch (Exception $e) {
-        // Ignore if error or permission restricted
     }
 }
 
-ensureDoctorSortOrderColumn($db);
+function doctorHasColumn($db, $col) {
+    static $cache = [];
+    if (array_key_exists($col, $cache)) {
+        return $cache[$col];
+    }
+    try {
+        $st = $db->query("SHOW COLUMNS FROM `doctors` LIKE " . $db->quote($col));
+        $cache[$col] = (bool)$st->fetch();
+    } catch (Exception $e) {
+        $cache[$col] = false;
+    }
+    return $cache[$col];
+}
+
+function normalizeCentresList($raw) {
+    $validOrder = ['thuckalay', 'chennai', 'trichy', 'dubai'];
+    if ($raw === null || $raw === '') {
+        return [];
+    }
+
+    $items = [];
+    if (is_array($raw)) {
+        $items = $raw;
+    } elseif (is_string($raw)) {
+        $trimmed = trim($raw);
+        if ($trimmed === '') return [];
+        if ($trimmed[0] === '[') {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                $items = $decoded;
+            }
+        } else {
+            $items = preg_split('/[,|&\/]+/', $trimmed);
+        }
+    }
+
+    $found = [];
+    foreach ($items as $item) {
+        $val = strtolower(trim((string)$item));
+        if ($val === '') continue;
+        if ($val === 'all' || strpos($val, 'all 4') !== false || strpos($val, 'all regional') !== false) {
+            foreach ($validOrder as $v) $found[$v] = true;
+            continue;
+        }
+        if (in_array($val, $validOrder, true)) {
+            $found[$val] = true;
+            continue;
+        }
+        if (strpos($val, 'thuckalay') !== false || strpos($val, 'thuckaly') !== false || strpos($val, 'kanyakumari') !== false || strpos($val, 'hq') !== false) {
+            $found['thuckalay'] = true;
+        }
+        if (strpos($val, 'chennai') !== false || strpos($val, 'adyar') !== false) {
+            $found['chennai'] = true;
+        }
+        if (strpos($val, 'trichy') !== false || strpos($val, 'tiruchirappalli') !== false) {
+            $found['trichy'] = true;
+        }
+        if (strpos($val, 'dubai') !== false || strpos($val, 'uae') !== false) {
+            $found['dubai'] = true;
+        }
+    }
+
+    $ordered = [];
+    foreach ($validOrder as $v) {
+        if (!empty($found[$v])) {
+            $ordered[] = $v;
+        }
+    }
+    return $ordered;
+}
+
+function extractInputCentresJson($input, $defaultToHq = false) {
+    $raw = null;
+    if (isset($input['centres'])) {
+        $raw = $input['centres'];
+    } elseif (isset($input['centre'])) {
+        $raw = $input['centre'];
+    } elseif (isset($input['branch'])) {
+        $raw = $input['branch'];
+    }
+    $normalized = normalizeCentresList($raw);
+    if (empty($normalized)) {
+        return $defaultToHq ? json_encode(['thuckalay']) : null;
+    }
+    return json_encode($normalized);
+}
+
+function formatDoctorRow($doc) {
+    $doc['id'] = intval($doc['id']);
+    $doc['sort_order'] = isset($doc['sort_order']) ? intval($doc['sort_order']) : 0;
+    $specs = isset($doc['specialties']) ? json_decode($doc['specialties'], true) : [];
+    $doc['specialties'] = is_array($specs) ? $specs : [];
+
+    if (isset($doc['centres']) && $doc['centres'] !== null && trim((string)$doc['centres']) !== '') {
+        $parsedCentres = normalizeCentresList($doc['centres']);
+        $doc['centres'] = !empty($parsedCentres) ? $parsedCentres : null;
+    } else {
+        $doc['centres'] = null;
+    }
+
+    if (isset($doc['fallback_img']) && !isset($doc['fallbackImg'])) {
+        $doc['fallbackImg'] = $doc['fallback_img'];
+    }
+    return $doc;
+}
+
+ensureDoctorSchemaColumns($db);
+$hasCentresCol = doctorHasColumn($db, 'centres');
 
 // Handle direct reorder action on doctors.php?action=reorder
 if (isset($_GET['action']) && $_GET['action'] === 'reorder' && ($method === 'POST' || $method === 'PUT')) {
@@ -65,20 +178,22 @@ if (isset($_GET['action']) && $_GET['action'] === 'reorder' && ($method === 'POS
     }
 }
 
-switch ($method) {
+// Allow POST ?action=update&id=... as a WAF-safe alias for PUT
+$effectiveMethod = $method;
+if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])) {
+    $effectiveMethod = 'PUT';
+}
+
+switch ($effectiveMethod) {
     case 'GET':
         if (isset($_GET['id'])) {
-            // Get single doctor
             $id = intval($_GET['id']);
             try {
                 $stmt = $db->prepare("SELECT * FROM doctors WHERE id = ?");
                 $stmt->execute([$id]);
                 $doc = $stmt->fetch();
                 if ($doc) {
-                    $doc['id'] = intval($doc['id']);
-                    $doc['sort_order'] = isset($doc['sort_order']) ? intval($doc['sort_order']) : 0;
-                    $doc['specialties'] = json_decode($doc['specialties'], true);
-                    echo json_encode($doc);
+                    echo json_encode(formatDoctorRow($doc));
                 } else {
                     http_response_code(404);
                     echo json_encode(["message" => "Doctor not found."]);
@@ -88,14 +203,11 @@ switch ($method) {
                 echo json_encode(["message" => $e->getMessage()]);
             }
         } else {
-            // Get all doctors ordered by sort_order ascending
             try {
                 $stmt = $db->query("SELECT * FROM doctors ORDER BY sort_order ASC, id ASC");
                 $rows = $stmt->fetchAll();
                 foreach ($rows as &$row) {
-                    $row['id'] = intval($row['id']);
-                    $row['sort_order'] = isset($row['sort_order']) ? intval($row['sort_order']) : 0;
-                    $row['specialties'] = json_decode($row['specialties'], true);
+                    $row = formatDoctorRow($row);
                 }
                 echo json_encode($rows);
             } catch (Exception $e) {
@@ -106,23 +218,24 @@ switch ($method) {
         break;
 
     case 'POST':
-        verifyAdminToken(); // Secure endpoint
-        $input = json_decode(file_get_contents('php://input'), true);
-        
+        verifyAdminToken();
+        $input = json_decode(file_get_contents('php://input'), true) ?: [];
+
         $name = isset($input['name']) ? trim($input['name']) : '';
         $role = isset($input['role']) ? trim($input['role']) : '';
         $qualification = isset($input['qualification']) ? trim($input['qualification']) : '';
         $experience = isset($input['experience']) ? trim($input['experience']) : '';
         $image = isset($input['image']) ? trim($input['image']) : '';
-        $fallback_img = isset($input['fallbackImg']) ? trim($input['fallbackImg']) : '';
-        $specialties = isset($input['specialties']) ? $input['specialties'] : [];
+        $fallback_img = isset($input['fallbackImg']) ? trim($input['fallbackImg']) : (isset($input['fallback_img']) ? trim($input['fallback_img']) : '');
+        $specialties = isset($input['specialties']) && is_array($input['specialties']) ? $input['specialties'] : [];
+        $centresJson = extractInputCentresJson($input, true);
         $bio = isset($input['bio']) ? trim($input['bio']) : '';
         $schedule = isset($input['schedule']) ? trim($input['schedule']) : 'Mon - Sat (10:00 AM - 6:00 PM)';
         $facebook = isset($input['facebook']) ? trim($input['facebook']) : '';
         $instagram = isset($input['instagram']) ? trim($input['instagram']) : '';
         $linkedin = isset($input['linkedin']) ? trim($input['linkedin']) : '';
         $twitter = isset($input['twitter']) ? trim($input['twitter']) : '';
-        
+
         $sort_order = isset($input['sort_order']) && is_numeric($input['sort_order']) ? intval($input['sort_order']) : 0;
         if ($sort_order <= 0) {
             try {
@@ -132,23 +245,35 @@ switch ($method) {
                 $sort_order = 1;
             }
         }
-        
+
         if (empty($name) || empty($role)) {
             http_response_code(400);
             echo json_encode(["message" => "Name and Role are required."]);
             exit();
         }
-        
+
         try {
             $specialtiesJson = json_encode($specialties);
-            $sql = "INSERT INTO doctors (name, role, qualification, experience, image, fallback_img, specialties, bio, schedule, facebook, instagram, linkedin, twitter, sort_order) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order]);
-            
+            if ($hasCentresCol) {
+                $sql = "INSERT INTO doctors (name, role, qualification, experience, image, fallback_img, specialties, centres, bio, schedule, facebook, instagram, linkedin, twitter, sort_order)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $centresJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order]);
+            } else {
+                $sql = "INSERT INTO doctors (name, role, qualification, experience, image, fallback_img, specialties, bio, schedule, facebook, instagram, linkedin, twitter, sort_order)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order]);
+            }
+
             $newId = $db->lastInsertId();
             logActivity("Doctor profile added", "Added " . $name . " as " . $role, "doctor");
-            echo json_encode(["success" => true, "id" => intval($newId), "sort_order" => $sort_order]);
+            echo json_encode([
+                "success" => true,
+                "id" => intval($newId),
+                "sort_order" => $sort_order,
+                "centres" => json_decode($centresJson, true)
+            ]);
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(["message" => "Failed to add doctor: " . $e->getMessage()]);
@@ -156,51 +281,70 @@ switch ($method) {
         break;
 
     case 'PUT':
-        verifyAdminToken(); // Secure endpoint
+        verifyAdminToken();
         if (!isset($_GET['id'])) {
             http_response_code(400);
             echo json_encode(["message" => "Doctor ID is required for update."]);
             exit();
         }
         $id = intval($_GET['id']);
-        $input = json_decode(file_get_contents('php://input'), true);
-        
+        $input = json_decode(file_get_contents('php://input'), true) ?: [];
+
         $name = isset($input['name']) ? trim($input['name']) : '';
         $role = isset($input['role']) ? trim($input['role']) : '';
         $qualification = isset($input['qualification']) ? trim($input['qualification']) : '';
         $experience = isset($input['experience']) ? trim($input['experience']) : '';
         $image = isset($input['image']) ? trim($input['image']) : '';
-        $fallback_img = isset($input['fallbackImg']) ? trim($input['fallbackImg']) : '';
-        $specialties = isset($input['specialties']) ? $input['specialties'] : [];
+        $fallback_img = isset($input['fallbackImg']) ? trim($input['fallbackImg']) : (isset($input['fallback_img']) ? trim($input['fallback_img']) : '');
+        $specialties = isset($input['specialties']) && is_array($input['specialties']) ? $input['specialties'] : [];
+        $centresJson = extractInputCentresJson($input, true);
         $bio = isset($input['bio']) ? trim($input['bio']) : '';
         $schedule = isset($input['schedule']) ? trim($input['schedule']) : '';
         $facebook = isset($input['facebook']) ? trim($input['facebook']) : '';
         $instagram = isset($input['instagram']) ? trim($input['instagram']) : '';
         $linkedin = isset($input['linkedin']) ? trim($input['linkedin']) : '';
         $twitter = isset($input['twitter']) ? trim($input['twitter']) : '';
-        
+
         if (empty($name) || empty($role)) {
             http_response_code(400);
             echo json_encode(["message" => "Name and Role are required."]);
             exit();
         }
-        
+
         try {
             $specialtiesJson = json_encode($specialties);
-            
-            if (isset($input['sort_order']) && is_numeric($input['sort_order'])) {
-                $sort_order = intval($input['sort_order']);
-                $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ?, sort_order = ? WHERE id = ?";
-                $stmt = $db->prepare($sql);
-                $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order, $id]);
+            $hasSortOrder = isset($input['sort_order']) && is_numeric($input['sort_order']);
+
+            if ($hasCentresCol) {
+                if ($hasSortOrder) {
+                    $sort_order = intval($input['sort_order']);
+                    $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, centres = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ?, sort_order = ? WHERE id = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $centresJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order, $id]);
+                } else {
+                    $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, centres = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ? WHERE id = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $centresJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $id]);
+                }
             } else {
-                $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ? WHERE id = ?";
-                $stmt = $db->prepare($sql);
-                $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $id]);
+                if ($hasSortOrder) {
+                    $sort_order = intval($input['sort_order']);
+                    $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ?, sort_order = ? WHERE id = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $sort_order, $id]);
+                } else {
+                    $sql = "UPDATE doctors SET name = ?, role = ?, qualification = ?, experience = ?, image = ?, fallback_img = ?, specialties = ?, bio = ?, schedule = ?, facebook = ?, instagram = ?, linkedin = ?, twitter = ? WHERE id = ?";
+                    $stmt = $db->prepare($sql);
+                    $stmt->execute([$name, $role, $qualification, $experience, $image, $fallback_img, $specialtiesJson, $bio, $schedule, $facebook, $instagram, $linkedin, $twitter, $id]);
+                }
             }
-            
+
             logActivity("Doctor profile updated", "Updated " . $name . " details", "doctor");
-            echo json_encode(["success" => true, "message" => "Doctor updated successfully."]);
+            echo json_encode([
+                "success" => true,
+                "centres" => json_decode($centresJson, true),
+                "message" => "Doctor updated successfully."
+            ]);
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(["message" => "Failed to update doctor: " . $e->getMessage()]);
@@ -208,7 +352,7 @@ switch ($method) {
         break;
 
     case 'DELETE':
-        verifyAdminToken(); // Secure endpoint
+        verifyAdminToken();
         if (!isset($_GET['id'])) {
             http_response_code(400);
             echo json_encode(["message" => "Doctor ID is required."]);
@@ -216,14 +360,13 @@ switch ($method) {
         }
         $id = intval($_GET['id']);
         try {
-            // Fetch doctor name for logging
             $nstmt = $db->prepare("SELECT name FROM doctors WHERE id = ?");
             $nstmt->execute([$id]);
             $docName = $nstmt->fetchColumn() ?: "ID $id";
 
             $stmt = $db->prepare("DELETE FROM doctors WHERE id = ?");
             $stmt->execute([$id]);
-            
+
             logActivity("Doctor profile deleted", "Deleted doctor " . $docName, "doctor");
             echo json_encode(["success" => true, "message" => "Doctor deleted successfully."]);
         } catch (Exception $e) {

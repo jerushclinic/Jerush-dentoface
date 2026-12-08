@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, MotionConfig, useReducedMotion } from 'framer-motion';
 import HeroSection from '../components/home/HeroSection.jsx';
 import UpcomingEventsSection from '../components/home/UpcomingEventsSection.jsx';
 import WelcomeSection from '../components/home/WelcomeSection.jsx';
@@ -23,12 +24,46 @@ import { treatments as mockTreatments } from '../data/treatments';
 import { reviews as mockReviews } from '../data/reviews';
 // import { blogs as mockBlogs } from '../data/blogs';
 
-// Reusable wrapper to prevent layout shift and blank content on scroll
-const SectionReveal = ({ children }) => (
-  <div className="w-full">
-    {children}
-  </div>
-);
+const SECTION_EASE = [0.22, 1, 0.36, 1];
+const SECTION_VIEWPORT = { once: true, amount: 'some', margin: '0px 0px -85px 0px' };
+
+const REVEAL_VARIANTS = {
+  rise: {
+    initial: { opacity: 0, y: 22 },
+    animate: { opacity: 1, y: 0 },
+    duration: 0.98
+  },
+  riseScale: {
+    initial: { opacity: 0, y: 24, scale: 0.992 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    duration: 1.05
+  },
+  soft: {
+    initial: { opacity: 0, y: 16 },
+    animate: { opacity: 1, y: 0 },
+    duration: 0.9
+  }
+};
+
+// Smooth one-by-one GPU-accelerated section entrance (amount: 'some' prevents tall mobile sections staying hidden)
+const SectionReveal = ({ children, variant = 'rise', delay = 0 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion) {
+    return <div className="w-full">{children}</div>;
+  }
+  const preset = REVEAL_VARIANTS[variant] || REVEAL_VARIANTS.rise;
+  return (
+    <motion.div
+      className="w-full"
+      initial={preset.initial}
+      whileInView={preset.animate}
+      viewport={SECTION_VIEWPORT}
+      transition={{ duration: preset.duration, delay, ease: SECTION_EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 export default function HomePage() {
   const [doctors, setDoctors] = useState(mockDoctors);
@@ -54,56 +89,52 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="w-full">
+    <MotionConfig reducedMotion="user">
+    <div className="w-full overflow-x-clip">
       {/* Hero section rendered at true 100% viewport height with zero vertical offset */}
       <HeroSection />
 
       {/* Upcoming Events Book Journal Banner Showcase */}
-      <SectionReveal>
+      <SectionReveal variant="riseScale">
         <UpcomingEventsSection />
       </SectionReveal>
 
-      <SectionReveal>
-        <WelcomeSection />
-      </SectionReveal>
+      {/* Internal staggered reveal: portrait + intro + 3 timeline milestones */}
+      <WelcomeSection />
 
-      <SectionReveal>
+      <SectionReveal variant="rise">
         <TreatmentsSection treatments={treatments} />
       </SectionReveal>
 
-      <SectionReveal>
-        <ChairmansDesk />
-      </SectionReveal>
+      {/* Internal staggered reveal: header + Dr. Bladbin row + Dr. Binila row */}
+      <ChairmansDesk />
 
-      <SectionReveal>
-        <DoctorsTeam doctors={doctors} />
-      </SectionReveal>
+      {/* Internal staggered reveal: header + controls + doctor carousel */}
+      <DoctorsTeam doctors={doctors} />
 
-      <SectionReveal>
-        <InfrastructureSection />
-      </SectionReveal>
+      {/* Internal staggered reveal: header + 4 infrastructure cards */}
+      <InfrastructureSection />
 
-      <SectionReveal>
-        <Testimonials reviews={reviews} />
-      </SectionReveal>
+      {/* Internal staggered reveal: header + dual marquee rows */}
+      <Testimonials reviews={reviews} />
 
-      <SectionReveal>
-        <AdvancedTechnologiesSection />
-      </SectionReveal>
+      {/* Internal staggered reveal: header + 3 technology unit cards + CTA */}
+      <AdvancedTechnologiesSection />
 
       {/* Temporarily hidden Medical Insights / Clinical Journal section for future re-enable
-      <SectionReveal>
+      <SectionReveal variant="rise">
         <BlogPreviewSection blogs={blogs} />
       </SectionReveal>
       */}
 
-      <SectionReveal>
+      <SectionReveal variant="rise">
         <FaqSection />
       </SectionReveal>
 
-      <SectionReveal>
+      <SectionReveal variant="riseScale">
         <ContactSection />
       </SectionReveal>
     </div>
+    </MotionConfig>
   );
 }

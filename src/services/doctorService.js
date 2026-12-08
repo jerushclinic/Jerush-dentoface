@@ -1,8 +1,23 @@
 import { apiClient } from "./api";
 import { doctors } from "../data/doctors";
+import { resolveDoctorCentres, parseCentresInput } from "../data/doctorCentres";
 
 const DOCTORS_STORAGE_KEY = 'jerush_doctors_cache';
 const DOCTORS_ORDER_KEY = 'jerush_doctors_order_sequence';
+
+function normalizeDoctorRecord(doc, fallbackOrder = 1) {
+  if (!doc) return doc;
+  const order = doc.sort_order !== undefined && doc.sort_order !== null && !isNaN(Number(doc.sort_order))
+    ? Number(doc.sort_order)
+    : fallbackOrder;
+  return {
+    ...doc,
+    sort_order: order,
+    fallbackImg: doc.fallbackImg || doc.fallback_img || '',
+    specialties: Array.isArray(doc.specialties) ? doc.specialties : [],
+    centres: resolveDoctorCentres(doc)
+  };
+}
 
 function getSavedOrderSequence() {
   try {
@@ -26,13 +41,12 @@ function saveSavedOrderSequence(orderedIds) {
 function sortListByOrderSequence(list, savedOrder) {
   if (!Array.isArray(list) || list.length === 0) return [];
   if (!Array.isArray(savedOrder) || savedOrder.length === 0) {
-    return list.map((doc, idx) => ({ ...doc, sort_order: doc.sort_order || (idx + 1) }));
+    return list.map((doc, idx) => normalizeDoctorRecord(doc, idx + 1));
   }
 
   const map = new Map(list.map((d) => [String(d.id), d]));
   const sorted = [];
 
-  // 1. Append in explicit saved order
   for (const id of savedOrder) {
     if (map.has(id)) {
       sorted.push(map.get(id));
@@ -40,16 +54,11 @@ function sortListByOrderSequence(list, savedOrder) {
     }
   }
 
-  // 2. Any remaining doctors (newly added or not yet sequenced) go at the end
   for (const remaining of map.values()) {
     sorted.push(remaining);
   }
 
-  // 3. Sequentially re-number 1, 2, 3...
-  return sorted.map((doc, idx) => ({
-    ...doc,
-    sort_order: idx + 1
-  }));
+  return sorted.map((doc, idx) => normalizeDoctorRecord({ ...doc, sort_order: idx + 1 }, idx + 1));
 }
 
 function getLocalDoctors() {
@@ -64,19 +73,14 @@ function getLocalDoctors() {
     if (savedOrder && savedOrder.length > 0) {
       list = sortListByOrderSequence(list, savedOrder);
     } else {
-      list = list.map((doc, idx) => {
-        const order = doc.sort_order !== undefined && doc.sort_order !== null && !isNaN(Number(doc.sort_order))
-          ? Number(doc.sort_order)
-          : (idx + 1);
-        return { ...doc, sort_order: order };
-      });
+      list = list.map((doc, idx) => normalizeDoctorRecord(doc, idx + 1));
       list.sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
     }
 
     return list;
   } catch (e) {
     console.error("Failed reading doctors from localStorage:", e);
-    return doctors.map((d, i) => ({ ...d, sort_order: d.sort_order || (i + 1) }));
+    return doctors.map((d, i) => normalizeDoctorRecord(d, i + 1));
   }
 }
 
@@ -97,11 +101,10 @@ function notifyDoctorsUpdated(list) {
 export const doctorService = {
   getDoctors: async () => {
     try {
-      const apiDoctors = await apiClient.get('/doctors.php');
+      const apiDoctors = await apiClient.get(`/doctors.php?_t=${Date.now()}`);
       if (Array.isArray(apiDoctors) && apiDoctors.length > 0) {
         const savedOrder = getSavedOrderSequence();
 
-        // Check if API response contains valid, populated sort_order (not all 0 or undefined)
         const hasValidApiSortOrder = apiDoctors.some(
           (d) => d.sort_order !== undefined && d.sort_order !== null && Number(d.sort_order) > 0
         );
@@ -109,27 +112,16 @@ export const doctorService = {
         let resolvedList;
 
         if (savedOrder && savedOrder.length > 0) {
-          // User has customized the display order locally — preserve it across all API refreshes!
           resolvedList = sortListByOrderSequence(apiDoctors, savedOrder);
         } else if (hasValidApiSortOrder) {
-          // Database already has populated sort_order
           resolvedList = apiDoctors
-            .map((doc, idx) => ({
-              ...doc,
-              sort_order: doc.sort_order !== undefined && doc.sort_order !== null && !isNaN(Number(doc.sort_order))
-                ? Number(doc.sort_order)
-                : (idx + 1)
-            }))
+            .map((doc, idx) => normalizeDoctorRecord(doc, idx + 1))
             .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
         } else {
-          // Default sequence from API
-          resolvedList = apiDoctors.map((doc, idx) => ({
-            ...doc,
-            sort_order: idx + 1
-          }));
+          resolvedList = apiDoctors.map((doc, idx) => normalizeDoctorRecord({ ...doc, sort_order: idx + 1 }, idx + 1));
         }
 
-        const normalized = resolvedList.map((d, i) => ({ ...d, sort_order: i + 1 }));
+        const normalized = resolvedList.map((d, i) => normalizeDoctorRecord({ ...d, sort_order: i + 1 }, i + 1));
         saveLocalDoctors(normalized);
         saveSavedOrderSequence(normalized.map((d) => d.id));
         return normalized;
@@ -139,36 +131,30 @@ export const doctorService = {
     }
     return getLocalDoctors();
   },
-  
+
   getDoctorById: async (id) => {
     try {
-      const res = await apiClient.get(`/doctors.php?id=${id}`);
-      if (res && res.id) return res;
+      const res = await apiClient.get(`/doctors.php?id=${id}&_t=${Date.now()}`);
+      if (res && res.id) return normalizeDoctorRecord(res);
     } catch (e) {
       console.warn(`API failed for doctor id ${id}:`, e);
     }
     const list = getLocalDoctors();
     const doc = list.find((d) => String(d.id) === String(id));
     if (!doc) throw new Error("Doctor not found");
-    return doc;
+    return normalizeDoctorRecord(doc);
   },
 
   reorderDoctors: async (orderedList) => {
-    // 1. Normalize sort_order sequentially 1, 2, 3...
-    const normalized = orderedList.map((doc, idx) => ({
-      ...doc,
-      sort_order: idx + 1
-    }));
+    const normalized = orderedList.map((doc, idx) =>
+      normalizeDoctorRecord({ ...doc, sort_order: idx + 1 }, idx + 1)
+    );
 
-    // 2. Persist to localStorage immediately
     saveLocalDoctors(normalized);
     const orderedIds = normalized.map((d) => String(d.id));
     saveSavedOrderSequence(orderedIds);
-
-    // 3. Notify all listeners in the UI immediately
     notifyDoctorsUpdated(normalized);
 
-    // 4. Synchronize with backend API
     const orderPayload = normalized.map((d, idx) => ({
       id: isNaN(Number(d.id)) ? d.id : Number(d.id),
       sort_order: idx + 1
@@ -176,7 +162,6 @@ export const doctorService = {
 
     let syncSuccess = false;
     try {
-      // Primary reorder endpoint
       await apiClient.post('/doctors_reorder.php', { doctors: orderPayload });
       syncSuccess = true;
     } catch (err1) {
@@ -185,7 +170,6 @@ export const doctorService = {
 
     if (!syncSuccess) {
       try {
-        // Fallback action endpoint on doctors.php
         await apiClient.post('/doctors.php?action=reorder', { doctors: orderPayload });
         syncSuccess = true;
       } catch (err2) {
@@ -199,11 +183,13 @@ export const doctorService = {
   addDoctor: async (data) => {
     const list = getLocalDoctors();
     const targetOrder = data.sort_order ? Number(data.sort_order) : (list.length + 1);
-    const newDoc = {
+    const cleanCentres = parseCentresInput(data.centres);
+    const newDoc = normalizeDoctorRecord({
       ...data,
       id: data.id || `doc_${Date.now()}`,
+      centres: cleanCentres.length > 0 ? cleanCentres : ['thuckalay'],
       sort_order: targetOrder
-    };
+    }, targetOrder);
 
     let updated;
     if (data.sort_order && targetOrder <= list.length) {
@@ -225,6 +211,7 @@ export const doctorService = {
         const withRealId = updated.map((d) => (d.id === newDoc.id ? { ...d, id: res.id } : d));
         saveLocalDoctors(withRealId);
         saveSavedOrderSequence(withRealId.map((d) => d.id));
+        notifyDoctorsUpdated(withRealId);
         return { ...newDoc, id: res.id };
       }
       return res || newDoc;
@@ -237,36 +224,48 @@ export const doctorService = {
   updateDoctor: async (id, data) => {
     const list = getLocalDoctors();
     const currentIdx = list.findIndex((d) => String(d.id) === String(id));
-    
-    if (currentIdx === -1) return { success: false };
+    const existingDoc = currentIdx !== -1 ? list[currentIdx] : { id };
+
+    const cleanCentres = parseCentresInput(data.centres);
+    const newDoc = normalizeDoctorRecord({
+      ...existingDoc,
+      ...data,
+      id: existingDoc.id ?? id,
+      centres: cleanCentres.length > 0 ? cleanCentres : resolveDoctorCentres(existingDoc)
+    }, existingDoc.sort_order || (list.length + 1));
 
     let updated = [...list];
-    const existingDoc = updated[currentIdx];
-    const newDoc = { ...existingDoc, ...data };
-    
-    const targetOrder = data.sort_order !== undefined && data.sort_order !== null && data.sort_order !== ''
-      ? Number(data.sort_order) 
-      : existingDoc.sort_order;
-    
-    if (targetOrder && targetOrder !== existingDoc.sort_order) {
-      updated.splice(currentIdx, 1);
-      const targetIdx = Math.max(0, Math.min(updated.length, targetOrder - 1));
-      updated.splice(targetIdx, 0, newDoc);
-      updated = updated.map((d, i) => ({ ...d, sort_order: i + 1 }));
-    } else {
-      updated[currentIdx] = newDoc;
+    if (currentIdx !== -1) {
+      const targetOrder = data.sort_order !== undefined && data.sort_order !== null && data.sort_order !== ''
+        ? Number(data.sort_order)
+        : existingDoc.sort_order;
+
+      if (targetOrder && targetOrder !== existingDoc.sort_order) {
+        updated.splice(currentIdx, 1);
+        const targetIdx = Math.max(0, Math.min(updated.length, targetOrder - 1));
+        updated.splice(targetIdx, 0, newDoc);
+        updated = updated.map((d, i) => ({ ...d, sort_order: i + 1 }));
+      } else {
+        updated[currentIdx] = newDoc;
+      }
+
+      saveLocalDoctors(updated);
+      saveSavedOrderSequence(updated.map((d) => d.id));
+      notifyDoctorsUpdated(updated);
     }
 
-    saveLocalDoctors(updated);
-    saveSavedOrderSequence(updated.map((d) => d.id));
-    notifyDoctorsUpdated(updated);
-
     try {
-      const res = await apiClient.put(`/doctors.php?id=${id}`, newDoc);
+      // Use POST ?action=update&id=... first (WAF-safe), falling back to PUT
+      const res = await apiClient.post(`/doctors.php?action=update&id=${id}`, newDoc);
       return res || { success: true };
-    } catch (e) {
-      console.warn("API updateDoctor failed, updated in local cache:", e);
-      return { success: true };
+    } catch (errPost) {
+      try {
+        const res = await apiClient.put(`/doctors.php?id=${id}`, newDoc);
+        return res || { success: true };
+      } catch (errPut) {
+        console.warn("API updateDoctor failed, updated in local cache:", errPut || errPost);
+        return { success: true };
+      }
     }
   },
 

@@ -5,10 +5,11 @@ import {
 } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import EventFormModal from '../components/EventFormModal';
-import { galleryService } from '../../services/galleryService';
+import { galleryService, toEventSlug } from '../../services/galleryService';
 
 export default function AdminEvents() {
   const [events, setEvents] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'published' | 'draft'
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalInitialTab, setModalInitialTab] = useState('details');
@@ -24,10 +25,10 @@ export default function AdminEvents() {
     }
   };
 
-  // Load live events from the unified MySQL gallery_events table (same source as /admin/gallery & /events)
+  // Load live events (including drafts) from unified MySQL gallery_events table
   const loadEvents = (silent = false) => {
     if (!silent) setLoading(true);
-    galleryService.getEvents()
+    galleryService.getAdminEvents()
       .then((data) => {
         setEvents(Array.isArray(data) ? data : []);
         setLoading(false);
@@ -56,7 +57,8 @@ export default function AdminEvents() {
   };
 
   const handleToggleStatus = async (row) => {
-    const newStatus = row.status === 'published' || !row.status ? 'draft' : 'published';
+    const currentStatus = (row.status || 'published').toLowerCase();
+    const newStatus = currentStatus === 'draft' ? 'published' : 'draft';
     const prevSnapshot = events;
     setEvents((prev) => prev.map((item) => (String(item.id) === String(row.id) ? { ...item, status: newStatus } : item)));
     try {
@@ -67,13 +69,28 @@ export default function AdminEvents() {
         cover_image: row.cover_image || '',
         status: newStatus
       });
-      showToast('success', `"${row.title}" marked as ${newStatus.toUpperCase()}.`);
+      showToast(
+        'success',
+        newStatus === 'draft'
+          ? `"${row.title}" moved to DRAFT (hidden on /events, visible in Admin).`
+          : `"${row.title}" is now PUBLISHED and live on /events.`
+      );
+      loadEvents(true);
     } catch (err) {
       setEvents(prevSnapshot);
       showToast('error', 'Failed to update status: ' + (err.message || 'Please check your session.'));
       loadEvents(true);
     }
   };
+
+  const publishedCount = events.filter(ev => (ev.status || 'published').toLowerCase() !== 'draft').length;
+  const draftCount = events.filter(ev => (ev.status || 'published').toLowerCase() === 'draft').length;
+  const filteredEvents = statusFilter === 'all'
+    ? events
+    : events.filter((ev) => {
+        const st = (ev.status || 'published').toLowerCase();
+        return statusFilter === 'draft' ? st === 'draft' : st !== 'draft';
+      });
 
   const handleDelete = async (evt) => {
     if (!window.confirm(`Are you sure you want to delete "${evt.title}" and all its album photos?`)) return;
@@ -227,6 +244,33 @@ export default function AdminEvents() {
         </div>
       )}
 
+      {/* Status Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: 'all', label: `All Events (${events.length})` },
+          { id: 'published', label: `Published (${publishedCount})` },
+          { id: 'draft', label: `Drafts (${draftCount})` }
+        ].map((tab) => {
+          const isActive = statusFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id)}
+              className={`px-3.5 py-1.5 rounded-xl text-[11px] font-headline font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                isActive
+                  ? tab.id === 'draft'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-gradient-to-r from-brandBlue to-brandSky text-white border-transparent shadow-sm'
+                  : 'bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-brandSky/50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Shared Admin DataTable */}
       {loading && events.length === 0 ? (
         <div className="flex items-center justify-center h-48">
@@ -235,14 +279,14 @@ export default function AdminEvents() {
       ) : (
         <DataTable
           columns={columns}
-          data={events}
+          data={filteredEvents}
           searchKeys={['title', 'event_date', 'description']}
           pageSize={10}
           emptyMessage="No celebration events found. Click 'Add New Event' to create one."
           actions={(row) => (
             <div className="flex items-center justify-end gap-1.5">
               <a
-                href={`/events?eventId=${row.id}`}
+                href={`/events/${toEventSlug(row)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandSky/15 text-slate-600 dark:text-slate-400 hover:text-brandSky flex items-center justify-center transition-colors"

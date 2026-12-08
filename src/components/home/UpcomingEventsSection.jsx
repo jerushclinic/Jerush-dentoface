@@ -10,7 +10,48 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { upcomingEvents as defaultEvents } from '../../data/upcomingEvents';
-import { galleryService } from '../../services/galleryService';
+import { galleryService, normalizeImageUrl, toEventSlug } from '../../services/galleryService';
+
+// Match each curated editorial book chapter to its corresponding live Admin event album
+const matchesChapterByTitle = (chapterId, adminTitle = '') => {
+  const t = adminTitle.toLowerCase();
+  if (chapterId.includes('onam')) {
+    return /\bonam\b/.test(t);
+  }
+  if (chapterId.includes('anniversary')) {
+    return /\b(crescita|anniversary)\b/.test(t);
+  }
+  if (chapterId.includes('jerushaligne')) {
+    return /\b(jerushaligne|aligner|technology\s+units?)\b/.test(t) || (t.includes('opening') && !t.includes('camp'));
+  }
+  if (chapterId.includes('bladbin')) {
+    return /\b(bladbin|birthday|chairman)\b/.test(t);
+  }
+  return false;
+};
+
+const getLiveEventBanner = (adm) => {
+  if (!adm) return '';
+  const directCover = normalizeImageUrl(adm.cover_image || adm.banner_image || adm.image || '');
+  if (directCover) return directCover;
+  if (Array.isArray(adm.photos) && adm.photos.length > 0) {
+    return normalizeImageUrl(adm.photos[0]?.image_url || adm.photos[0] || '');
+  }
+  return '';
+};
+
+const deriveShortTabLabel = (title = '') => {
+  const clean = title.trim();
+  if (!clean) return 'Hospital Event';
+  if (clean.length <= 20) return clean;
+  const words = clean.split(/\s+/);
+  let out = '';
+  for (const w of words) {
+    if ((out ? `${out} ${w}` : w).length > 20) break;
+    out = out ? `${out} ${w}` : w;
+  }
+  return out || clean.slice(0, 20);
+};
 
 export default function UpcomingEventsSection() {
   const navigate = useNavigate();
@@ -21,33 +62,108 @@ export default function UpcomingEventsSection() {
   const isPausedRef = useRef(false);
   const isInViewRef = useRef(false);
 
-  // Synchronize album links dynamically when galleryService data is available
+  // Synchronize live banner/cover images, dates, and slug links from Admin Gallery/Events
   useEffect(() => {
-    galleryService
-      .getEvents()
-      .then((adminEvents) => {
-        if (!Array.isArray(adminEvents) || adminEvents.length === 0) return;
+    let cancelled = false;
 
-        const updated = defaultEvents.map((evt) => {
-          const match = adminEvents.find((adm) => {
-            const admTitle = (adm.title || '').toLowerCase();
-            return (
-              String(adm.id) === String(evt.galleryEventId) ||
-              (admTitle.includes('onam') && evt.id.includes('onam')) ||
-              (admTitle.includes('anniversary') && evt.id.includes('anniversary')) ||
-              (admTitle.includes('jerushaligne') && evt.id.includes('jerushaligne')) ||
-              (admTitle.includes('bladbin') && evt.id.includes('bladbin'))
+    const syncLiveEvents = () => {
+      galleryService
+        .getEvents()
+        .then((adminEvents) => {
+          if (cancelled || !Array.isArray(adminEvents) || adminEvents.length === 0) return;
+
+          const published = adminEvents.filter(
+            (ev) => String(ev.status || 'published').toLowerCase() !== 'draft'
+          );
+          if (published.length === 0) return;
+
+          const usedAdminIds = new Set();
+
+          // Pass 1: Match by semantic title keywords (prevents duplicate-ID collisions)
+          const matchedByChapter = defaultEvents.map((evt) => {
+            const match = published.find(
+              (adm) => !usedAdminIds.has(String(adm.id)) && matchesChapterByTitle(evt.id, adm.title || '')
             );
+            if (match) usedAdminIds.add(String(match.id));
+            return match || null;
           });
-          if (!match) return evt;
-          return {
-            ...evt,
-            galleryEventId: match.id || evt.galleryEventId
-          };
-        });
-        setEventsList(updated);
-      })
-      .catch(() => {});
+
+          // Pass 2: Fallback match by galleryEventId; omit any default chapter deleted or set to draft in Admin
+          const resolvedChapters = defaultEvents
+            .map((evt, idx) => {
+              let match = matchedByChapter[idx];
+              if (!match && evt.galleryEventId != null) {
+                match = published.find(
+                  (adm) =>
+                    !usedAdminIds.has(String(adm.id)) &&
+                    String(adm.id) === String(evt.galleryEventId)
+                ) || null;
+                if (match) usedAdminIds.add(String(match.id));
+              }
+              if (!match) return null;
+
+              const liveBanner = getLiveEventBanner(match);
+              return {
+                ...evt,
+                coverImage: liveBanner || evt.coverImage,
+                fallbackImage: evt.coverImage,
+                date: match.event_date || evt.date,
+                galleryEventId: match.id || evt.galleryEventId,
+                galleryEventSlug: toEventSlug(match)
+              };
+            })
+            .filter(Boolean);
+
+          // Append any brand-new published Admin events that have a banner image uploaded
+          const extraAdminChapters = published
+            .filter((adm) => !usedAdminIds.has(String(adm.id)) && Boolean(getLiveEventBanner(adm)))
+            .map((adm) => {
+              const titleLower = (adm.title || '').toLowerCase();
+              let category = 'Hospital Celebration';
+              if (/\b(camp|screening|outreach|community)\b/.test(titleLower)) category = 'Community Outreach';
+              else if (/\b(christmas|diwali|pongal|festival|estrella)\b/.test(titleLower)) category = 'Cultural Heritage';
+              else if (/\b(launch|inaugur|opening|unit|tech)\b/.test(titleLower)) category = 'Clinical Innovation';
+
+              return {
+                id: `admin-event-${adm.id}`,
+                tabLabel: deriveShortTabLabel(adm.title),
+                title: adm.title || 'Jerush Celebration',
+                tagline: 'Captured moments from our Jerush family',
+                category,
+                date: adm.event_date || '',
+                location: 'Jerush Dentofacial & Cosmetic Laser Centre',
+                coverImage: getLiveEventBanner(adm),
+                fallbackImage: '',
+                galleryEventId: adm.id,
+                galleryEventSlug: toEventSlug(adm),
+                description:
+                  adm.description ||
+                  'Explore curated moments, milestones, and celebration photographs from this official Jerush event album.'
+              };
+            });
+
+          const nextList = [...resolvedChapters, ...extraAdminChapters];
+          if (nextList.length > 0) {
+            setEventsList(nextList);
+            setActiveIndex((prev) => (prev >= nextList.length ? 0 : prev));
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncLiveEvents();
+
+    const handleVisibilityOrFocus = () => {
+      if (!document.hidden) syncLiveEvents();
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
   }, []);
 
   const currentEvent = useMemo(
@@ -98,8 +214,14 @@ export default function UpcomingEventsSection() {
     setActiveIndex(idx);
   };
 
-  const handleGoToGalleryAlbum = (eventId) => {
-    navigate(eventId ? `/events?eventId=${eventId}` : '/events');
+  const handleGoToGalleryAlbum = (eventObj) => {
+    if (eventObj?.galleryEventSlug) {
+      navigate(`/events/${eventObj.galleryEventSlug}`);
+    } else if (eventObj?.galleryEventId) {
+      navigate(`/events?eventId=${eventObj.galleryEventId}`);
+    } else {
+      navigate('/events');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -264,15 +386,17 @@ export default function UpcomingEventsSection() {
                             <div className="flex items-center justify-between border-b border-amber-900/10 pb-3 text-[11px] font-headline font-bold uppercase tracking-[0.18em]">
                               <span className="text-brandBlue">{currentEvent.category}</span>
                               <span className="text-stone-400">
-                                Chapter 0{activeIndex + 1} / 0{eventsList.length}
+                                Chapter {String(activeIndex + 1).padStart(2, '0')} / {String(eventsList.length).padStart(2, '0')}
                               </span>
                             </div>
 
-                            {/* Bold 1-Line Main Headline + Subtle Cursive 2nd Subtext */}
+                            {/* Bold Main Headline + Subtle Cursive 2nd Subtext */}
                             <div className="space-y-1.5 pt-1">
                               <h3
                                 style={{ lineHeight: 1.35 }}
-                                className="font-headline font-extrabold text-2xl sm:text-3xl lg:text-[30px] xl:text-[34px] 2xl:text-[40px] leading-[1.35] tracking-tight xl:whitespace-nowrap text-slate-900"
+                                className={`font-headline font-extrabold text-2xl sm:text-3xl lg:text-[30px] xl:text-[34px] 2xl:text-[40px] leading-[1.35] tracking-tight text-slate-900 ${
+                                  (currentEvent.title || '').length <= 28 ? 'xl:whitespace-nowrap' : ''
+                                }`}
                               >
                                 <span className="bg-gradient-to-r from-slate-950 via-brandBlue to-[#1E97D4] bg-clip-text text-transparent">
                                   {currentEvent.title}
@@ -313,7 +437,7 @@ export default function UpcomingEventsSection() {
                               <div className="flex flex-wrap items-center gap-3">
                                 <button
                                   type="button"
-                                  onClick={() => handleGoToGalleryAlbum(currentEvent.galleryEventId)}
+                                  onClick={() => handleGoToGalleryAlbum(currentEvent)}
                                   className="inline-flex items-center justify-center gap-2.5 px-6 py-3 xl:px-7 xl:py-3.5 bg-gradient-to-r from-brandBlue to-brandSky text-white font-headline font-bold text-xs sm:text-sm rounded-full shadow-md shadow-brandBlue/20 hover:shadow-lg hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 cursor-pointer group/btn border-none"
                                 >
                                   <ImageIcon className="w-4 h-4" />
@@ -331,7 +455,7 @@ export default function UpcomingEventsSection() {
 
                               {/* Classic Printed Folio Number */}
                               <span className="hidden sm:inline-block font-headline text-[11px] font-bold tracking-[0.22em] text-stone-400">
-                                — 0{activeIndex + 1} —
+                                — {String(activeIndex + 1).padStart(2, '0')} —
                               </span>
                             </div>
                           </div>
@@ -375,16 +499,21 @@ export default function UpcomingEventsSection() {
                             className="w-full h-[290px] sm:h-[360px] lg:h-[430px] xl:h-[470px] bg-white p-2 sm:p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(15,23,42,0.16)] border border-stone-200/90 relative"
                             style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
                           >
-                            <div className="w-full h-full relative overflow-hidden rounded-xl bg-slate-950">
+                            <div className="w-full h-full relative overflow-hidden rounded-xl bg-slate-900">
                               <img
+                                key={`${currentEvent.id}-${currentEvent.coverImage}`}
                                 src={currentEvent.coverImage}
                                 alt={currentEvent.title}
-                                loading="lazy"
+                                loading="eager"
                                 decoding="async"
-                                className="w-full h-full object-cover object-[50%_20%]"
+                                onError={(e) => {
+                                  if (currentEvent.fallbackImage && e.currentTarget.dataset.fallbackApplied !== '1') {
+                                    e.currentTarget.dataset.fallbackApplied = '1';
+                                    e.currentTarget.src = currentEvent.fallbackImage;
+                                  }
+                                }}
+                                className="w-full h-full object-cover object-center"
                               />
-                              {/* Signature Bluish Bottom Gradient Overlay */}
-                              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-brandBlue/75 via-[#198BC8]/25 to-transparent pointer-events-none" />
                             </div>
                           </motion.div>
                         </AnimatePresence>

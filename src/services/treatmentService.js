@@ -1,5 +1,149 @@
 import { apiClient } from "./api";
 import { treatments } from "../data/treatments";
+import {
+  HOMEPAGE_TREATMENT_CATEGORIES,
+  flattenDefaultHomepageTreatments,
+  normalizeHomepageCategory
+} from "../data/homepageTreatments";
+
+export const HOMEPAGE_TREATMENTS_STORAGE_KEY = 'jerush_homepage_treatments_v1';
+const HOMEPAGE_TREATMENTS_INIT_KEY = 'jerush_homepage_treatments_init_v1';
+
+const CATEGORY_ORDER_INDEX = HOMEPAGE_TREATMENT_CATEGORIES.reduce((acc, c, idx) => {
+  acc[c.id] = idx;
+  return acc;
+}, {});
+
+const shouldFallbackHomeToLocal = (err) => {
+  if (!err) return true;
+  if (err.isApiError && [400, 401, 403, 404, 500].includes(err.status)) {
+    return false;
+  }
+  return true;
+};
+
+export const normalizeTreatmentImage = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:') ||
+    trimmed.startsWith('/')
+  ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('uploads/') || trimmed.startsWith('images/')) {
+    return `/${trimmed}`;
+  }
+  return trimmed;
+};
+
+const sanitizeHomepageCard = (item, fallbackOrder = 1) => {
+  if (!item || !item.title) return null;
+  const title = String(item.title).trim();
+  if (!title) return null;
+  const slug = String(item.slug || '')
+    .trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const category = normalizeHomepageCategory(item.category);
+  const isDefaultSeed = Boolean(item._isDefaultSeed) || String(item.id || '').startsWith('default-');
+  const rawVis = item.is_visible;
+  const isVisible = !(rawVis === false || rawVis === 0 || rawVis === '0' || rawVis === 'false');
+  return {
+    id: isDefaultSeed ? item.id : Number(item.id) || item.id,
+    slug,
+    category,
+    title,
+    subtitle: typeof item.subtitle === 'string' ? item.subtitle.trim() : '',
+    image: normalizeTreatmentImage(item.image || ''),
+    path: typeof item.path === 'string' && item.path.trim() ? item.path.trim() : `/treatments/${slug}`,
+    tag: typeof item.tag === 'string' ? item.tag.trim() : '',
+    sort_order: Number(item.sort_order) > 0 ? Number(item.sort_order) : fallbackOrder,
+    is_visible: isVisible,
+    ...(isDefaultSeed ? { _isDefaultSeed: true } : {})
+  };
+};
+
+const sortHomepageCards = (list) => {
+  return [...list].sort((a, b) => {
+    const catDiff = (CATEGORY_ORDER_INDEX[a.category] ?? 99) - (CATEGORY_ORDER_INDEX[b.category] ?? 99);
+    if (catDiff !== 0) return catDiff;
+    const orderDiff = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+    if (orderDiff !== 0) return orderDiff;
+    return (Number(a.id) || 0) - (Number(b.id) || 0);
+  });
+};
+
+export const getCachedHomepageTreatments = () => {
+  try {
+    const raw = localStorage.getItem(HOMEPAGE_TREATMENTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return sortHomepageCards(parsed.map((it, i) => sanitizeHomepageCard(it, i + 1)).filter(Boolean));
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return flattenDefaultHomepageTreatments();
+};
+
+const isLocalHomepageInitialized = () => {
+  try {
+    return localStorage.getItem(HOMEPAGE_TREATMENTS_INIT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const saveCachedHomepageTreatments = (items, initialized = true) => {
+  const clean = sortHomepageCards((Array.isArray(items) ? items : []).map((it, i) => sanitizeHomepageCard(it, i + 1)).filter(Boolean));
+  try {
+    localStorage.setItem(HOMEPAGE_TREATMENTS_STORAGE_KEY, JSON.stringify(clean));
+    localStorage.setItem(HOMEPAGE_TREATMENTS_INIT_KEY, initialized ? '1' : '0');
+  } catch (e) {
+    console.warn('Could not persist homepage treatments cache:', e);
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('jerush_home_treatments_updated', { detail: clean }));
+  }
+  return clean;
+};
+
+const matchSeededCardId = (seededItems, cardRef) => {
+  if (!cardRef || !Array.isArray(seededItems)) return null;
+  const cat = normalizeHomepageCategory(cardRef.category);
+  const slug = String(cardRef.slug || '').toLowerCase();
+  const title = String(cardRef.title || '').toLowerCase().trim();
+  const found =
+    seededItems.find((it) => it.category === cat && slug && String(it.slug || '').toLowerCase() === slug) ||
+    seededItems.find((it) => it.category === cat && title && String(it.title || '').toLowerCase().trim() === title);
+  return found ? found.id : null;
+};
+
+const buildHomepageFormData = (data) => {
+  const fd = new FormData();
+  if (data.title !== undefined) fd.append('title', String(data.title).trim());
+  if (data.subtitle !== undefined) fd.append('subtitle', String(data.subtitle).trim());
+  if (data.category !== undefined) fd.append('category', normalizeHomepageCategory(data.category));
+  if (data.slug !== undefined) fd.append('slug', String(data.slug).trim());
+  if (data.path !== undefined) fd.append('path', String(data.path).trim());
+  if (data.tag !== undefined) fd.append('tag', String(data.tag).trim());
+  if (data.is_visible !== undefined) fd.append('is_visible', data.is_visible ? '1' : '0');
+  if (data.sort_order !== undefined && Number(data.sort_order) > 0) {
+    fd.append('sort_order', String(Number(data.sort_order)));
+  }
+  if (data.imageName) fd.append('image_name', String(data.imageName));
+  if (data.blob && typeof Blob !== 'undefined' && data.blob instanceof Blob) {
+    fd.append('image_file', data.blob, data.imageName || 'treatment.jpg');
+  } else if (data.image !== undefined) {
+    fd.append('image', String(data.image || '').trim());
+  }
+  return fd;
+};
 
 const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v8';
 const TREATMENTS_SIGNATURE_KEY = 'jerush_treatments_catalogue_sig_v8';
@@ -262,5 +406,263 @@ export const treatmentService = {
       console.warn("API deleteTreatment failed, deleted from local cache:", e);
     }
     return { success: true };
+  },
+
+  // =========================================================================
+  // HOMEPAGE SHOWCASE ("Advanced Dental & Cosmetic Treatments" carousel)
+  // =========================================================================
+  getHomepageTreatments: async () => {
+    try {
+      const res = await apiClient.get(`/treatments.php?scope=homepage&_t=${Date.now()}`);
+      if (res && typeof res === 'object' && Array.isArray(res.items)) {
+        if (res.initialized) {
+          const clean = saveCachedHomepageTreatments(res.items, true);
+          return { initialized: true, items: clean };
+        }
+        // Not yet initialized in DB — show the canonical curated defaults cleanly
+        const defaults = flattenDefaultHomepageTreatments();
+        return { initialized: false, items: defaults };
+      }
+    } catch (e) {
+      console.warn('API unavailable for homepage treatments, using local cache:', e);
+    }
+    return {
+      initialized: isLocalHomepageInitialized(),
+      items: getCachedHomepageTreatments()
+    };
+  },
+
+  seedHomepageTreatments: async ({ force = false } = {}) => {
+    const defaults = flattenDefaultHomepageTreatments();
+    const seedPayload = defaults.map(({ slug, category, title, subtitle, image, path, tag, sort_order, is_visible }) => ({
+      slug, category, title, subtitle, image, path, tag, sort_order, is_visible: is_visible ? 1 : 0
+    }));
+    try {
+      const res = await apiClient.post('/treatments.php?scope=homepage&action=seed', {
+        force: Boolean(force),
+        items: seedPayload
+      });
+      if (res && Array.isArray(res.items)) {
+        const clean = saveCachedHomepageTreatments(res.items, true);
+        return { success: true, initialized: true, items: clean };
+      }
+      throw new Error('Server returned an unexpected response while seeding homepage treatments.');
+    } catch (e) {
+      if (!shouldFallbackHomeToLocal(e)) {
+        throw e;
+      }
+      const cleanLocal = saveCachedHomepageTreatments(
+        defaults.map((item, idx) => ({ ...item, id: idx + 1, _isDefaultSeed: false })),
+        true
+      );
+      return { success: true, initialized: true, offline: true, items: cleanLocal };
+    }
+  },
+
+  addHomepageTreatment: async (data, { initialized = true } = {}) => {
+    const cleanPayload = {
+      title: String(data.title || '').trim(),
+      subtitle: String(data.subtitle || '').trim(),
+      category: normalizeHomepageCategory(data.category),
+      slug: String(data.slug || '').trim() || String(data.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+      path: String(data.path || '').trim() || `/treatments/${String(data.slug || data.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`,
+      tag: String(data.tag || '').trim(),
+      image: String(data.image || '').trim(),
+      imageName: data.imageName || '',
+      is_visible: data.is_visible !== false
+    };
+
+    try {
+      // Seed defaults first if the DB table has never been initialized so adding 1 card keeps all existing cards
+      if (!initialized && !isLocalHomepageInitialized()) {
+        await treatmentService.seedHomepageTreatments({ force: false });
+      }
+
+      let res;
+      if (data.blob && typeof Blob !== 'undefined' && data.blob instanceof Blob) {
+        try {
+          res = await apiClient.postForm('/treatments.php?scope=homepage', buildHomepageFormData({ ...cleanPayload, blob: data.blob }));
+        } catch (mpErr) {
+          if ([400, 413, 415].includes(mpErr?.status) && cleanPayload.image) {
+            res = await apiClient.post('/treatments.php?scope=homepage', { ...cleanPayload, is_visible: cleanPayload.is_visible ? 1 : 0 });
+          } else {
+            throw mpErr;
+          }
+        }
+      } else {
+        res = await apiClient.post('/treatments.php?scope=homepage', { ...cleanPayload, is_visible: cleanPayload.is_visible ? 1 : 0 });
+      }
+
+      const created = sanitizeHomepageCard(res?.item || cleanPayload);
+      const prev = getCachedHomepageTreatments().filter((it) => !it._isDefaultSeed);
+      const next = saveCachedHomepageTreatments([...prev, created], true);
+      return { success: true, item: created, items: next };
+    } catch (e) {
+      if (!shouldFallbackHomeToLocal(e)) {
+        throw e;
+      }
+      const prev = getCachedHomepageTreatments();
+      const maxId = prev.reduce((m, it) => Math.max(m, Number(it.id) || 0), 0);
+      const catMaxOrder = prev
+        .filter((it) => it.category === cleanPayload.category)
+        .reduce((m, it) => Math.max(m, Number(it.sort_order) || 0), 0);
+      const created = sanitizeHomepageCard({
+        ...cleanPayload,
+        id: maxId + 1,
+        sort_order: catMaxOrder + 1
+      });
+      const next = saveCachedHomepageTreatments([...prev, created], true);
+      return { success: true, offline: true, item: created, items: next };
+    }
+  },
+
+  updateHomepageTreatment: async (cardOrId, data) => {
+    const isObj = typeof cardOrId === 'object' && cardOrId !== null;
+    let targetId = isObj ? cardOrId.id : cardOrId;
+    const needsSeed = (isObj && Boolean(cardOrId._isDefaultSeed)) || String(targetId || '').startsWith('default-');
+
+    try {
+      let seededList = null;
+      if (needsSeed) {
+        const seedRes = await treatmentService.seedHomepageTreatments({ force: false });
+        seededList = seedRes.items;
+        const resolved = matchSeededCardId(seededList, isObj ? cardOrId : data);
+        if (!resolved) {
+          throw new Error('Could not locate seeded card to update. Please refresh and try again.');
+        }
+        targetId = resolved;
+      }
+
+      const hasBlob = data.blob && typeof Blob !== 'undefined' && data.blob instanceof Blob;
+      const jsonBody = { ...data };
+      delete jsonBody.blob;
+      if (jsonBody.is_visible !== undefined) {
+        jsonBody.is_visible = jsonBody.is_visible ? 1 : 0;
+      }
+      if (jsonBody.category !== undefined) {
+        jsonBody.category = normalizeHomepageCategory(jsonBody.category);
+      }
+
+      let res;
+      if (hasBlob) {
+        try {
+          res = await apiClient.postForm(`/treatments.php?scope=homepage&action=update&id=${targetId}`, buildHomepageFormData(data));
+        } catch (mpErr) {
+          if ([400, 413, 415].includes(mpErr?.status) && jsonBody.image) {
+            res = await apiClient.post(`/treatments.php?scope=homepage&action=update&id=${targetId}`, jsonBody);
+          } else {
+            throw mpErr;
+          }
+        }
+      } else {
+        res = await apiClient.post(`/treatments.php?scope=homepage&action=update&id=${targetId}`, jsonBody);
+      }
+
+      const updated = sanitizeHomepageCard(res?.item || { ...(isObj ? cardOrId : {}), ...jsonBody, id: targetId });
+      const baseList = seededList || getCachedHomepageTreatments();
+      const next = saveCachedHomepageTreatments(
+        baseList.map((it) => (String(it.id) === String(targetId) ? { ...it, ...updated } : it)),
+        true
+      );
+      return { success: true, item: updated, items: next };
+    } catch (e) {
+      if (!shouldFallbackHomeToLocal(e)) {
+        throw e;
+      }
+      const prev = getCachedHomepageTreatments();
+      const cleanPatch = { ...data };
+      delete cleanPatch.blob;
+      const next = saveCachedHomepageTreatments(
+        prev.map((it) => (String(it.id) === String(targetId) ? sanitizeHomepageCard({ ...it, ...cleanPatch }) : it)),
+        true
+      );
+      return { success: true, offline: true, items: next };
+    }
+  },
+
+  reorderHomepageTreatments: async (category, orderedCards) => {
+    const cleanCat = normalizeHomepageCategory(category);
+    const listInput = Array.isArray(orderedCards) ? orderedCards : [];
+    const needsSeed = listInput.some((it) => Boolean(it?._isDefaultSeed) || String(it?.id || '').startsWith('default-'));
+
+    try {
+      let cardsToOrder = listInput;
+      if (needsSeed) {
+        const seedRes = await treatmentService.seedHomepageTreatments({ force: false });
+        cardsToOrder = listInput
+          .map((c) => {
+            const realId = matchSeededCardId(seedRes.items, c);
+            return realId ? { ...c, id: realId, _isDefaultSeed: false } : null;
+          })
+          .filter(Boolean);
+      }
+
+      const orderedIds = cardsToOrder.map((c) => Number(c.id)).filter(Boolean);
+      const res = await apiClient.post('/treatments.php?scope=homepage&action=reorder', {
+        category: cleanCat,
+        ordered_ids: orderedIds
+      });
+
+      if (res && Array.isArray(res.items)) {
+        const clean = saveCachedHomepageTreatments(res.items, true);
+        return { success: true, items: clean };
+      }
+
+      const orderMap = new Map(orderedIds.map((id, idx) => [String(id), idx + 1]));
+      const prev = getCachedHomepageTreatments();
+      const next = saveCachedHomepageTreatments(
+        prev.map((it) => (it.category === cleanCat && orderMap.has(String(it.id)) ? { ...it, sort_order: orderMap.get(String(it.id)) } : it)),
+        true
+      );
+      return { success: true, items: next };
+    } catch (e) {
+      if (!shouldFallbackHomeToLocal(e)) {
+        throw e;
+      }
+      const orderMap = new Map(listInput.map((c, idx) => [String(c.id), idx + 1]));
+      const prev = getCachedHomepageTreatments();
+      const next = saveCachedHomepageTreatments(
+        prev.map((it) => (it.category === cleanCat && orderMap.has(String(it.id)) ? { ...it, sort_order: orderMap.get(String(it.id)) } : it)),
+        true
+      );
+      return { success: true, offline: true, items: next };
+    }
+  },
+
+  deleteHomepageTreatment: async (cardOrId) => {
+    const isObj = typeof cardOrId === 'object' && cardOrId !== null;
+    let targetId = isObj ? cardOrId.id : cardOrId;
+    const needsSeed = (isObj && Boolean(cardOrId._isDefaultSeed)) || String(targetId || '').startsWith('default-');
+
+    try {
+      let seededList = null;
+      if (needsSeed) {
+        const seedRes = await treatmentService.seedHomepageTreatments({ force: false });
+        seededList = seedRes.items;
+        const resolved = matchSeededCardId(seededList, cardOrId);
+        if (!resolved) {
+          throw new Error('Could not locate seeded card to delete. Please refresh and try again.');
+        }
+        targetId = resolved;
+      }
+
+      await apiClient.post(`/treatments.php?scope=homepage&action=delete&id=${targetId}`, { id: Number(targetId) });
+      const baseList = seededList || getCachedHomepageTreatments();
+      const next = saveCachedHomepageTreatments(
+        baseList.filter((it) => String(it.id) !== String(targetId)),
+        true
+      );
+      return { success: true, id: targetId, items: next };
+    } catch (e) {
+      if (!shouldFallbackHomeToLocal(e)) {
+        throw e;
+      }
+      const prev = getCachedHomepageTreatments();
+      const next = saveCachedHomepageTreatments(
+        prev.filter((it) => String(it.id) !== String(targetId)),
+        true
+      );
+      return { success: true, offline: true, id: targetId, items: next };
+    }
   }
 };
