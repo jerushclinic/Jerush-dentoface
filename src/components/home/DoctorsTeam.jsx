@@ -95,7 +95,7 @@ export default function DoctorsTeam({ doctors }) {
   const handleMouseLeave = () => { isPausedRef.current = false; };
 
   return (
-    <section ref={sectionRef} id="jerush-doctors" className="w-full py-20 sm:py-24 lg:py-28 bg-white font-body relative overflow-hidden text-left">
+    <section ref={sectionRef} id="jerush-doctors" className="w-full pt-9 pb-4 sm:pt-14 sm:pb-9 lg:pt-20 lg:pb-14 bg-white font-body relative overflow-hidden text-left">
 
       {/* Decorative gradients (zero-blur radial gradient) */}
       <div
@@ -110,7 +110,7 @@ export default function DoctorsTeam({ doctors }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
           transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl mx-auto text-center mb-8 sm:mb-10"
+          className="max-w-3xl mx-auto text-center mb-5 sm:mb-8"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 mb-4 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
@@ -142,7 +142,7 @@ export default function DoctorsTeam({ doctors }) {
           viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
           transition={{ duration: 1.0, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
         >
-        <div className="flex justify-end items-center gap-3 mb-4 sm:mb-5">
+        <div className="flex justify-end items-center gap-3 mb-3 sm:mb-5">
           <button
             onClick={scrollPrev}
             className="w-11 h-11 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:border-brandBlue hover:text-brandBlue hover:bg-slate-50 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer"
@@ -170,7 +170,7 @@ export default function DoctorsTeam({ doctors }) {
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleMouseEnter}
           onTouchEnd={handleMouseLeave}
-          className="flex gap-4 sm:gap-6 lg:gap-7 xl:gap-8 overflow-x-auto pt-2 pb-8 px-0 sm:px-1 scroll-smooth snap-x snap-mandatory scrollbar-hide"
+          className="flex gap-4 sm:gap-6 lg:gap-7 xl:gap-8 overflow-x-auto pt-1 pb-4 sm:pt-2 sm:pb-5 px-0 sm:px-1 scroll-smooth snap-x snap-mandatory scrollbar-hide"
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',

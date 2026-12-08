@@ -430,7 +430,7 @@ export default function Testimonials({ reviews = [] }) {
   };
 
   return (
-    <section ref={sectionRef} id="testimonials" className="w-full py-16 lg:py-20 bg-slate-50 text-slate-800 font-body relative overflow-hidden text-left border-t border-slate-100">
+    <section ref={sectionRef} id="testimonials" className="w-full pt-9 pb-6 sm:pt-14 sm:pb-11 lg:pt-20 lg:pb-16 bg-slate-50 text-slate-800 font-body relative overflow-hidden text-left border-t border-slate-100">
       {/* Decorative glows (zero-blur radial gradients) */}
       <div
         className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full pointer-events-none"
@@ -448,7 +448,7 @@ export default function Testimonials({ reviews = [] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
           transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl mx-auto text-center mb-12 px-6"
+          className="max-w-3xl mx-auto text-center mb-5 sm:mb-9 px-4 sm:px-6"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
@@ -476,7 +476,7 @@ export default function Testimonials({ reviews = [] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
           transition={{ duration: 1.0, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className={`space-y-6 overflow-hidden py-4 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}
+          className={`space-y-4 sm:space-y-6 overflow-hidden py-3 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}
         >
           {/* Row 1: Right to Left */}
           <div className="marquee-row-1 relative flex overflow-hidden">

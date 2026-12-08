@@ -52,8 +52,8 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="bg-primary text-slate-400 font-body border-t border-slate-800 pt-16 text-left pb-32 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+      <footer className="bg-primary text-slate-400 font-body border-t border-slate-800 pt-11 sm:pt-14 lg:pt-16 text-left pb-32 lg:pb-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12">
           {/* Column 1: Brand & Bio */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">

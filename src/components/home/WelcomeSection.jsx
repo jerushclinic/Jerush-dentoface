@@ -14,7 +14,7 @@ export default function WelcomeSection() {
   };
 
   return (
-    <section id="jerush-about-welcome" className="w-full py-10 sm:py-16 lg:py-20 bg-slate-50 font-body relative overflow-hidden text-left">
+    <section id="jerush-about-welcome" className="w-full py-9 sm:py-14 lg:py-20 bg-slate-50 font-body relative overflow-hidden text-left">
       {/* Decorative Background Elements (zero-blur radial gradients) */}
       <div
         className="absolute -top-20 -right-40 w-[440px] h-[440px] rounded-full pointer-events-none"
@@ -27,7 +27,7 @@ export default function WelcomeSection() {
       <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:30px_30px]"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16 items-center">
           {/* Left Column: Stylized Doctor Image */}
           <motion.div
             initial={{ opacity: 0, x: -18, scale: 0.988 }}
@@ -96,7 +96,7 @@ export default function WelcomeSection() {
             </motion.div>
 
             {/* Key Milestones Interactive Vertical Timeline */}
-            <div className="space-y-6 pt-4 text-left">
+            <div className="space-y-4 sm:space-y-6 pt-2 sm:pt-4 text-left">
               <motion.h4
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -107,7 +107,7 @@ export default function WelcomeSection() {
                 Key Milestones in Our Journey
               </motion.h4>
 
-              <div className="relative border-l-2 border-slate-100 pl-6 space-y-8">
+              <div className="relative border-l-2 border-slate-100 pl-6 space-y-5 sm:space-y-7">
                 {/* Timeline Step 1 */}
                 <motion.div
                   initial={{ opacity: 0, x: -12 }}
@@ -182,7 +182,7 @@ export default function WelcomeSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.82, delay: 0.58, ease: SMOOTH_EASE }}
-              className="pt-6"
+              className="pt-3 sm:pt-5"
             >
               <a
                 href="#"

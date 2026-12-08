@@ -100,7 +100,7 @@ export default function AdvancedTechnologiesSection() {
   return (
     <section
       id="advanced-technologies"
-      className="w-full py-20 sm:py-24 lg:py-28 bg-gradient-to-b from-white via-slate-50/70 to-white relative overflow-hidden font-body text-left select-none border-t border-slate-100"
+      className="w-full py-9 sm:py-14 lg:py-20 bg-gradient-to-b from-white via-slate-50/70 to-white relative overflow-hidden font-body text-left select-none border-t border-slate-100"
     >
       {/* Soft atmospheric ambient glows (zero-blur radial gradients) */}
       <div
@@ -119,7 +119,7 @@ export default function AdvancedTechnologiesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
           transition={{ duration: 0.92, ease: SMOOTH_EASE }}
-          className="max-w-4xl mb-12 sm:mb-16"
+          className="max-w-4xl mb-6 sm:mb-10 lg:mb-14"
         >
           <span className="text-xs font-bold tracking-widest text-brandBlue uppercase mb-3 block font-headline">
             Advanced Clinical Infrastructure
@@ -141,7 +141,7 @@ export default function AdvancedTechnologiesSection() {
         </motion.div>
 
         {/* ─── 2. REFINED 3x1 UNIT SHOWCASE GRID (LIVE SYNCED WITH ADMIN GALLERY) ─── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 xl:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-7 xl:gap-8">
           {TECHNOLOGY_UNIT_CARDS.map((unit, idx) => {
             const liveInfo = unitPhotosMap[unit.id];
             const imageSrc = liveInfo?.cover || unit.fallbackImage;
@@ -236,7 +236,7 @@ export default function AdvancedTechnologiesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -60px 0px' }}
           transition={{ duration: 0.82, delay: 0.24, ease: SMOOTH_EASE }}
-          className="mt-12 sm:mt-16 text-center"
+          className="mt-7 sm:mt-11 lg:mt-14 text-center"
         >
           <Link
             to="/technologies"

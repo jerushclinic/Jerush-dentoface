@@ -124,7 +124,7 @@ export default function TreatmentsSection() {
   };
 
   return (
-    <section id="jerush-treatments" className="w-full py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white via-slate-50/80 to-white font-body text-left relative overflow-hidden">
+    <section id="jerush-treatments" className="w-full py-9 sm:py-14 lg:py-20 bg-gradient-to-b from-white via-slate-50/80 to-white font-body text-left relative overflow-hidden">
       {/* Background ambient decorative glows with Jerush blue palette */}
       <div
         className="absolute top-1/3 -right-32 w-[450px] h-[450px] rounded-full pointer-events-none"
@@ -138,7 +138,7 @@ export default function TreatmentsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-10">
+        <div className="max-w-3xl mx-auto text-center mb-6 sm:mb-9">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 mb-3.5 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
@@ -165,7 +165,7 @@ export default function TreatmentsSection() {
         </div>
 
         {/* Category Tabs: Instant-visibility 2x2 Grid on Mobile, Modern Segmented Pill Dock on Desktop */}
-        <div className="flex justify-center mb-8 sm:mb-12 px-1 sm:px-0">
+        <div className="flex justify-center mb-6 sm:mb-10 px-1 sm:px-0">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2 p-1.5 sm:p-2 bg-slate-100/90 backdrop-blur-xl rounded-2xl sm:rounded-full border border-slate-200/90 shadow-[inset_0_2px_4px_rgba(0,0,0,0.03)] w-full max-w-[420px] sm:max-w-none sm:w-auto">
             {HOMEPAGE_TREATMENT_CATEGORIES.map((cat) => {
               const isActive = activeTab === cat.id;
@@ -237,7 +237,7 @@ export default function TreatmentsSection() {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               ref={scrollContainerRef}
               onScroll={updateScrollButtons}
-              className="flex items-stretch gap-4 sm:gap-4 md:gap-5 xl:gap-5 overflow-x-auto no-scrollbar pb-8 pt-2 px-0.5 overscroll-x-contain snap-x snap-mandatory sm:snap-none"
+              className="flex items-stretch gap-4 sm:gap-4 md:gap-5 xl:gap-5 overflow-x-auto no-scrollbar pb-3 sm:pb-5 pt-2 px-0.5 overscroll-x-contain snap-x snap-mandatory sm:snap-none"
             >
               {activeItems.length > 0 ? (
                 activeItems.map((item) => {
@@ -292,7 +292,7 @@ export default function TreatmentsSection() {
         </div>
 
         {/* View All Treatments CTA */}
-        <div className="text-center mt-9 sm:mt-11">
+        <div className="text-center mt-5 sm:mt-8">
           <a
             href="/treatments"
             onClick={(e) => handleCtaClick(e, '/treatments')}

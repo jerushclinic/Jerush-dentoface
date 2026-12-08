@@ -1263,11 +1263,11 @@ html.nav-hidden .jerush-sticky-subnav,
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(15, 23, 42, 0.5);
+  background-color: rgba(15, 23, 42, 0.32);
   backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
-  transition: all var(--transition-normal);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
   z-index: 100010;
 }
 
@@ -1284,22 +1284,22 @@ html.nav-hidden .jerush-sticky-subnav,
   max-width: 100%;
   height: 100%;
   height: 100dvh;
-  background: linear-gradient(180deg, #071324 0%, #0A2248 50%, #071324 100%);
-  color: #ffffff;
-  box-shadow: -8px 0 35px rgba(2, 6, 23, 0.75);
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.12);
+  border-left: 1px solid rgba(15, 23, 42, 0.06);
   z-index: 100020;
   display: flex;
   flex-direction: column;
   visibility: hidden;
   pointer-events: none;
-  transition: right 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s;
+  transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s;
 }
 
 @media (min-width: 640px) {
   .jerush-mobile-drawer {
-    width: 420px;
-    max-width: 90vw;
+    width: 400px;
+    max-width: 88vw;
   }
 }
 
@@ -1323,13 +1323,13 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
 }
 
 .jerush-mobile-screen {
-  animation: jerushSlideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: jerushSlideInRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes jerushSlideInRight {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateX(12px);
   }
   to {
     opacity: 1;
@@ -1338,7 +1338,8 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
 }
 
 .jerush-mobile-drawer ::-webkit-scrollbar {
-  width: 4px;
+  width: 0px;
+  display: none;
 }
 
 .jerush-mobile-drawer ::-webkit-scrollbar-track {
@@ -1346,8 +1347,7 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
 }
 
 .jerush-mobile-drawer ::-webkit-scrollbar-thumb {
-  background-color: rgba(56, 189, 248, 0.35);
-  border-radius: 9999px;
+  background-color: transparent;
 }
 
 .jerush-mobile-drawer-header {

@@ -26,7 +26,7 @@ const INFRASTRUCTURE_ITEMS = [
 
 export default function InfrastructureSection() {
   return (
-    <section id="clinical-infrastructure" className="w-full py-20 sm:py-24 lg:py-28 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 relative overflow-hidden transition-colors duration-300 text-left">
+    <section id="clinical-infrastructure" className="w-full pt-8 pb-9 sm:py-14 lg:py-20 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 relative overflow-hidden transition-colors duration-300 text-left">
       {/* Subtle ambient lighting glows (zero-blur radial gradients for low-GPU speed) */}
       <div
         className="absolute top-1/4 -right-40 w-[520px] h-[520px] rounded-full pointer-events-none"
@@ -45,7 +45,7 @@ export default function InfrastructureSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
           transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl mb-12 sm:mb-16"
+          className="max-w-3xl mb-6 sm:mb-10 lg:mb-14"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 dark:bg-brandBlue/15 border border-brandBlue/15 dark:border-brandBlue/30 text-brandBlue dark:text-brandSky text-[11px] font-bold uppercase tracking-wider font-headline shadow-xs mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
@@ -68,7 +68,7 @@ export default function InfrastructureSection() {
         </motion.div>
 
         {/* Enhanced Image Showcase Cards Grid (Hardware accelerated & optimized with bulletproof corner clipping) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 xl:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7 xl:gap-8">
           {INFRASTRUCTURE_ITEMS.map((item, idx) => (
             <motion.div
               key={idx}

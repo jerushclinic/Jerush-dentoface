@@ -66,21 +66,21 @@ export default function ChairmansDesk() {
   };
 
   return (
-    <section className="w-full py-16 lg:py-20 bg-sky-50/70 font-body relative overflow-hidden text-left">
+    <section className="w-full py-9 sm:py-14 lg:py-20 bg-sky-50/70 font-body relative overflow-hidden text-left">
       {/* Decorative backdrop (zero-blur radial gradient) */}
       <div
         className="absolute top-1/2 left-1/2 w-[620px] h-[620px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2"
         style={{ background: 'radial-gradient(circle, rgba(30,151,212,0.08) 0%, transparent 70%)' }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10 space-y-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 space-y-10 sm:space-y-14 lg:space-y-20">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
           transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl mx-auto text-center mb-16"
+          className="max-w-3xl mx-auto text-center"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
@@ -103,7 +103,7 @@ export default function ChairmansDesk() {
         </motion.div>
 
         {/* Doctor 1: Dr. A. Bladbin */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-center">
           {/* Left: Image Column */}
           <motion.div
             initial={{ opacity: 0, x: -18, scale: 0.988 }}
@@ -139,7 +139,7 @@ export default function ChairmansDesk() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
             transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6"
           >
             <div className="space-y-1">
               <span className="text-xs font-bold text-brandSky uppercase tracking-widest leading-none block">
@@ -193,7 +193,7 @@ export default function ChairmansDesk() {
               </li>
             </ul>
 
-            <div className="pt-4 flex gap-4">
+            <div className="pt-2 sm:pt-4 flex flex-wrap gap-3 sm:gap-4">
               <button
                 onClick={() => openModal('bladbin')}
                 className="px-6 py-3 bg-brandBlue text-white font-headline font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-brandBlue/90 transition-all duration-300"
@@ -212,14 +212,14 @@ export default function ChairmansDesk() {
         </div>
 
         {/* Doctor 2: Dr. C. Binila Asir */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-center pt-2 sm:pt-6 lg:pt-8">
           {/* Left: Content Column (Desktop order 1, Mobile order 2) */}
           <motion.div
             initial={{ opacity: 0, x: -18 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
             transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7 space-y-6 order-2 lg:order-1"
+            className="lg:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6 order-2 lg:order-1"
           >
             <div className="space-y-1">
               <span className="text-xs font-bold text-brandSky uppercase tracking-widest leading-none block">
@@ -243,7 +243,7 @@ export default function ChairmansDesk() {
               Dr. Binila serves as the esteemed Director of Jerush Dental Hospitals, bringing over 20 years of clinical experience as a leading dental surgeon. She completed her B.D.S. degree in 2004 and subsequently pursued a Postgraduate Master’s degree in Oral and Maxillofacial Surgery in 2012. Alongside her clinical excellence, she has carved a niche for herself as a Cosmetologist, seamlessly integrating aesthetic treatments into her dental practice.
             </p>
 
-            <div className="pt-4 flex gap-4">
+            <div className="pt-2 sm:pt-4 flex flex-wrap gap-3 sm:gap-4">
               <button
                 onClick={() => openModal('binila')}
                 className="px-6 py-3 bg-brandBlue text-white font-headline font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-brandBlue/90 transition-all duration-300"

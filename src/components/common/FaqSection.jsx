@@ -109,7 +109,7 @@ export default function FaqSection() {
   };
 
   return (
-    <section className="w-full py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/30 relative overflow-hidden text-left border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
+    <section className="w-full py-9 sm:py-14 lg:py-20 bg-slate-50 dark:bg-slate-900/30 relative overflow-hidden text-left border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
       {/* Decorative ambient glows (zero-blur radial gradients) */}
       <div
         className="absolute -top-20 -right-40 w-[440px] h-[440px] rounded-full pointer-events-none"
@@ -120,15 +120,15 @@ export default function FaqSection() {
         style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         
         {/* Header (Dual Column style) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-start mb-7 sm:mb-11 lg:mb-14">
           <div className="lg:col-span-5 text-left">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 dark:bg-brandBlue/10 border border-brandBlue/10 dark:border-brandBlue/20 text-brandBlue dark:text-brandSky text-[10px] font-bold uppercase tracking-wider font-headline">
               Got Questions?
             </span>
-            <h2 className="font-headline font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white mt-3 leading-tight">
+            <h2 style={{ lineHeight: 1.4 }} className="font-headline font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white mt-3 leading-[1.4]">
               Frequently Asked <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">Questions</span>
             </h2>
           </div>
@@ -140,14 +140,14 @@ export default function FaqSection() {
         </div>
 
         {/* Dual Column Accordion */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-3 sm:gap-y-4">
           {/* Left Column FAQs */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {leftCol.map((faq, idx) => renderFaqItem(faq, idx, idx))}
           </div>
 
           {/* Right Column FAQs */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {rightCol.map((faq, idx) => renderFaqItem(faq, idx, half + idx))}
           </div>
         </div>

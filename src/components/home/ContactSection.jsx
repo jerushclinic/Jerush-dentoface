@@ -80,14 +80,14 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact-section" className="w-full py-16 lg:py-24 bg-slate-100 font-body relative overflow-hidden text-left">
+    <section id="contact-section" className="w-full py-9 sm:py-14 lg:py-20 bg-slate-100 font-body relative overflow-hidden text-left">
       {/* Subtle background accent */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-100 via-blue-50/30 to-slate-100 pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
 
         {/* Section heading above the card */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-6 sm:mb-9 lg:mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
             <span className="w-2 h-2 rounded-full bg-brandSky relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandSky opacity-75"></span>
@@ -97,7 +97,7 @@ export default function ContactSection() {
               Connect with Us
             </span>
           </div>
-          <h2 className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2 leading-tight">
+          <h2 style={{ lineHeight: 1.4 }} className="font-headline font-extrabold text-3xl sm:text-4xl text-primary mt-2 leading-[1.4]">
             Let's Get{' '}
             <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">Started</span>
           </h2>
@@ -111,7 +111,7 @@ export default function ContactSection() {
 
           {/* LEFT — Blue info panel */}
           <div
-            className="lg:w-[300px] shrink-0 p-8 flex flex-col justify-between gap-8 text-white"
+            className="lg:w-[300px] shrink-0 p-6 sm:p-8 flex flex-col justify-between gap-6 sm:gap-8 text-white"
             style={{ background: 'linear-gradient(160deg, #1a3a6b 0%, #2853a4 60%, #1e90c8 100%)' }}
           >
             <div>
@@ -173,7 +173,7 @@ export default function ContactSection() {
           </div>
 
           {/* RIGHT — White form card */}
-          <div className="flex-1 bg-white p-8 sm:p-10 flex flex-col justify-center">
+          <div className="flex-1 bg-white p-6 sm:p-10 flex flex-col justify-center">
             <h3 className="font-headline font-extrabold text-xl text-primary mb-1">Let's Get Started</h3>
             <p className="text-slate-400 text-sm mb-6">Tell us about your needs, and a Jerush expert will contact you.</p>
 

@@ -493,6 +493,11 @@ export default function EventsPage() {
     });
   }, [events]);
 
+  // Mobile fanned photo cards (only events with a real uploaded cover image, up to 5)
+  const mobileHeroFanCards = useMemo(() => {
+    return liveFloatingHeroCards.filter((c) => Boolean(c.image)).slice(0, 5);
+  }, [liveFloatingHeroCards]);
+
   // Photos inside selected event
   const displayedPhotos = useMemo(() => {
     return selectedEvent?.photos || [];
@@ -536,12 +541,36 @@ export default function EventsPage() {
       {!selectedEvent && !isResolvingRouteEvent && (
         <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white min-h-0 md:min-h-[100dvh] flex flex-col justify-between pt-24 pb-12 sm:pt-28 sm:pb-14 md:pt-32 md:pb-10 select-none">
 
-          {/* Ambient atmospheric sunburst & celebratory flares */}
+          {/* Ambient atmospheric sunburst, subtle blurred cover tint (mobile), & celebratory flares */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            {mobileHeroFanCards[0]?.image && (
+              <img
+                src={mobileHeroFanCards[0].image}
+                alt=""
+                aria-hidden="true"
+                className="md:hidden absolute inset-0 w-full h-full object-cover object-center opacity-20 blur-xl scale-110 mix-blend-soft-light"
+              />
+            )}
             <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] md:w-[850px] h-[520px] md:h-[850px] bg-white/10 rounded-full blur-[120px] md:blur-[140px]" />
             <div className="absolute top-1/4 -left-48 w-[360px] md:w-[500px] h-[360px] md:h-[500px] bg-brandSky/20 rounded-full blur-[110px]" />
-            <div className="absolute top-1/3 -right-48 w-[360px] md:w-[500px] h-[360px] md:h-[500px] bg-amber-300/12 rounded-full blur-[110px]" />
+            <div className="absolute top-1/3 -right-48 w-[360px] md:w-[500px] h-[360px] md:h-[500px] bg-amber-300/10 rounded-full blur-[110px]" />
             <div className="absolute inset-0 opacity-35 mix-blend-overlay bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/25 via-transparent to-transparent" />
+            <div
+              className="md:hidden absolute inset-0 opacity-20"
+              style={{
+                backgroundImage: 'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px)',
+                backgroundSize: '26px 26px'
+              }}
+            />
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════════════
+              SUBTLE ARCHITECTURAL BACKDROP WATERMARK (Mobile)
+              ══════════════════════════════════════════════════════════════════ */}
+          <div className="md:hidden flex absolute top-20 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-3">
+            <span className="font-headline font-black text-[34px] sm:text-[54px] uppercase tracking-[0.14em] text-white/10 leading-none whitespace-nowrap text-center">
+              JERUSH CELEBRATIONS
+            </span>
           </div>
 
           {/* ══════════════════════════════════════════════════════════════════
@@ -606,7 +635,7 @@ export default function EventsPage() {
                         <img
                           src={card.image}
                           alt={card.title}
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"
                         />
                       ) : (
@@ -674,16 +703,16 @@ export default function EventsPage() {
               className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto"
             >
               {!loadingEvents && events.length > 0 && (
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-sky-100 md:hidden">
+                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-semibold text-sky-100 md:hidden shadow-sm">
                   <span className="flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-brandSky" />
+                    <Camera className="w-3.5 h-3.5 text-sky-300" />
                     <strong className="text-white font-extrabold">{events.length}</strong> {events.length === 1 ? 'Album' : 'Albums'}
                   </span>
                   {totalPhotosCount > 0 && (
                     <>
                       <span className="w-1 h-1 rounded-full bg-white/40" />
                       <span className="flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-brandSky" />
+                        <Layers className="w-3.5 h-3.5 text-sky-300" />
                         <strong className="text-white font-extrabold">{totalPhotosCount}</strong> Photos
                       </span>
                     </>
@@ -703,6 +732,88 @@ export default function EventsPage() {
                 <ChevronDown className="w-4 h-4 text-brandBlue md:text-sky-200 group-hover:translate-y-0.5 transition-transform" />
               </button>
             </motion.div>
+
+            {/* ── MOBILE LIVE FANNED ALBUM PHOTO SHOWCASE (tappable, clean unobstructed photos) ── */}
+            {!loadingEvents && mobileHeroFanCards.length > 0 && (
+              <div className="md:hidden relative w-full max-w-[440px] h-[156px] sm:h-[184px] mx-auto mt-7 mb-1 flex items-center justify-center">
+                {/* Soft radial glow beneath the fanned album stack */}
+                <div
+                  className="absolute inset-x-10 bottom-1 h-20 rounded-full pointer-events-none"
+                  style={{ background: 'radial-gradient(ellipse at center, rgba(125,211,252,0.35) 0%, transparent 72%)' }}
+                />
+
+                {mobileHeroFanCards.map((card, idx) => {
+                  const total = mobileHeroFanCards.length;
+                  let slot;
+                  if (total === 1) {
+                    slot = { x: 0, y: 0, rotate: 0, z: 30, opacity: 1, delay: 0.25, widthCls: 'w-[205px] sm:w-[240px]' };
+                  } else if (total === 2) {
+                    slot = idx === 0
+                      ? { x: -56, y: 6, rotate: -6, z: 20, opacity: 1, delay: 0.25, widthCls: 'w-[162px] sm:w-[192px]' }
+                      : { x: 56, y: -2, rotate: 6, z: 30, opacity: 1, delay: 0.33, widthCls: 'w-[162px] sm:w-[192px]' };
+                  } else if (total === 4) {
+                    const fourPresets = [
+                      { x: -112, y: 18, rotate: -11, z: 10, opacity: 0.9, delay: 0.36, widthCls: 'w-[126px] sm:w-[152px]' },
+                      { x: -38, y: 0, rotate: -4, z: 30, opacity: 1, delay: 0.24, widthCls: 'w-[152px] sm:w-[182px]' },
+                      { x: 38, y: 2, rotate: 4, z: 25, opacity: 1, delay: 0.28, widthCls: 'w-[152px] sm:w-[182px]' },
+                      { x: 112, y: 18, rotate: 11, z: 10, opacity: 0.9, delay: 0.36, widthCls: 'w-[126px] sm:w-[152px]' }
+                    ];
+                    slot = fourPresets[idx];
+                  } else {
+                    const presets = [
+                      { x: 0, y: -2, rotate: 0, z: 30, opacity: 1, delay: 0.24, widthCls: 'w-[168px] sm:w-[202px]' },
+                      { x: -86, y: 12, rotate: -8, z: 20, opacity: 0.96, delay: 0.32, widthCls: 'w-[140px] sm:w-[168px]' },
+                      { x: 86, y: 12, rotate: 8, z: 20, opacity: 0.96, delay: 0.32, widthCls: 'w-[140px] sm:w-[168px]' },
+                      { x: -152, y: 26, rotate: -15, z: 10, opacity: 0.86, delay: 0.4, widthCls: 'w-[116px] sm:w-[140px]' },
+                      { x: 152, y: 26, rotate: 15, z: 10, opacity: 0.86, delay: 0.4, widthCls: 'w-[116px] sm:w-[140px]' }
+                    ];
+                    slot = presets[idx] || presets[0];
+                  }
+
+                  return (
+                    <motion.button
+                      key={card.id}
+                      type="button"
+                      aria-label={`Open ${card.title} album`}
+                      onClick={() => {
+                        const targetId = card.eventId || card.id;
+                        const ev = events.find((e) => String(e.id) === String(targetId)) || {
+                          id: targetId,
+                          title: card.fullTitle,
+                          event_date: card.date,
+                          cover_image: card.image,
+                          photo_count: card.photoCount
+                        };
+                        handleEventClick(ev);
+                      }}
+                      initial={{ opacity: 0, x: 0, y: 22, rotate: 0, scale: 0.9 }}
+                      animate={{
+                        opacity: slot.opacity,
+                        x: slot.x,
+                        y: slot.y,
+                        rotate: slot.rotate,
+                        scale: 1
+                      }}
+                      transition={{ duration: 0.92, delay: slot.delay, ease: [0.22, 1, 0.36, 1] }}
+                      whileTap={{ scale: 0.96 }}
+                      style={{ zIndex: slot.z }}
+                      className={`absolute ${slot.widthCls} p-1.5 rounded-2xl bg-white/25 backdrop-blur-md border border-white/50 shadow-[0_14px_34px_rgba(6,18,40,0.45)] cursor-pointer focus:outline-none`}
+                    >
+                      <div className="absolute top-0 inset-x-3 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
+                      <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-900/30">
+                        <img
+                          src={card.image}
+                          alt={card.title}
+                          className="w-full h-full object-cover object-center block"
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
 
           </div>
         </section>

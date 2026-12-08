@@ -229,7 +229,7 @@ export default function UpcomingEventsSection() {
     <section
       ref={sectionRef}
       id="jerush-upcoming-events-banner"
-      className="w-full py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-white via-slate-50/70 to-white overflow-hidden text-left relative font-body"
+      className="w-full pt-9 pb-7 sm:pt-14 sm:pb-12 lg:py-16 bg-gradient-to-b from-white via-slate-50/70 to-white overflow-hidden text-left relative font-body"
       onMouseEnter={() => {
         isPausedRef.current = true;
       }}
@@ -249,7 +249,7 @@ export default function UpcomingEventsSection() {
 
       <div className="max-w-[1480px] xl:max-w-[1640px] 2xl:max-w-[1780px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 relative z-10">
         {/* Top Header Row — Single-Line Heading + Segmented Tab Switcher */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 mb-8 sm:mb-10">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 mb-5 sm:mb-8 lg:mb-10">
           <div className="text-left shrink-0">
             <span className="text-[11px] xl:text-xs font-headline font-bold uppercase tracking-wider text-brandBlue block mb-2">
               Jerush Celebrations &amp; Milestones
@@ -313,7 +313,7 @@ export default function UpcomingEventsSection() {
         {/* ═══════════════════════════════════════════════════════════════════════
             AUTHENTIC 3D HARDCOVER OPEN-BOOK CHRONICLE (WITH STACKED PAGE EDGES)
             ═══════════════════════════════════════════════════════════════════════ */}
-        <div className="relative pt-2 pb-4 group">
+        <div className="relative pt-1 pb-2 sm:pt-2 sm:pb-4 group">
           {/* Realistic Ambient Cast Shadow Beneath Open Book */}
           <div
             className="hidden sm:block absolute -bottom-1 inset-x-10 h-10 rounded-[100%] pointer-events-none"
