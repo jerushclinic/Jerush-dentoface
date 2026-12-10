@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Stethoscope, FileText, Star,
   Image, Settings, ChevronLeft, ChevronRight, X, LogOut, Briefcase, Users2, Calendar, Radio, HeartHandshake,
-  BadgeCheck
+  BadgeCheck, Milestone
 } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { path: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { path: '/admin/marquee', label: 'Marquee News', icon: Radio },
   { path: '/admin/events', label: 'Upcoming Events', icon: Calendar },
+  { path: '/admin/milestones', label: 'Milestones & Legacy', icon: Milestone },
   { path: '/admin/camps', label: 'Camps', icon: HeartHandshake },
   { path: '/admin/staff-profiles', label: 'Staff Profiles', icon: BadgeCheck },
   { path: '/admin/doctors', label: 'Doctors', icon: Users },

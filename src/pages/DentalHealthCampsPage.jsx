@@ -263,18 +263,6 @@ export default function DentalHealthCampsPage() {
   return (
     <div className="min-h-screen bg-white font-body selection:bg-brandSky/20 selection:text-brandBlue">
 
-      {/* ─── SEO Metadata & Schema ─── */}
-      <title>Dental Health Camps | Community Dentistry | Jerush</title>
-      <meta
-        name="description"
-        content="Discover dental health camps by Jerush Dentofacial & Cosmetic Laser Centre, offering community oral health awareness, basic dental screening and preventive care guidance."
-      />
-      <meta
-        name="keywords"
-        content="Dental health camps, Community dental camps, oral health awareness camp, school dental screening, dental outreach programme, preventive dental care, Tamil Nadu, Kanyakumari, Chennai, Trichy"
-      />
-      <link rel="canonical" href="https://jerushdentofacial.com/dental-care/community-dentistry/dental-health-camps" />
-
       {/* Structured Schema: FAQPage */}
       <script type="application/ld+json">
         {JSON.stringify({

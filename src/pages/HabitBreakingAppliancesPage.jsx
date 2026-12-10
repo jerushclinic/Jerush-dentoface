@@ -271,7 +271,6 @@ export default function HabitBreakingAppliancesPage() {
 
   useEffect(() => {
     // Dynamic SEO Title and Meta Description (From PDF Page 5)
-    document.title = 'Habit Breaking Appliances for Children | Jerush Dentofacial';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

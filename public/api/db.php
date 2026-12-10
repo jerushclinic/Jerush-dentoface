@@ -1,5 +1,5 @@
 <?php
-// Prevent PHP warnings from outputting HTML
+// Prevent PHP warnings/errors from outputting HTML or leaking server paths
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
@@ -16,24 +16,52 @@ if (!function_exists('getallheaders')) {
     }
 }
 
-// CORS & strict anti-cache headers (prevents LiteSpeed/browser serving stale gallery counts or drafts)
-header("Access-Control-Allow-Origin: *");
+// Strict Origin Allowlist (replaces unsafe Access-Control-Allow-Origin: *)
+$allowedOrigins = [
+    'https://www.jerushdentoface.com',
+    'https://jerushdentoface.com',
+    'https://dev.jerushdentoface.com',
+];
+$requestHost = $_SERVER['HTTP_HOST'] ?? '';
+if (preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $requestHost)) {
+    $allowedOrigins[] = 'http://localhost:3000';
+    $allowedOrigins[] = 'http://localhost:5173';
+    $allowedOrigins[] = 'http://127.0.0.1:3000';
+    $allowedOrigins[] = 'http://127.0.0.1:5173';
+}
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin && in_array($origin, $allowedOrigins, true)) {
+    header("Access-Control-Allow-Origin: " . $origin);
+    header("Vary: Origin");
+}
+
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Max-Age: 3600");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With, X-Admin-Token, Cache-Control, Pragma");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Admin-Token, Cache-Control, Pragma");
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: 0");
 header("X-LiteSpeed-Cache-Control: no-cache");
+header("X-Content-Type-Options: nosniff");
+header("X-Frame-Options: DENY");
+header("X-Robots-Tag: noindex, nofollow");
 
 // Respond to OPTIONS preflight requests immediately
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Database Connection Parameters (Configurable via Environment Variables or Defaults)
+// Load optional external DB/config credentials stored safely outside webroot
+foreach ([dirname(__DIR__, 2) . '/jerush-config.php', dirname(__DIR__, 3) . '/jerush-config.php'] as $externalConfig) {
+    if (is_file($externalConfig) && is_readable($externalConfig)) {
+        require_once $externalConfig;
+        break;
+    }
+}
+
+// Database Connection Parameters (Configurable via external config, Env Vars, or Hostinger defaults)
 defined('DB_HOST') or define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 defined('DB_NAME') or define('DB_NAME', getenv('DB_NAME') ?: 'u845778900_jerush_dental');
 defined('DB_USER') or define('DB_USER', getenv('DB_USER') ?: 'u845778900_jerush');
@@ -51,15 +79,158 @@ function getDB() {
             ];
             $db = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (PDOException $e) {
+            error_log("Database connection failure: " . $e->getMessage());
             http_response_code(500);
             echo json_encode([
                 "success" => false,
-                "message" => "Database connection failure: " . $e->getMessage()
+                "message" => "Service temporarily unavailable."
             ]);
             exit();
         }
     }
     return $db;
+}
+
+function getClientIp() {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP']) && filter_var($_SERVER['HTTP_CF_CONNECTING_IP'], FILTER_VALIDATE_IP)) {
+        $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
+    }
+    return $ip;
+}
+
+function ensureRateLimitTable($db) {
+    static $ready = false;
+    if ($ready) return;
+    $db->exec("
+        CREATE TABLE IF NOT EXISTS `api_rate_limits` (
+          `rate_key` VARCHAR(128) PRIMARY KEY,
+          `attempts` INT NOT NULL DEFAULT 1,
+          `window_start` INT NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+    $ready = true;
+}
+
+function checkRateLimit($key, $maxAttempts = 5, $windowSeconds = 900) {
+    try {
+        $db = getDB();
+        ensureRateLimitTable($db);
+        $hashedKey = hash('sha256', $key);
+        $now = time();
+        $stmt = $db->prepare("SELECT attempts, window_start FROM `api_rate_limits` WHERE `rate_key` = ? LIMIT 1");
+        $stmt->execute([$hashedKey]);
+        $row = $stmt->fetch();
+        if ($row && ($now - intval($row['window_start'])) < $windowSeconds && intval($row['attempts']) >= $maxAttempts) {
+            $retryAfter = max(1, $windowSeconds - ($now - intval($row['window_start'])));
+            header("Retry-After: " . $retryAfter);
+            http_response_code(429);
+            echo json_encode([
+                "success" => false,
+                "message" => "Too many attempts. Please try again in a few minutes."
+            ]);
+            exit();
+        }
+    } catch (Exception $e) {
+        error_log("Rate limit check error: " . $e->getMessage());
+    }
+}
+
+function recordRateLimitHit($key, $windowSeconds = 900) {
+    try {
+        $db = getDB();
+        ensureRateLimitTable($db);
+        $hashedKey = hash('sha256', $key);
+        $now = time();
+        $stmt = $db->prepare("SELECT attempts, window_start FROM `api_rate_limits` WHERE `rate_key` = ? LIMIT 1");
+        $stmt->execute([$hashedKey]);
+        $row = $stmt->fetch();
+        if (!$row || ($now - intval($row['window_start'])) >= $windowSeconds) {
+            $up = $db->prepare("REPLACE INTO `api_rate_limits` (`rate_key`, `attempts`, `window_start`) VALUES (?, 1, ?)");
+            $up->execute([$hashedKey, $now]);
+        } else {
+            $up = $db->prepare("UPDATE `api_rate_limits` SET `attempts` = `attempts` + 1 WHERE `rate_key` = ?");
+            $up->execute([$hashedKey]);
+        }
+        $db->prepare("DELETE FROM `api_rate_limits` WHERE `window_start` < ?")->execute([$now - max(3600, $windowSeconds)]);
+    } catch (Exception $e) {
+        error_log("Rate limit record error: " . $e->getMessage());
+    }
+}
+
+function clearRateLimit($key) {
+    try {
+        $db = getDB();
+        ensureRateLimitTable($db);
+        $hashedKey = hash('sha256', $key);
+        $db->prepare("DELETE FROM `api_rate_limits` WHERE `rate_key` = ?")->execute([$hashedKey]);
+    } catch (Exception $e) {
+        // Ignore cleanup errors
+    }
+}
+
+/**
+ * Strictly validate uploaded raw binary bytes as a real raster image (WebP/PNG/JPEG/GIF).
+ * Returns ['ext' => ..., 'mime' => ...] or null if invalid / unsafe / oversized.
+ */
+function detectSafeImageFormatFromBytes($bytes, $maxBytes = 10485760) {
+    if (empty($bytes) || !is_string($bytes)) {
+        return null;
+    }
+    $len = strlen($bytes);
+    if ($len < 12 || $len > $maxBytes) {
+        return null;
+    }
+
+    $detected = null;
+    if (substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP') {
+        $detected = ['ext' => 'webp', 'mime' => 'image/webp'];
+    } elseif (substr($bytes, 0, 8) === "\x89PNG\r\n\x1a\n") {
+        $detected = ['ext' => 'png', 'mime' => 'image/png'];
+    } elseif (substr($bytes, 0, 3) === "\xFF\xD8\xFF") {
+        $detected = ['ext' => 'jpg', 'mime' => 'image/jpeg'];
+    } elseif (substr($bytes, 0, 6) === 'GIF87a' || substr($bytes, 0, 6) === 'GIF89a') {
+        $detected = ['ext' => 'gif', 'mime' => 'image/gif'];
+    }
+
+    if (!$detected) {
+        return null;
+    }
+
+    if (function_exists('getimagesizefromstring')) {
+        $info = @getimagesizefromstring($bytes);
+        if (!is_array($info) || empty($info[0]) || empty($info[1]) || empty($info['mime'])) {
+            return null;
+        }
+        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+        if (!in_array(strtolower($info['mime']), $allowedMimes, true)) {
+            return null;
+        }
+    }
+
+    return $detected;
+}
+
+/**
+ * Drop a restrictive .htaccess inside /uploads/ on first write so PHP/scripts can never execute there.
+ */
+function ensureUploadsSecurityHtaccess($baseUploadDir) {
+    if (empty($baseUploadDir) || !is_dir($baseUploadDir)) {
+        return;
+    }
+    $htaccessPath = rtrim($baseUploadDir, '/\\') . '/.htaccess';
+    if (is_file($htaccessPath)) {
+        return;
+    }
+    $rules = "Options -Indexes -ExecCGI\n"
+        . "<IfModule mod_php.c>\n  php_flag engine off\n</IfModule>\n"
+        . "<IfModule mod_php7.c>\n  php_flag engine off\n</IfModule>\n"
+        . "<IfModule mod_php8.c>\n  php_flag engine off\n</IfModule>\n"
+        . "<FilesMatch \"\\.(php|phtml|php[0-9]|phar|pl|py|jsp|asp|aspx|sh|cgi|html|htm|xhtml|svg|js|mjs|exe)$\">\n"
+        . "  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n"
+        . "  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n"
+        . "</FilesMatch>\n";
+    @file_put_contents($htaccessPath, $rules);
 }
 
 // Helper to extract bearer or custom admin token case-insensitively
@@ -94,12 +265,8 @@ function extractAdminToken() {
 // Non-terminating admin token check (safe for GET endpoints with optional admin privileges)
 function isAdminAuthenticated() {
     $token = extractAdminToken();
-    if (!$token) {
+    if (!$token || !preg_match('/^[a-f0-9]{64}$/i', $token)) {
         return false;
-    }
-
-    if ($token === 'static_mock_token_admin_bladbin') {
-        return true;
     }
 
     try {
@@ -112,42 +279,33 @@ function isAdminAuthenticated() {
     }
 }
 
-// Helper to authenticate admin token
+// Strict helper to authenticate admin token via DB-issued cryptographic session
 function verifyAdminToken() {
     $token = extractAdminToken();
-    
-    if (!$token) {
+
+    if (!$token || !preg_match('/^[a-f0-9]{64}$/i', $token)) {
         http_response_code(401);
-        echo json_encode(["success" => false, "message" => "Authorization token missing."]);
+        echo json_encode(["success" => false, "message" => "Unauthorized: valid session token required."]);
         exit();
     }
 
-    if ($token === 'static_mock_token_admin_bladbin') {
-        return 'admin';
-    }
-    
-    // Validating token in database or simple static validation fallback for convenience
-    // For production, we will query user verification. Let's do database token check.
     $db = getDB();
     try {
-        $stmt = $db->prepare("SELECT * FROM admin_tokens WHERE token = ? AND expires_at > NOW()");
+        $stmt = $db->prepare("SELECT email FROM admin_tokens WHERE token = ? AND expires_at > NOW() LIMIT 1");
         $stmt->execute([$token]);
         $tokenData = $stmt->fetch();
-        
+
         if (!$tokenData) {
             http_response_code(401);
             echo json_encode(["success" => false, "message" => "Invalid or expired session token."]);
             exit();
         }
-        
+
         return $tokenData['email'];
     } catch (Exception $e) {
-        // Fallback static validation in case of DB schema changes during migration
-        if ($token === 'static_mock_token_admin_bladbin') {
-            return 'admin';
-        }
+        error_log("Session verification failure: " . $e->getMessage());
         http_response_code(401);
-        echo json_encode(["success" => false, "message" => "Session verification error: " . $e->getMessage()]);
+        echo json_encode(["success" => false, "message" => "Session verification failed."]);
         exit();
     }
 }
@@ -161,4 +319,3 @@ function logActivity($action, $detail, $type) {
         // Fail silently
     }
 }
-

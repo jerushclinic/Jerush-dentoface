@@ -434,7 +434,6 @@ export default function ToothJewelleryPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 7
-    document.title = 'Tooth Jewellery & Dental Gems | Jerush Cosmetic Dentistry';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

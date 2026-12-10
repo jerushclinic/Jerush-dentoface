@@ -256,7 +256,6 @@ export default function SurgicalExtrusionPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 6
-    document.title = 'Surgical Extrusion Treatment | Tooth Preservation at Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

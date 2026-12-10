@@ -367,7 +367,6 @@ export default function VeneersLaminatesPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 5
-    document.title = 'Dental Veneers and Laminates | Cosmetic Dentistry – Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

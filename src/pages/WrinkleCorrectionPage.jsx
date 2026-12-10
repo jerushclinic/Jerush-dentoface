@@ -257,7 +257,6 @@ export default function WrinkleCorrectionPage() {
   );
 
   useEffect(() => {
-    document.title = 'Wrinkle Correction Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

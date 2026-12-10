@@ -269,18 +269,6 @@ export default function ApexificationPage() {
   return (
     <div className="min-h-screen bg-white font-body selection:bg-brandSky/20 selection:text-brandBlue">
 
-      {/* ─── SEO Metadata & Schema ─── */}
-      <title>Apexification Treatment for Immature Permanent Teeth | Jerush</title>
-      <meta
-        name="description"
-        content="Learn about apexification, a specialised endodontic treatment for immature permanent teeth with open root tips. Explore the procedure, benefits and aftercare at Jerush."
-      />
-      <meta
-        name="keywords"
-        content="Apexification, Apexification treatment, open apex treatment, immature permanent tooth root canal, apical barrier, endodontic care, Jerush Dental"
-      />
-      <link rel="canonical" href="https://jerushdentofacial.com/dental-care/endodontic-care/apexification" />
-
       {/* Structured Schema: FAQPage */}
       <script type="application/ld+json">
         {JSON.stringify({

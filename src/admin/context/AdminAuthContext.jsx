@@ -2,43 +2,32 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AdminAuthContext = createContext(null);
 
-const MOCK_ADMIN = {
-  email: 'admin',
-  password: 'admin123',
-  name: 'Jerush Dentoface',
-  role: 'Super Admin',
-  avatar: null
-};
-
 const AUTH_STORAGE_KEY = 'jerush_admin_auth';
+const TOKEN_STORAGE_KEY = 'jerush_admin_token';
 
 export function AdminAuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Check localStorage and verify token on mount
+  // Check localStorage and verify server-issued token on mount
   useEffect(() => {
     const verifyToken = async () => {
-      const token = localStorage.getItem('jerush_admin_token');
+      const token = localStorage.getItem(TOKEN_STORAGE_KEY);
       const storedUser = localStorage.getItem(AUTH_STORAGE_KEY);
-      
+
       if (token && storedUser) {
         try {
-          if (token === 'static_mock_token_admin_bladbin') {
-            setUser(JSON.parse(storedUser));
-            setIsAuthenticated(true);
-            setLoading(false);
-            return;
-          }
           const res = await fetch('/api/auth.php?action=verify', {
             headers: {
-              'Authorization': `Bearer ${token}`
-            }
+              'Authorization': `Bearer ${token}`,
+              'X-Admin-Token': token
+            },
+            cache: 'no-store'
           });
           if (res.ok) {
             const data = await res.json();
-            if (data.success) {
+            if (data.success && data.user) {
               setUser(data.user);
               setIsAuthenticated(true);
               localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data.user));
@@ -50,10 +39,13 @@ export function AdminAuthProvider({ children }) {
           }
         } catch (e) {
           localStorage.removeItem(AUTH_STORAGE_KEY);
-          localStorage.removeItem('jerush_admin_token');
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
           setUser(null);
           setIsAuthenticated(false);
         }
+      } else {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
       }
       setLoading(false);
     };
@@ -67,40 +59,46 @@ export function AdminAuthProvider({ children }) {
         headers: {
           'Content-Type': 'application/json'
         },
+        cache: 'no-store',
         body: JSON.stringify({ email, password })
       });
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (data.success) {
-          setUser(data.user);
-          setIsAuthenticated(true);
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data.user));
-          localStorage.setItem('jerush_admin_token', data.token);
-          return { success: true };
-        } else {
-          return { success: false, message: data.message || 'Invalid credentials. Please try again.' };
-        }
-      }
-      throw new Error('API server unreachable');
-    } catch (err) {
-      console.warn("Backend auth failed, trying offline mock auth:", err);
-      if (email === MOCK_ADMIN.email && password === MOCK_ADMIN.password) {
-        const fakeToken = 'static_mock_token_admin_bladbin';
-        setUser(MOCK_ADMIN);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.token) {
+        setUser(data.user);
         setIsAuthenticated(true);
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(MOCK_ADMIN));
-        localStorage.setItem('jerush_admin_token', fakeToken);
-        return { success: true, isOffline: true };
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data.user));
+        localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
+        return { success: true };
       }
-      return { success: false, message: 'Invalid credentials or API server offline.' };
+      return {
+        success: false,
+        message: data.message || 'Invalid credentials. Please try again.'
+      };
+    } catch (err) {
+      return { success: false, message: 'Authentication server is unreachable. Please verify PHP API connectivity.' };
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
     setUser(null);
     setIsAuthenticated(false);
     localStorage.removeItem(AUTH_STORAGE_KEY);
-    localStorage.removeItem('jerush_admin_token');
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+
+    if (token) {
+      try {
+        await fetch('/api/auth.php?action=logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'X-Admin-Token': token
+          }
+        });
+      } catch (e) {
+        // Ignore network errors during client logout cleanup
+      }
+    }
   };
 
   if (loading) {

@@ -106,10 +106,10 @@ export default function DoctorsTeam({ doctors }) {
       <div className="max-w-[1440px] xl:max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.1, ease: [0.25, 0.88, 0.32, 1] }}
           className="max-w-3xl mx-auto text-center mb-5 sm:mb-8"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/15 mb-4 shadow-xs">
@@ -137,10 +137,10 @@ export default function DoctorsTeam({ doctors }) {
 
         {/* Carousel Control Bar — at the top of the card on the right side */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
-          transition={{ duration: 1.0, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.25, delay: 0.28, ease: [0.25, 0.88, 0.32, 1] }}
         >
         <div className="flex justify-end items-center gap-3 mb-3 sm:mb-5">
           <button

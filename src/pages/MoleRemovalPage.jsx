@@ -249,7 +249,6 @@ export default function MoleRemovalPage() {
   );
 
   useEffect(() => {
-    document.title = 'Mole Removal Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

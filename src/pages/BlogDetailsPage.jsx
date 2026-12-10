@@ -5,6 +5,7 @@ import { ChevronDown, List } from 'lucide-react';
 import { blogService } from '../services/blogService';
 import PageBreadcrumbHero from '../components/common/PageBreadcrumbHero';
 import { doctors } from '../data/doctors';
+import { sanitizeHtmlDocument } from '../utils/sanitizeHtml';
 
 export default function BlogDetailsPage() {
   const { slug } = useParams();
@@ -62,7 +63,7 @@ export default function BlogDetailsPage() {
   // Dynamic SEO and Meta Tags for Crawlers
   useEffect(() => {
     if (post) {
-      document.title = post.seoTitle || `${post.title} | Jerush Dentoface`;
+      document.title = post.seoTitle || `${post.title} | Jerush`;
 
       let metaDesc = document.querySelector('meta[name="description"]');
       if (!metaDesc) {
@@ -118,6 +119,7 @@ export default function BlogDetailsPage() {
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(post.content, 'text/html');
+    sanitizeHtmlDocument(doc);
     
     // Find the FAQ h2 element
     const faqHeading = doc.querySelector('h2#faq, h2#faqs') || Array.from(doc.querySelectorAll('h2')).find(h2 => h2.textContent.toLowerCase().includes('frequently asked questions') || h2.textContent.toLowerCase() === 'faq' || h2.textContent.toLowerCase() === 'faqs');

@@ -1,9 +1,21 @@
 # ----------------------------------------------------------------------
-# Jerush Dentofacial & Cosmetic Laser Centre - Production .htaccess
+# Jerush Dentofacial & Cosmetic Laser Centre - Hardened Production .htaccess
 # Optimized for React Single Page Application (SPA), LiteSpeed & Apache
 # ----------------------------------------------------------------------
 
-Options -MultiViews
+Options -MultiViews -Indexes
+ServerSignature Off
+
+# 0. Block direct web access to dotfiles, backups, config files, and docs
+<FilesMatch "(^\.|composer\.(json|lock)|package(-lock)?\.json|\.sql$|\.log$|\.bak$|\.swp$|\.sh$|\.env|\.md$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
 
 # 1. Ensure proper MIME types for modern web assets
 <IfModule mod_mime.c>
@@ -11,13 +23,14 @@ Options -MultiViews
   AddType text/css .css
   AddType image/webp .webp
   AddType image/svg+xml .svg
+  AddType application/xml .xml
   AddType font/woff2 .woff2
   AddType font/woff .woff
 </IfModule>
 
 # 2. GZIP / Deflate Compression
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml text/css text/javascript application/javascript application/x-javascript application/json image/svg+xml
 </IfModule>
 
 # 3. Browser Caching (Aggressive caching for hashed assets, zero-cache for index.html)
@@ -50,17 +63,33 @@ Options -MultiViews
   SetEnvIf Host "^dev\.jerushdentoface\.com$" IS_DEV_SITE
   Header set X-Robots-Tag "noindex, nofollow" env=IS_DEV_SITE
 
+  # Strip server tech fingerprint
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+  Header unset Server
+
   # Security headers
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-XSS-Protection "1; mode=block"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=(), usb=()"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://translate.googleapis.com https://www.gstatic.com; img-src 'self' data: blob: https://www.jerushdentoface.com https://images.unsplash.com https://i.ytimg.com https://img.youtube.com https://www.google-analytics.com https://www.googletagmanager.com https://translate.googleapis.com https://*.gstatic.com https://*.googleapis.com https://www.google.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://maps.google.com https://www.google.com https://translate.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';"
 </IfModule>
 
-# 5. URL Rewriting & SPA Routing
+# 5. URL Rewriting, WordPress 301 Migration, Malware 410 Purge & SPA Routing
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Block HTTP TRACE / TRACK methods
+  RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|DEBUG) [NC]
+  RewriteRule .* - [F,L]
+
+  # Block script/HTML/SVG execution inside uploads if somehow reached via pathinfo
+  RewriteRule ^uploads/.*\.(php|phtml|php[0-9]|phar|pl|py|jsp|asp|aspx|sh|cgi|html|htm|xhtml|svg|js|mjs|exe)$ - [F,L,NC]
 
   # Force HTTPS (optional - uncomment if SSL is active and not handled by Cloudflare)
   # RewriteCond %{HTTPS} off
@@ -70,15 +99,141 @@ Options -MultiViews
   RewriteCond %{HTTP:Authorization} ^(.*)
   RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
+  # Return 410 Gone immediately for hacked WordPress spam URLs, fake sitemaps & WP probes
+  RewriteRule ^prize(/.*)?$ - [G,L,NC]
+  RewriteRule ^sitemap[0-9]+\.xml$ - [G,L,NC]
+  RewriteRule ^(sitemap_index|page-sitemap|post-sitemap|category-sitemap|author-sitemap)\.xml$ - [G,L,NC]
+  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|wp-config\.php|xmlrpc\.php|readme\.html)(/.*)?$ - [G,L,NC]
+  RewriteRule ^(feed|comments/feed)(/.*)?$ - [G,L,NC]
+  RewriteRule .*-(casino|betcasino|cassino|baccarat|roobet|tragamonedas|wingaga).* - [G,L,NC]
+
+  # 301 Permanent Redirects for Legacy WordPress Pages -> Canonical React URLs
+  RewriteRule ^about-our-hospital/?$ /about [R=301,L,NC]
+  RewriteRule ^about-jerush-dentofacial-cosmetic-centre/?$ /about [R=301,L,NC]
+  RewriteRule ^meet-our-directors/?$ /about [R=301,L,NC]
+  RewriteRule ^management/?$ /meet-our-team [R=301,L,NC]
+  RewriteRule ^meet-our-doctors/?$ /find-doctors [R=301,L,NC]
+  RewriteRule ^doctors/dr-a-bladbin/?$ /leadership/dr-a-bladbin-chairman-founder [R=301,L,NC]
+  RewriteRule ^doctors/dr-c-binila-asir/?$ /leadership/dr-c-binila-bladbin-managing-director [R=301,L,NC]
+  RewriteRule ^doctors/.+$ /find-doctors [R=301,L,NC]
+  RewriteRule ^contact-jerush-dentofacial-cosmetic-laser-centre/?$ /contact [R=301,L,NC]
+  RewriteRule ^contact-us/?$ /contact [R=301,L,NC]
+  RewriteRule ^book-appointment/?$ /contact [R=301,L,NC]
+  RewriteRule ^patient-results/?$ /smile-transformations [R=301,L,NC]
+  RewriteRule ^gallery/?$ /smile-transformations [R=301,L,NC]
+  RewriteRule ^testimonials/?$ /reviews [R=301,L,NC]
+  RewriteRule ^blogs(/page/[0-9]+)?/?$ /treatments [R=301,L,NC]
+  RewriteRule ^about-jerush/?$ /about [R=301,L,NC]
+  RewriteRule ^meet-our-director/?$ /leadership/dr-a-bladbin-chairman-founder [R=301,L,NC]
+  RewriteRule ^meet-our-director-2/?$ /leadership/dr-c-binila-bladbin-managing-director [R=301,L,NC]
+  RewriteRule ^home-demo/?$ / [R=301,L,NC]
+  RewriteRule ^static-page/?$ / [R=301,L,NC]
+  RewriteRule ^chemical-peel-treatment/?$ /skin-care/skin-glow-and-rejuvenation/chemical-peel [R=301,L,NC]
+  RewriteRule ^botox-treatment/?$ /skin-care/anti-ageing-and-aesthetics/botox-treatment [R=301,L,NC]
+  RewriteRule ^botox-fillers/?$ /skin-care/anti-ageing-and-aesthetics/dermal-fillers [R=301,L,NC]
+  RewriteRule ^hair-treatments/?$ /treatments?category=hair [R=301,L,NC]
+  RewriteRule ^dental-treatments/?$ /treatments?category=dental [R=301,L,NC]
+  RewriteRule ^face-care/?$ /treatments?category=cosmetic [R=301,L,NC]
+  RewriteRule ^body-care/?$ /treatments?category=body [R=301,L,NC]
+  RewriteRule ^dental-care/?$ /treatments?category=dental [R=301,L,NC]
+  RewriteRule ^services/hair-care/?$ /treatments?category=hair [R=301,L,NC]
+  RewriteRule ^diode/?$ /treatments/full-body-laser-hair-reduction [R=301,L,NC]
+  RewriteRule ^pro-laser/?$ /technologies [R=301,L,NC]
+  RewriteRule ^qr678-gfc-hair-regrowth-treatments/?$ /treatments/qr678-hair-therapy [R=301,L,NC]
+  RewriteRule ^pediatric-dentistry/?$ /dental-care/kids-dentistry/pediatric-dental-care [R=301,L,NC]
+  RewriteRule ^crown-dentures/?$ /dental-care/prosthodontic-care/dental-crowns-bridges [R=301,L,NC]
+  RewriteRule ^root-canal/?$ /dental-care/endodontic-care/single-visit-root-canal-treatment [R=301,L,NC]
+  RewriteRule ^jerushaligne/?$ /dental-care/orthodontic-care/clear-aligners-jerushaligne [R=301,L,NC]
+
+  # 301 Permanent Redirects for Legacy WordPress Services -> Canonical Treatment URLs
+  RewriteRule ^services(/page/[0-9]+)?/?$ /treatments [R=301,L,NC]
+  RewriteRule ^services/carbon-peel-laser-treatment/?$ /skin-care/skin-glow-and-rejuvenation/carbon-peel-laser [R=301,L,NC]
+  RewriteRule ^services/clear-alignes-jerushaligne/?$ /dental-care/orthodontic-care/clear-aligners-jerushaligne [R=301,L,NC]
+  RewriteRule ^services/invisible-aligner/?$ /dental-care/orthodontic-care/clear-aligners-jerushaligne [R=301,L,NC]
+  RewriteRule ^services/cleft-lip-palate-surgery/?$ /dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery [R=301,L,NC]
+  RewriteRule ^services/composite-restorations/?$ /treatments/tooth-coloured-restorations [R=301,L,NC]
+  RewriteRule ^services/dental-dentures/?$ /dental-care/geriatric-dentistry/dentures [R=301,L,NC]
+  RewriteRule ^services/dental-implant/?$ /dental-care/prosthodontic-care/dental-implants [R=301,L,NC]
+  RewriteRule ^services/face-analyser/?$ /technologies [R=301,L,NC]
+  RewriteRule ^services/hair-analyzers/?$ /technologies [R=301,L,NC]
+  RewriteRule ^services/face-gfc/?$ /treatments?category=cosmetic [R=301,L,NC]
+  RewriteRule ^services/facial-surgery/?$ /skin-care/cosmetic-surgery/facial-surgery [R=301,L,NC]
+  RewriteRule ^services/fixed-partial-dentures?/?$ /dental-care/prosthodontic-care/fixed-partial-dentures [R=301,L,NC]
+  RewriteRule ^services/gfc-hair-treatment/?$ /hair-care/growth-factor-therapy/gfc-hair [R=301,L,NC]
+  RewriteRule ^services/hair-gfc/?$ /hair-care/growth-factor-therapy/gfc-hair [R=301,L,NC]
+  RewriteRule ^services/hair-reduction-treatments/?$ /treatments/full-body-laser-hair-reduction [R=301,L,NC]
+  RewriteRule ^services/laser-light-hair/?$ /treatments/full-body-laser-hair-reduction [R=301,L,NC]
+  RewriteRule ^services/hydrafacial-treatment/?$ /skin-care/skin-glow-and-rejuvenation/hydrafacial [R=301,L,NC]
+  RewriteRule ^services/jacket-crowns/?$ /dental-care/prosthodontic-care/dental-crowns-bridges [R=301,L,NC]
+  RewriteRule ^services/laser-bleaching/?$ /dental-care/cosmetic-dentistry/smile-designing [R=301,L,NC]
+  RewriteRule ^services/nose-lip-correction-surgery/?$ /skin-care/cosmetic-surgery/lip-correction-surgery [R=301,L,NC]
+  RewriteRule ^services/root-canal-treatment/?$ /dental-care/endodontic-care/single-visit-root-canal-treatment [R=301,L,NC]
+  RewriteRule ^services/skin-whitening-treatment-trichy/?$ /treatments/skin-whitening-treatment [R=301,L,NC]
+
+  # 301 Permanent Redirects for Legacy WordPress Blog Categories -> Matching React Pages
+  RewriteRule ^category/dental/?$ /treatments?category=dental [R=301,L,NC]
+  RewriteRule ^category/(dental-implants|tooth-implant)/?$ /dental-care/prosthodontic-care/dental-implants [R=301,L,NC]
+  RewriteRule ^category/cosmetic-skin-treatments/?$ /treatments?category=cosmetic [R=301,L,NC]
+  RewriteRule ^category/(cosmetic-surgery|orthognathic-surgery|bells-palsy-treatment|eyebrow-correction-surgery)/?$ /skin-care/cosmetic-surgery/facial-surgery [R=301,L,NC]
+  RewriteRule ^category/hair-fall-treatment/?$ /hair-care/growth-factor-therapy/gfc-hair [R=301,L,NC]
+  RewriteRule ^category/hydra-facial-treatment/?$ /skin-care/skin-glow-and-rejuvenation/hydrafacial [R=301,L,NC]
+  RewriteRule ^category/chemical-peeling-treatment/?$ /skin-care/skin-glow-and-rejuvenation/chemical-peel [R=301,L,NC]
+  RewriteRule ^category/invisible-aligners-india/?$ /dental-care/orthodontic-care/clear-aligners-jerushaligne [R=301,L,NC]
+  RewriteRule ^category/root-canal-treatment/?$ /dental-care/endodontic-care/single-visit-root-canal-treatment [R=301,L,NC]
+  RewriteRule ^category/cleft-lip-and-palate-surgery/?$ /dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery [R=301,L,NC]
+  RewriteRule ^category/tmj-surgery/?$ /dental-care/tmj-care/tmj-diagnosis-treatment [R=301,L,NC]
+  RewriteRule ^category/oral-cancer-screen/?$ /dental-care/community-dentistry/oral-cancer-screening [R=301,L,NC]
+  RewriteRule ^category/fat-reduction-lipolysis/?$ /body-care/fat-reduction/cryolipolysis-fat-reduction [R=301,L,NC]
+  RewriteRule ^category(/.*)?$ /treatments [R=301,L,NC]
+
+  # 301 Permanent Redirects for 88 Genuine Pre-Malware WordPress Blog Posts -> Topic-Matched React Pages
+  RewriteRule ^(dental-implant-cost-india|the-complete-guide-to-tooth-implants-in-chennai|7-signs-that-you-might-need-tooth-implants|cost-of-dental-implants-in-south-india|dental-implants-southindia-tamilnadu|dental-implants-tamilnadu|teeth-replacement-options-for-missing-teeth|diabetes-leads-to-tooth-loss)/?$ /dental-care/prosthodontic-care/dental-implants [R=301,L,NC]
+  RewriteRule ^caring-your-dentures/?$ /dental-care/geriatric-dentistry/dentures [R=301,L,NC]
+  RewriteRule ^prosthodontics-dentures/?$ /dental-care/prosthodontic-care/fixed-partial-dentures [R=301,L,NC]
+  RewriteRule ^(all-you-need-to-know-about-root-canal-treatment-in-chennai-nagercoil|dental-pain-and-root-canal-procedure|endodontics)/?$ /dental-care/endodontic-care/single-visit-root-canal-treatment [R=301,L,NC]
+  RewriteRule ^(top-7-mistakes-people-make-while-using-clear-aligners-how-to-avoid-them|affodable-invisalign-chennai|invisalign-best-orthodontic-treatment-nagercoil)/?$ /dental-care/orthodontic-care/clear-aligners-jerushaligne [R=301,L,NC]
+  RewriteRule ^(braces-clips-treatment-for-malocclusion|dental-braces-nagercoil|dos-donts-orthodontic-care|about-orthodontic-treatment|orthodontic-care)/?$ /dental-care/orthodontic-care/metal-braces [R=301,L,NC]
+  RewriteRule ^(the-pre-wedding-smile-make-over|cosmetic-dental-treatments|dental-bleaching-nagercoil-marthandam|teeth-whitening)/?$ /dental-care/cosmetic-dentistry/smile-designing [R=301,L,NC]
+  RewriteRule ^dental-jewels-cosmetic-dental-treatment/?$ /dental-care/cosmetic-dentistry/tooth-jewellery [R=301,L,NC]
+  RewriteRule ^gummy-smile-correction-jerush/?$ /dental-care/periodontal-gum-care/crown-lengthening [R=301,L,NC]
+  RewriteRule ^gum-surgery/?$ /dental-care/periodontal-gum-care/flap-surgery [R=301,L,NC]
+  RewriteRule ^(gingivitis-and-covid-19|bad-breath-or-halitosis-dental-clinic-adyar|halitosis-or-bad-breath|smoking-and-oral-health-azhagiamandapam-thiruvithamcode)/?$ /dental-care/periodontal-gum-care/scaling-and-curettage [R=301,L,NC]
+  RewriteRule ^(dental-sensitivity|teeth-and-dark-chocolates|oral-hygiene-and-importance-of-flossing|dental-hospital-kanyakumari-district|dental-health-during-pregnancy|preventive-dental-care)/?$ /dental-care/community-dentistry/oral-health-care [R=301,L,NC]
+  RewriteRule ^arthritis-patients-and-dental-health-concerns/?$ /dental-care/geriatric-dentistry/geriatric-dental-care [R=301,L,NC]
+  RewriteRule ^(fluoride-for-dental-treatment|dental-healthcare-tips-for-kids|pediatric-dental-care|teething|frenotomy-ankyloglossia-for-infants|what-is-tongue-tie-ankyloglossia)/?$ /dental-care/kids-dentistry/pediatric-dental-care [R=301,L,NC]
+  RewriteRule ^oral-habits-dental-hospital-monday-market-eraniel/?$ /dental-care/kids-dentistry/habit-breaking-appliances [R=301,L,NC]
+  RewriteRule ^(wisdom-tooth-extraction|pericoronitis|oral-surgeries-marthandam-nagercoil)/?$ /dental-care/oral-maxillofacial-care/wisdom-tooth-removal [R=301,L,NC]
+  RewriteRule ^cleft-lip-and-palate-repair-surgery-techniques-risks-and-recovery/?$ /dental-care/oral-maxillofacial-care/cleft-lip-palate-surgery [R=301,L,NC]
+  RewriteRule ^maxillary-cyst-removal/?$ /dental-care/oral-maxillofacial-care/cyst-tumour-surgery [R=301,L,NC]
+  RewriteRule ^(facial-accident-care-mandibular-fracture|orbital-fracture-treatment|advanced-facial-corrective-surgeries|facial-aesthetic-surgery-tamilnadu|a-comprehensive-overview-about-bells-palsy-and-facial-paralysis-treatment-in-india|bells-palsy-disorder|eyebrow-correction-surgery-in-chennai-7-things-you-need-to-know-before-taking-the-plunge|otoplasty-or-surgery-of-the-outer-ear)/?$ /skin-care/cosmetic-surgery/facial-surgery [R=301,L,NC]
+  RewriteRule ^(everything-you-need-to-know-about-oral-cancer-screening|oral-cancer-nagercoil|mouth-cancer-or-oral-cancer)/?$ /dental-care/community-dentistry/oral-cancer-screening [R=301,L,NC]
+  RewriteRule ^verrucous-carcinoma/?$ /dental-care/oral-pathology/oral-pathology-screening [R=301,L,NC]
+  RewriteRule ^warning-signs-of-tongue/?$ /dental-care/oral-medicine/oral-disease-management [R=301,L,NC]
+  RewriteRule ^comprehensive-guide-to-tmj-surgery-what-you-should-know-by-jerush-dentofacial-cosmetic-laser-centre/?$ /dental-care/tmj-care/tmj-diagnosis-treatment [R=301,L,NC]
+  RewriteRule ^dental-clinic-sashtrinagar/?$ /contact [R=301,L,NC]
+  RewriteRule ^(corona-preventie-measures|coronavirus-symptoms-and-prevention)/?$ /about/clinical-excellence [R=301,L,NC]
+  RewriteRule ^(hydrafacial-treatment-in-chennai|hydrafacial-treatment-in-chennai-your-ultimate-guide-to-a-satisfying-and-pain-free-spring-cleaning|hydra-facial-treatment-vs-chemical-peels-treatment-which-is-right-for-you|hydra-facial-treatment-vs-chemical-peels-treatment-which-is-right-for-you-2)/?$ /skin-care/skin-glow-and-rejuvenation/hydrafacial [R=301,L,NC]
+  RewriteRule ^10-benefits-carbon-laser-facial-treatment/?$ /skin-care/skin-glow-and-rejuvenation/carbon-peel-laser [R=301,L,NC]
+  RewriteRule ^chemical-peeling-treatment-in-india/?$ /skin-care/skin-glow-and-rejuvenation/chemical-peel [R=301,L,NC]
+  RewriteRule ^acne-scar-treatments-in-chennai/?$ /skin-care/acne-and-pigmentation/acne-treatment [R=301,L,NC]
+  RewriteRule ^(6-cosmetic-skin-treatments|5-best-cosmetic-skin-treatments-in-chennai)/?$ /treatments?category=cosmetic [R=301,L,NC]
+  RewriteRule ^age-defying-secrets-discover-the-top-9-skin-treatments-for-youthful-glow/?$ /skin-care/anti-ageing-and-aesthetics/wrinkle-correction [R=301,L,NC]
+  RewriteRule ^say-goodbye-to-warts-and-moles/?$ /skin-care/mole-and-skin-growth-removal/mole-removal [R=301,L,NC]
+  RewriteRule ^laser-hair-removal-treatment/?$ /treatments/full-body-laser-hair-reduction [R=301,L,NC]
+  RewriteRule ^(advanced-treatments-for-facial-scars-a-comprehensive-guide-to-restore-your-confidence-through-cosmetic-surgery|everything-you-need-to-know-about-cosmetic-surgery-for-scars-on-the-face-and-skin-jerush-chennai)/?$ /skin-care/cosmetic-surgery/scar-revision-surgery [R=301,L,NC]
+  RewriteRule ^non-surgical-fat-reduction-treatment/?$ /body-care/fat-reduction/cryolipolysis-fat-reduction [R=301,L,NC]
+  RewriteRule ^(5-permanent-hair-regrowth-treatments-in-chennai|hair-fall-treatment-in-chennai-guide-to-choose-the-best-hospital|anti-dandruff-treatment-in-chennai)/?$ /hair-care/growth-factor-therapy/gfc-hair [R=301,L,NC]
+  RewriteRule ^(10-common-myths-about-hair-transplants|5-facts-hair-transplants)/?$ /hair-care/hair-transplant/fue-hair-transplant [R=301,L,NC]
+
   # Direct pass-through for backend API endpoints and uploads folder
   RewriteRule ^api/ - [L]
   RewriteRule ^uploads/ - [L]
 
-  # Never rewrite existing index.html
-  RewriteRule ^index\.html$ - [L]
+  # Never rewrite existing index.html, robots.txt, or sitemap.xml
+  RewriteRule ^(index\.html|robots\.txt|sitemap\.xml)$ - [L]
 
   # Do NOT rewrite missing static asset extensions to index.html (prevents MIME type errors)
-  RewriteCond %{REQUEST_URI} !^.*\.(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|mp4|webm)$ [NC]
+  RewriteCond %{REQUEST_URI} !^.*\.(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|mp4|webm|xml)$ [NC]
 
   # Fallback all other missing routes to React SPA index.html
   RewriteCond %{REQUEST_FILENAME} !-f

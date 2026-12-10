@@ -224,7 +224,6 @@ export default function ChemicalPeelPage() {
   );
 
   useEffect(() => {
-    document.title = 'Chemical Peel Treatment in Nagercoil & Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

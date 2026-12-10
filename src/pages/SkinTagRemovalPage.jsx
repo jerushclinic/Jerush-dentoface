@@ -242,7 +242,6 @@ export default function SkinTagRemovalPage() {
   );
 
   useEffect(() => {
-    document.title = 'Skin Tag Removal Treatment in Trichy | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

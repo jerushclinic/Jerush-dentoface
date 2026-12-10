@@ -318,7 +318,6 @@ export default function CleftLipPalateSurgeryPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Cleft Lip & Palate Surgery | Jerush Dentofacial';
   }, []);
 
   const handleBookClick = () => {

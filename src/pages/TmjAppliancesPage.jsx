@@ -305,7 +305,6 @@ export default function TmjAppliancesPage() {
   );
 
   useEffect(() => {
-    document.title = 'TMJ Appliances for Jaw Pain & Teeth Grinding | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

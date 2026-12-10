@@ -1,11 +1,15 @@
 <?php
-// Set display errors for migration debugging
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
-header("Content-Type: text/html; charset=UTF-8");
-
 require_once 'db.php';
+
+// Protect migration runner: allow CLI execution or authenticated Super Admin token only
+if (php_sapi_name() !== 'cli') {
+    verifyAdminToken();
+}
+
+header("Content-Type: text/html; charset=UTF-8");
 
 echo "<!DOCTYPE html><html><head><title>Jerush Database Migration</title>";
 echo "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px;line-height:1.6;}";
@@ -357,6 +361,33 @@ runMigrationStep("Admin system tables", function() use ($db) {
           `expires_at` DATETIME NOT NULL,
           `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    ");
+    return "verified";
+});
+
+// 10. Milestones & Legacy Timeline tables
+runMigrationStep("Milestones & Legacy schema", function() use ($db) {
+    $db->exec("
+        CREATE TABLE IF NOT EXISTS `milestones` (
+          `id` INT AUTO_INCREMENT PRIMARY KEY,
+          `year` VARCHAR(50) NOT NULL,
+          `title` VARCHAR(255) NOT NULL,
+          `subtitle` VARCHAR(255) DEFAULT '',
+          `description` TEXT DEFAULT NULL,
+          `cover_image` MEDIUMTEXT DEFAULT NULL,
+          `photos` LONGTEXT DEFAULT NULL,
+          `sort_order` INT NOT NULL DEFAULT 0,
+          `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
+          `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX `idx_milestones_order` (`sort_order`, `id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+        CREATE TABLE IF NOT EXISTS `milestones_meta` (
+          `id` TINYINT PRIMARY KEY,
+          `initialized` TINYINT(1) NOT NULL DEFAULT 0,
+          `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
     return "verified";
 });

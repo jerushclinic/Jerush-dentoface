@@ -251,7 +251,6 @@ export default function FacialSurgeryPage() {
     activeSection === 'recovery-safety' ? activeInfoTab : activeSection;
 
   useEffect(() => {
-    document.title = 'Facial Surgery Consultation & Treatment | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

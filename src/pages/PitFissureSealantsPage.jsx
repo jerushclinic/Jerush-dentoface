@@ -269,7 +269,6 @@ export default function PitFissureSealantsPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF
-    document.title = 'Pit & Fissure Sealants for Kids | Jerush Dental Care';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

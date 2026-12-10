@@ -232,7 +232,6 @@ export default function BotoxTmjDisordersPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Botox Treatment for TMJ Symptoms | Jerush';
   }, []);
 
   const handleBookClick = () => {

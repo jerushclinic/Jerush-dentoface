@@ -148,64 +148,25 @@ function ensureGallerySchema($db) {
 ensureGallerySchema($db);
 
 /**
- * Detect true image extension and MIME type from raw binary bytes.
+ * Detect true image extension and MIME type from raw binary bytes strictly via shared validator.
  */
-function detectImageFormatFromBytes($bytes, $fallbackExt = 'jpg', $fallbackMime = 'image/jpeg') {
-    if (empty($bytes) || !is_string($bytes)) {
-        return ['ext' => $fallbackExt, 'mime' => $fallbackMime];
-    }
-
-    // Check WebP RIFF magic bytes first (compatible across all PHP versions)
-    if (strlen($bytes) >= 12 && substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP') {
-        return ['ext' => 'webp', 'mime' => 'image/webp'];
-    }
-    // Check PNG signature
-    if (strlen($bytes) >= 8 && substr($bytes, 0, 8) === "\x89PNG\r\n\x1a\n") {
-        return ['ext' => 'png', 'mime' => 'image/png'];
-    }
-    // Check JPEG signature
-    if (strlen($bytes) >= 3 && substr($bytes, 0, 3) === "\xFF\xD8\xFF") {
-        return ['ext' => 'jpg', 'mime' => 'image/jpeg'];
-    }
-    // Check GIF signature
-    if (strlen($bytes) >= 6 && (substr($bytes, 0, 6) === 'GIF87a' || substr($bytes, 0, 6) === 'GIF89a')) {
-        return ['ext' => 'gif', 'mime' => 'image/gif'];
-    }
-
-    if (function_exists('getimagesizefromstring')) {
-        $info = @getimagesizefromstring($bytes);
-        if (is_array($info) && !empty($info['mime'])) {
-            $mime = strtolower($info['mime']);
-            $extMap = [
-                'image/jpeg' => 'jpg',
-                'image/jpg'  => 'jpg',
-                'image/png'  => 'png',
-                'image/webp' => 'webp',
-                'image/gif'  => 'gif',
-                'image/avif' => 'avif',
-                'image/bmp'  => 'bmp'
-            ];
-            if (isset($extMap[$mime])) {
-                return ['ext' => $extMap[$mime], 'mime' => $mime];
-            }
-        }
-    }
-
-    return ['ext' => $fallbackExt, 'mime' => $fallbackMime];
+function detectImageFormatFromBytes($bytes) {
+    return detectSafeImageFormatFromBytes($bytes);
 }
 
 /**
- * Persist raw image bytes to webroot /uploads/<subFolder> with 0644 permissions,
+ * Persist validated raster image bytes to webroot /uploads/<subFolder> with 0644 permissions,
  * falling back cleanly to a valid data URI stored in MEDIUMTEXT if disk isn't writable.
  */
 function persistImageBytes($bytes, $originalName = '', $prefix = 'event_photo', $subFolder = 'events') {
-    if (empty($bytes) || !is_string($bytes)) {
+    $detected = detectSafeImageFormatFromBytes($bytes);
+    if (!$detected) {
+        error_log("Rejected invalid or unsafe image upload payload.");
         return '';
     }
-
-    $detected = detectImageFormatFromBytes($bytes);
     $ext = $detected['ext'];
     $mime = $detected['mime'];
+    $safeSubFolder = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$subFolder) ?: 'events';
 
     try {
         $uniqueSuffix = time() . '_' . bin2hex(random_bytes(3));
@@ -234,10 +195,11 @@ function persistImageBytes($bytes, $originalName = '', $prefix = 'event_photo', 
     }
 
     foreach ($candidateBaseDirs as $baseUploadDir) {
-        $uploadDir = $baseUploadDir . '/' . $subFolder;
+        $uploadDir = $baseUploadDir . '/' . $safeSubFolder;
         if (!file_exists($baseUploadDir)) {
             @mkdir($baseUploadDir, 0755, true);
         }
+        ensureUploadsSecurityHtaccess($baseUploadDir);
         if (!file_exists($uploadDir)) {
             @mkdir($uploadDir, 0755, true);
         }
@@ -249,7 +211,7 @@ function persistImageBytes($bytes, $originalName = '', $prefix = 'event_photo', 
         $written = @file_put_contents($filepath, $bytes);
         if ($written !== false && $written > 0 && is_file($filepath)) {
             @chmod($filepath, 0644);
-            return '/uploads/' . $subFolder . '/' . $filename;
+            return '/uploads/' . $safeSubFolder . '/' . $filename;
         }
     }
 
@@ -270,7 +232,7 @@ function normalizeApiImageUrl($url) {
     if (
         strpos($url, 'http://') === 0 ||
         strpos($url, 'https://') === 0 ||
-        strpos($url, 'data:') === 0 ||
+        preg_match('/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i', $url) ||
         strpos($url, '/') === 0
     ) {
         return $url;

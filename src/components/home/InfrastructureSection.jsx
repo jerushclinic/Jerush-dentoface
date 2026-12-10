@@ -41,10 +41,10 @@ export default function InfrastructureSection() {
         
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.1, ease: [0.25, 0.88, 0.32, 1] }}
           className="max-w-3xl mb-6 sm:mb-10 lg:mb-14"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandBlue/5 dark:bg-brandBlue/15 border border-brandBlue/15 dark:border-brandBlue/30 text-brandBlue dark:text-brandSky text-[11px] font-bold uppercase tracking-wider font-headline shadow-xs mb-4">
@@ -72,11 +72,11 @@ export default function InfrastructureSection() {
           {INFRASTRUCTURE_ITEMS.map((item, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some', margin: '0px 0px -70px 0px' }}
-              transition={{ duration: 0.85, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -8 }}
+              transition={{ duration: 1.15, delay: 0.18 + idx * 0.22, ease: [0.25, 0.88, 0.32, 1] }}
+              whileHover={{ y: -8, transition: { duration: 0.28, ease: 'easeOut' } }}
               style={{
                 WebkitMaskImage: '-webkit-radial-gradient(white, black)',
                 maskImage: 'radial-gradient(white, black)'

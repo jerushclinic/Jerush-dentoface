@@ -256,7 +256,6 @@ export default function DermalFillersPage() {
   );
 
   useEffect(() => {
-    document.title = 'Dermal Filler Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

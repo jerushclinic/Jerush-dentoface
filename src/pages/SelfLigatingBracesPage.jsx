@@ -267,7 +267,6 @@ export default function SelfLigatingBracesPage() {
   );
 
   useEffect(() => {
-    document.title = 'Self-Ligating Braces Treatment | Orthodontic Care at Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

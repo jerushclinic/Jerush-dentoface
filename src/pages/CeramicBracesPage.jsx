@@ -378,7 +378,6 @@ export default function CeramicBracesPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 6
-    document.title = 'Ceramic Braces Treatment for Straighter Teeth | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

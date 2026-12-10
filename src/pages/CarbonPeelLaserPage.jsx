@@ -233,7 +233,6 @@ export default function CarbonPeelLaserPage() {
   );
 
   useEffect(() => {
-    document.title = 'Carbon Peel Laser Treatment in Nagercoil & Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

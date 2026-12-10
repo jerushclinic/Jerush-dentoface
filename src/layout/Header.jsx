@@ -328,12 +328,19 @@ const renderMobileTreatmentItem = (to, label, iconFile, folder, handleLinkClick)
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
-  const hasHeroBanner = location.pathname === '/' || 
-    location.pathname === '/careers' || location.pathname === '/careers/' ||
-    location.pathname === '/doctors' || location.pathname === '/doctors/' ||
-    location.pathname === '/find-doctors' || location.pathname === '/find-doctors/' ||
-    location.pathname === '/events' || location.pathname.startsWith('/events/') ||
-    location.pathname === '/medical-tourism' || location.pathname === '/medical-tourism/';
+  const normalizedPath = (location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  const hasHeroBanner = normalizedPath === '/' ||
+    normalizedPath === '/about' ||
+    normalizedPath === '/about/milestones-legacy' ||
+    normalizedPath === '/careers' ||
+    normalizedPath === '/doctors' ||
+    normalizedPath === '/find-doctors' ||
+    normalizedPath === '/events' ||
+    normalizedPath.startsWith('/events/') ||
+    normalizedPath === '/medical-tourism';
+  const isLightHeroBanner =
+    normalizedPath === '/about' ||
+    normalizedPath === '/about/milestones-legacy';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
   const mobileDrawerBodyRef = useRef(null);
@@ -362,10 +369,23 @@ export default function Header() {
   const [selectedLang, setSelectedLang] = useState('en');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isNavHidden, setIsNavHidden] = useState(false);
+  const isTransparentNav = hasHeroBanner && !isScrolled;
+  const navLogoSrc =
+    isTransparentNav && !isLightHeroBanner
+      ? '/images/logo/logo-white.webp'
+      : '/images/logo/logo-black.webp';
   const isScrolledRef = useRef(false);
   const isNavHiddenRef = useRef(false);
   const lastScrollY = useRef(0);
   const headerRef = useRef(null);
+
+  // Preload alternate navbar logo so transparent <-> solid swap is instant with zero flicker
+  useEffect(() => {
+    const preloadWhite = new Image();
+    preloadWhite.src = '/images/logo/logo-white.webp';
+    const preloadBlack = new Image();
+    preloadBlack.src = '/images/logo/logo-black.webp';
+  }, []);
 
   // Dynamically measure header and topbar heights and set CSS variables cleanly (without thrashing mid-scroll)
   useEffect(() => {
@@ -386,7 +406,7 @@ export default function Header() {
         }
         const topbarEl = document.querySelector('.jerush-topbar');
         const nextTopbarH =
-          topbarEl && window.innerWidth >= 1280
+          topbarEl && window.innerWidth >= 1281
             ? topbarEl.offsetHeight > 10
               ? Math.round(topbarEl.offsetHeight)
               : 44
@@ -563,7 +583,7 @@ export default function Header() {
   // Handle window resize to automatically close mobile drawer on desktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1280) {
+      if (window.innerWidth >= 1281) {
         setIsMobileMenuOpen(false);
       }
     };
@@ -869,20 +889,20 @@ export default function Header() {
       <div className={`jerush-header-placeholder ${hasHeroBanner ? 'has-hero-banner' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
         <header
           ref={headerRef}
-          className={`jerush-header ${hasHeroBanner ? 'hero-banner-header' : 'non-home-header'} ${isScrolled ? 'sticky-nav is-fixed mobile-scrolled' : ''} ${isNavHidden ? 'nav-hide' : ''}`}
+          className={`jerush-header ${hasHeroBanner ? 'hero-banner-header' : 'non-home-header'} ${isLightHeroBanner ? 'light-hero-header' : ''} ${isScrolled ? 'sticky-nav is-fixed mobile-scrolled' : ''} ${isNavHidden ? 'nav-hide' : ''}`}
         >
           {/* Top Marquee News Bar */}
           <MarqueeNewsBar />
 
           <div className="jerush-container">
             <div className="jerush-navbar jerush-split-navbar">
-              {/* Mobile Navigation Header (< xl) */}
-              <div className="flex xl:hidden items-center justify-between w-full h-full px-3 sm:px-5">
+              {/* Mobile & Tablet Navigation Header (<= 1280px including Nest Hub Max) */}
+              <div className="flex min-[1281px]:hidden items-center justify-between gap-3 w-full h-full">
                 {/* Brand Logo */}
                 <div className="jerush-logo shrink-0">
                   <Link to="/" onClick={handleLinkClick} rel="home">
                     <img
-                      src="/images/logo/jerush-logo.webp"
+                      src={navLogoSrc}
                       alt="Jerush Logo"
                       className="jerush-logo-img"
                       onError={(e) => {
@@ -896,15 +916,16 @@ export default function Header() {
                 </div>
 
                 {/* Mobile Right Controls: Book Appt CTA + Language Switcher + Hamburger */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  {/* Mobile Book Appointment Button (Icon on Phone, Full Pill on Tablet) */}
+                <div className="jerush-mobile-right-actions">
+                  {/* Mobile Book Appointment Button (Circle Icon on Phone, Pill on Tablet) */}
                   <Link
                     to="/contact"
                     onClick={handleLinkClick}
                     title="Book Appointment"
-                    className="jerush-mobile-top-cta inline-flex items-center justify-center gap-1.5 w-8 h-8 sm:w-auto px-2 sm:px-3 sm:py-1.5 rounded-full bg-gradient-to-r from-brandSky to-[#1686bd] text-white font-headline font-bold text-xs shadow-sm hover:shadow transition-all shrink-0 uppercase tracking-wider"
+                    aria-label="Book Appointment"
+                    className="jerush-mobile-top-cta shrink-0"
                   >
-                    <svg className="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                       <line x1="16" y1="2" x2="16" y2="6"></line>
                       <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -914,16 +935,16 @@ export default function Header() {
                   </Link>
 
                   {/* Mobile Language Selector Dropdown */}
-                  <div className="jerush-lang-selector relative notranslate z-30">
+                  <div className="jerush-lang-selector relative notranslate z-30 shrink-0">
                     <button
+                      type="button"
                       id="mobileLangSelectBtn"
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-headline font-bold transition-all"
                       onClick={() => setMobileLangOpen(!mobileLangOpen)}
                       aria-haspopup="true"
                       aria-expanded={mobileLangOpen}
                     >
                       <span className="uppercase">{selectedLang}</span>
-                      <svg className="w-2.5 h-2.5 arrow-icon" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <svg className="w-3 h-3 arrow-icon shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                       </svg>
                     </button>
@@ -991,7 +1012,7 @@ export default function Header() {
               </div>
 
               {/* Desktop Left Wing (4 Tabs): Home, About Jerush, Medical Services, Smile Stories */}
-              <div className="hidden xl:flex jerush-nav-wing jerush-nav-wing-left">
+              <div className="hidden min-[1281px]:flex jerush-nav-wing jerush-nav-wing-left">
                 <nav className="jerush-nav" aria-label="Main Navigation Left Wing" onMouseLeave={handleMenuLeave}>
                   <ul className="jerush-nav-list">
 
@@ -1029,9 +1050,7 @@ export default function Header() {
                                 <h5 className="font-headline font-bold text-sm text-primary mb-3 pb-2 border-b border-slate-200/80">Our Legacy</h5>
                                 <ul className="space-y-2">
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">About Our Hospital</Link></li>
-                                  {/* Temporarily disabled for future re-enable
-                                  <li><Link to="/about/milestones-legacy" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Milestones & Legacy</Link></li>
-                                  */}
+                                  <li><Link to="/about/milestones-legacy" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Milestones &amp; Legacy</Link></li>
                                   <li><Link to="/technologies" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Advanced Technologies</Link></li>
                                   {/* Temporarily disabled for future re-enable
                                   <li><Link to="/about" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Modern Facilities</Link></li>
@@ -1761,10 +1780,10 @@ export default function Header() {
               </div>
 
               {/* Desktop Center: Prominent Enlarged Logo */}
-              <div className="jerush-logo jerush-logo-center hidden xl:flex">
+              <div className="jerush-logo jerush-logo-center hidden min-[1281px]:flex">
                 <Link to="/" onClick={handleLinkClick} rel="home" className="flex items-center group">
                   <img
-                    src="/images/logo/jerush-logo.webp"
+                    src={navLogoSrc}
                     alt="Jerush Logo"
                     className="jerush-logo-img group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => {
@@ -1778,7 +1797,7 @@ export default function Header() {
               </div>
 
               {/* Desktop Right Wing: Careers, Medical Tourism, Event Albums, Contact Us (Medical Insights temporarily disabled) */}
-              <div className="hidden xl:flex jerush-nav-wing jerush-nav-wing-right">
+              <div className="hidden min-[1281px]:flex jerush-nav-wing jerush-nav-wing-right">
                 <nav className="jerush-nav" aria-label="Main Navigation Right Wing" onMouseLeave={handleMenuLeave}>
                   <ul className="jerush-nav-list">
                     {/* Temporarily disabled Medical Insights for future re-enable
@@ -1909,7 +1928,7 @@ export default function Header() {
           {/* Logo - Natural crisp brand logo on white */}
           <Link to="/" onClick={handleLinkClick} className="flex items-center shrink-0">
             <img
-              src="/images/logo/jerush-logo.webp"
+              src="/images/logo/logo-black.webp"
               alt="Jerush Dentofacial Logo"
               className="h-10 sm:h-11 w-auto object-contain"
               onError={(e) => { e.target.style.display = 'none'; }}
@@ -1976,8 +1995,7 @@ export default function Header() {
                   end
                   onClick={handleLinkClick}
                   className={({ isActive }) =>
-                    `w-full flex items-center justify-between px-3.5 py-3 text-left transition-colors group ${
-                      isActive ? 'bg-sky-50/70 text-brandBlue' : 'text-slate-900 hover:bg-slate-50/90'
+                    `w-full flex items-center justify-between px-3.5 py-3 text-left transition-colors group ${isActive ? 'bg-sky-50/70 text-brandBlue' : 'text-slate-900 hover:bg-slate-50/90'
                     }`
                   }
                 >
@@ -1985,11 +2003,10 @@ export default function Header() {
                     <>
                       <span className="flex items-center gap-3 min-w-0">
                         <span
-                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
-                            isActive
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${isActive
                               ? 'bg-brandBlue border-brandBlue text-white shadow-sm'
                               : 'bg-sky-50/80 border-sky-100 text-brandBlue group-hover:bg-sky-100'
-                          }`}
+                            }`}
                         >
                           <Home className="w-[17px] h-[17px] stroke-[2]" />
                         </span>
@@ -2073,10 +2090,9 @@ export default function Header() {
                         state={navItem.state}
                         onClick={handleLinkClick}
                         className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-[12.5px] shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all ${
-                            isActive
-                              ? 'bg-sky-50 border-brandSky/60 text-brandBlue font-bold'
-                              : 'bg-white hover:bg-sky-50/50 border-slate-200/90 hover:border-sky-200 text-slate-800 hover:text-brandBlue font-semibold'
+                          `flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-[12.5px] shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all ${isActive
+                            ? 'bg-sky-50 border-brandSky/60 text-brandBlue font-bold'
+                            : 'bg-white hover:bg-sky-50/50 border-slate-200/90 hover:border-sky-200 text-slate-800 hover:text-brandBlue font-semibold'
                           }`
                         }
                       >
@@ -2090,10 +2106,9 @@ export default function Header() {
                     to="/contact"
                     onClick={handleLinkClick}
                     className={({ isActive }) =>
-                      `col-span-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[13px] shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all group ${
-                        isActive
-                          ? 'bg-sky-50 border-brandSky/60 text-brandBlue font-bold'
-                          : 'bg-white hover:bg-sky-50/50 border-slate-200/90 hover:border-sky-200 text-slate-800 hover:text-brandBlue font-semibold'
+                      `col-span-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[13px] shadow-[0_1px_3px_rgba(15,23,42,0.03)] transition-all group ${isActive
+                        ? 'bg-sky-50 border-brandSky/60 text-brandBlue font-bold'
+                        : 'bg-white hover:bg-sky-50/50 border-slate-200/90 hover:border-sky-200 text-slate-800 hover:text-brandBlue font-semibold'
                       }`
                     }
                   >
@@ -2176,16 +2191,14 @@ export default function Header() {
                 <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-brandBlue group-hover:translate-x-0.5 stroke-[2.3] transition-all" />
               </button>
 
-              {/* Temporarily disabled for future re-enable
               <Link
                 to="/about/milestones-legacy"
                 onClick={handleLinkClick}
                 className="w-full flex items-center justify-between py-3.5 px-4 text-left font-headline font-bold text-[14.5px] text-slate-900 hover:bg-slate-50 hover:text-brandBlue group transition-colors"
               >
-                <span>Milestones & Legacy</span>
-                <ChevronRight className="w-4 h-4 text-slate-500 stroke-[2.3]" />
+                <span>Milestones &amp; Legacy</span>
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-brandBlue group-hover:translate-x-0.5 stroke-[2.3] transition-all" />
               </Link>
-              */}
 
               <Link
                 to="/technologies"
@@ -2249,10 +2262,10 @@ export default function Header() {
                 <Link to="/about" onClick={handleLinkClick} className="block p-3.5 rounded-xl bg-white hover:bg-sky-50/70 border border-slate-200/90 hover:border-sky-200 shadow-[0_1px_3px_rgba(15,23,42,0.03)] text-[13px] font-semibold text-slate-800 hover:text-brandBlue transition-colors leading-snug">
                   Our History
                 </Link>
-                {/* Temporarily disabled for future re-enable
-                <Link to="/about/milestones-legacy" onClick={handleLinkClick} className="block p-3.5 rounded-xl bg-white border border-slate-200/90 text-[13px] font-semibold text-slate-800 leading-snug">
-                  Milestones & Legacy
+                <Link to="/about/milestones-legacy" onClick={handleLinkClick} className="block p-3.5 rounded-xl bg-white hover:bg-sky-50/70 border border-slate-200/90 hover:border-sky-200 shadow-[0_1px_3px_rgba(15,23,42,0.03)] text-[13px] font-semibold text-slate-800 hover:text-brandBlue transition-colors leading-snug">
+                  Milestones &amp; Legacy
                 </Link>
+                {/* Temporarily disabled for future re-enable
                 <Link to="/about/clinical-excellence" onClick={handleLinkClick} className="block p-3.5 rounded-xl bg-white border border-slate-200/90 text-[13px] font-semibold text-slate-800 leading-snug">
                   Clinical Excellence
                 </Link>

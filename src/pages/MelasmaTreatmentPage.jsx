@@ -314,7 +314,6 @@ export default function MelasmaTreatmentPage() {
   );
 
   useEffect(() => {
-    document.title = 'Melasma Treatment in Chennai & Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

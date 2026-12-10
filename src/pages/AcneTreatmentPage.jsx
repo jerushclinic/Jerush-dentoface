@@ -353,7 +353,6 @@ export default function AcneTreatmentPage() {
   );
 
   useEffect(() => {
-    document.title = 'Acne Treatment in Chennai, Trichy & Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

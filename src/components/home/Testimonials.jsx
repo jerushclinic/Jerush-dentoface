@@ -444,10 +444,10 @@ export default function Testimonials({ reviews = [] }) {
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.1, ease: [0.25, 0.88, 0.32, 1] }}
           className="max-w-3xl mx-auto text-center mb-5 sm:mb-9 px-4 sm:px-6"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
@@ -472,10 +472,10 @@ export default function Testimonials({ reviews = [] }) {
 
         {/* Infinite Scrolling Marquee Container (pauses automatically when scrolled offscreen) */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -75px 0px' }}
-          transition={{ duration: 1.0, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.25, delay: 0.28, ease: [0.25, 0.88, 0.32, 1] }}
           className={`space-y-4 sm:space-y-6 overflow-hidden py-3 select-none ${marqueeRunning ? '' : 'marquee-paused'}`}
         >
           {/* Row 1: Right to Left */}

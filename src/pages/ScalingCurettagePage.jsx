@@ -248,7 +248,6 @@ export default function ScalingCurettagePage() {
 
   useEffect(() => {
     // Inject dynamic SEO Meta Tags from PDF Page 6
-    document.title = 'Scaling & Curettage Treatment for Gum Disease | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

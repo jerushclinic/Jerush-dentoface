@@ -8,6 +8,7 @@ import {
 import PageBreadcrumbHero from '../components/common/PageBreadcrumbHero';
 import TreatmentCtaBanner from '../components/common/TreatmentCtaBanner';
 import { treatmentService } from '../services/treatmentService';
+import { applySeoMetadata } from '../components/common/SeoManager';
 
 // Icon Map helper to load Lucide components
 const iconMap = {
@@ -209,6 +210,19 @@ export default function TreatmentDetailPage() {
 
     fetchTreatment();
   }, [id]);
+
+  // Sync dynamic treatment title & description to <head> cleanly
+  useEffect(() => {
+    if (!treatment?.title) return;
+    applySeoMetadata({
+      title: `${treatment.title} | Jerush`,
+      description:
+        treatment.subtitle ||
+        treatment.description ||
+        `Learn about ${treatment.title}, procedure benefits, and specialist care at Jerush Dentofacial.`,
+      canonicalPath: location.pathname
+    });
+  }, [treatment?.title, treatment?.subtitle, treatment?.description, location.pathname]);
 
   const handleBookClick = (e) => {
     e.preventDefault();

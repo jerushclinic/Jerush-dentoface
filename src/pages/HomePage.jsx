@@ -24,24 +24,24 @@ import { treatments as mockTreatments } from '../data/treatments';
 import { reviews as mockReviews } from '../data/reviews';
 // import { blogs as mockBlogs } from '../data/blogs';
 
-const SECTION_EASE = [0.22, 1, 0.36, 1];
+const SECTION_EASE = [0.25, 0.88, 0.32, 1];
 const SECTION_VIEWPORT = { once: true, amount: 'some', margin: '0px 0px -85px 0px' };
 
 const REVEAL_VARIANTS = {
   rise: {
-    initial: { opacity: 0, y: 22 },
+    initial: { opacity: 0, y: 24 },
     animate: { opacity: 1, y: 0 },
-    duration: 0.98
+    duration: 1.25
   },
   riseScale: {
-    initial: { opacity: 0, y: 24, scale: 0.992 },
+    initial: { opacity: 0, y: 26, scale: 0.992 },
     animate: { opacity: 1, y: 0, scale: 1 },
-    duration: 1.05
+    duration: 1.32
   },
   soft: {
-    initial: { opacity: 0, y: 16 },
+    initial: { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
-    duration: 0.9
+    duration: 1.15
   }
 };
 

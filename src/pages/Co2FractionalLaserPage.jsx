@@ -216,7 +216,6 @@ export default function Co2FractionalLaserPage() {
   );
 
   useEffect(() => {
-    document.title = 'CO2 Fractional Laser Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

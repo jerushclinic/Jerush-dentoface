@@ -239,7 +239,6 @@ export default function RhinoplastyPage() {
   const { activeSection, scrollToSection } = useTreatmentScrollSpy(sectionIds);
 
   useEffect(() => {
-    document.title = 'Rhinoplasty Nose Surgery Consultation | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

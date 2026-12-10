@@ -311,7 +311,6 @@ export default function NightGuardsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Night Guards for Teeth Grinding | TMJ Care | Jerush';
   }, []);
 
   const handleBookClick = () => {

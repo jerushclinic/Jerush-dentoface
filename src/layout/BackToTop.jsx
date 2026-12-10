@@ -56,19 +56,19 @@ export default function BackToTop() {
           whileHover={{ scale: 1.1, y: -2 }}
           whileTap={{ scale: 0.9 }}
           onClick={scrollToTop}
-          className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[999] w-12 h-12 flex items-center justify-center bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-full shadow-lg shadow-brandBlue/30 cursor-pointer transition-shadow hover:shadow-brandSky/45"
+          className="jerush-back-to-top fixed bottom-[126px] lg:bottom-[140px] min-[1281px]:bottom-[82px] right-3 sm:right-6 z-[94] w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center bg-white/95 backdrop-blur-md text-brandBlue border border-slate-200/90 rounded-full shadow-[0_8px_22px_rgba(15,23,42,0.14)] cursor-pointer transition-all hover:bg-brandBlue hover:text-white"
           aria-label="Back to top"
         >
           {/* Scroll Progress Ring SVG */}
-          <svg className="absolute -inset-1 w-[56px] h-[56px] -rotate-90 pointer-events-none" viewBox="0 0 44 44">
+          <svg className="absolute -inset-1 w-[52px] h-[52px] sm:w-[56px] sm:h-[56px] -rotate-90 pointer-events-none" viewBox="0 0 44 44">
             {/* Background circle */}
             <circle
               cx="22"
               cy="22"
               r="19"
               fill="none"
-              stroke="rgba(30, 151, 212, 0.15)"
-              strokeWidth="2.5"
+              stroke="rgba(30, 151, 212, 0.16)"
+              strokeWidth="2.4"
             />
             {/* Progress circle */}
             <circle
@@ -77,15 +77,15 @@ export default function BackToTop() {
               cy="22"
               r="19"
               fill="none"
-              stroke="#38bdf8"
-              strokeWidth="2.5"
+              stroke="#1E97D4"
+              strokeWidth="2.4"
               strokeDasharray={119.38}
               strokeDashoffset={119.38}
               strokeLinecap="round"
               className="jerush-back-to-top-ring"
             />
           </svg>
-          <ArrowUp className="w-5 h-5 stroke-[2.5] relative z-10" />
+          <ArrowUp className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.4] relative z-10" />
         </motion.button>
       )}
     </AnimatePresence>

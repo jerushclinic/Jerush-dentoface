@@ -306,7 +306,6 @@ export default function SoftSplintsPage() {
   );
 
   useEffect(() => {
-    document.title = 'Soft Splints for TMJ & Teeth Grinding | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

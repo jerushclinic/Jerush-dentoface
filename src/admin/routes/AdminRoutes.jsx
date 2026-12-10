@@ -14,6 +14,7 @@ import AdminSettings from '../pages/AdminSettings';
 import AdminCareers from '../pages/AdminCareers';
 import AdminTeam from '../pages/AdminTeam';
 import AdminEvents from '../pages/AdminEvents';
+import AdminMilestones from '../pages/AdminMilestones';
 import AdminCamps from '../pages/AdminCamps';
 import AdminMarquee from '../pages/AdminMarquee';
 import AdminStaffProfiles from '../pages/AdminStaffProfiles';
@@ -38,6 +39,7 @@ export default function AdminRoutes() {
         <Route index element={<Dashboard />} />
         <Route path="marquee" element={<AdminMarquee />} />
         <Route path="events" element={<AdminEvents />} />
+        <Route path="milestones" element={<AdminMilestones />} />
         <Route path="camps" element={<AdminCamps />} />
         <Route path="staff-profiles" element={<AdminStaffProfiles />} />
         <Route path="staff" element={<Navigate to="/admin/staff-profiles" replace />} />

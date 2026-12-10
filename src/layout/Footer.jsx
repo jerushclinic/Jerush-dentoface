@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Home, Building2, CalendarCheck, Stethoscope, Plane } from 'lucide-react';
 
 const BRANCHES = [
   {
@@ -34,10 +35,37 @@ const BRANCHES = [
 
 export default function Footer() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLinkClick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleCentresClick = (e) => {
+    e.preventDefault();
+    if (location.pathname === '/contact') {
+      const el = document.getElementById('regional-centres');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      navigate('/contact#regional-centres', { replace: true });
+    } else {
+      navigate('/contact#regional-centres');
+      setTimeout(() => {
+        const el = document.getElementById('regional-centres');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 380);
+    }
+  };
+
+  const isHomeActive = location.pathname === '/';
+  const isHospitalsActive = location.pathname === '/contact' && location.hash === '#regional-centres';
+  const isConsultActive = location.pathname === '/contact' && location.hash !== '#regional-centres';
+  const isServicesActive =
+    location.pathname.startsWith('/treatments') ||
+    location.pathname.startsWith('/dental-care') ||
+    location.pathname.startsWith('/skin-care') ||
+    location.pathname.startsWith('/hair-restoration-treatments') ||
+    location.pathname.startsWith('/body-care');
+  const isTourismActive = location.pathname.startsWith('/medical-tourism');
 
   const handleScrollToSection = (sectionId, e) => {
     e.preventDefault();
@@ -57,7 +85,7 @@ export default function Footer() {
           {/* Column 1: Brand & Bio */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <img src="/images/logo/jerush-logo.webp" alt="Jerush Logo" className="max-h-12 w-auto brightness-0 invert"
+              <img src="/images/logo/logo-white.webp" alt="Jerush Logo" className="max-h-12 w-auto object-contain"
                 onError={(e) => { e.target.style.display = 'none'; }} />
             </div>
             <p className="text-sm leading-relaxed mt-2 text-slate-400">
@@ -148,7 +176,7 @@ export default function Footer() {
                 <svg className="w-5 h-5 text-brandSky shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                <a href="mailto:info@jerushdentoface.com" className="hover:text-brandSky transition-colors">info@jerushdentoface.com</a>
+                <a href="mailto:enquiry@jerushdentoface.com" className="hover:text-brandSky transition-colors">enquiry@jerushdentoface.com</a>
               </li>
             </ul>
           </div>
@@ -230,53 +258,96 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Mobile & Tablet Sticky Bottom Navigation Bar (Hidden on Desktop >= 1024px) */}
-      <div className="jerush-mobile-bottombar fixed bottom-0 left-0 right-0 z-[90] lg:hidden bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/80 px-2 pt-2 pb-3.5 grid grid-cols-4 justify-items-center items-center shadow-[0_-10px_30px_rgba(2,6,23,0.5)]">
-        {/* Item 1: Book Appt */}
-        <Link to="/contact" onClick={handleLinkClick} className="flex flex-col items-center justify-center text-center w-full py-1 text-slate-400 hover:text-brandSky transition-all duration-200 group">
-          <svg className="w-[15px] h-[15px] mb-0.5 group-hover:scale-110 transition-all duration-300" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="5" width="18" height="15" rx="3.5" stroke="#38bdf8" strokeWidth="1.8" fill="#38bdf8" fillOpacity="0.15" />
-            <rect x="6" y="2" width="2.5" height="5" rx="1.25" fill="#f43f5e" />
-            <rect x="15.5" y="2" width="2.5" height="5" rx="1.25" fill="#f43f5e" />
-            <path d="M12 16C12 16 8.5 13.5 8.5 11.2C8.5 9.8 9.5 9 10.5 9C11.2 9 11.7 9.4 12 9.8C12.3 9.4 12.8 9 13.5 9C14.5 9 15.5 9.8 15.5 11.2C15.5 13.5 12 16 12 16Z" fill="#f43f5e" />
-          </svg>
-          <span className="text-[9px] font-bold uppercase tracking-wider font-headline mt-0.5">Book Appt</span>
-        </Link>
+      {/* Slim Sleek Dark-Glass Mobile & Tablet Bottom Bar (Hidden on Desktop >= 1024px) */}
+      <nav aria-label="Mobile quick navigation" className="jerush-mobile-bottombar lg:hidden">
+        <div className="w-full max-w-[400px] mx-auto bg-[#071324]/90 backdrop-blur-xl border border-white/15 rounded-[18px] px-1 py-1 grid grid-cols-5 items-center shadow-[0_8px_24px_rgba(2,6,23,0.45)]">
+          {/* Tab 1: Home */}
+          <Link
+            to="/"
+            onClick={handleLinkClick}
+            className={`relative flex flex-col items-center justify-center gap-[3px] py-1 px-0.5 rounded-xl border-0 outline-none focus:outline-none transition-colors duration-200 active:scale-95 ${
+              isHomeActive ? 'text-sky-300' : 'text-slate-300/85 hover:text-white'
+            }`}
+          >
+            {isHomeActive && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-brandSky" />
+            )}
+            <Home className={`w-[17px] h-[17px] shrink-0 ${isHomeActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+            <span className={`font-headline text-[9.5px] leading-none ${isHomeActive ? 'font-bold text-sky-300' : 'font-medium'}`}>
+              Home
+            </span>
+          </Link>
 
-        {/* Item 2: Clinics */}
-        <Link to="/contact" onClick={handleLinkClick} className="flex flex-col items-center justify-center text-center w-full py-1 text-slate-400 hover:text-brandSky transition-all duration-200 group">
-          <svg className="w-[15px] h-[15px] mb-0.5 group-hover:scale-110 transition-all duration-300" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 21C16.5 16.8 19 13.2 19 9.5C19 5.36 15.86 2 12 2C8.14 2 5 5.36 5 9.5C5 13.2 7.5 16.8 12 21Z" stroke="#f43f5e" strokeWidth="1.8" fill="#f43f5e" fillOpacity="0.15" strokeLinejoin="round" />
-            <circle cx="12" cy="9.5" r="3.5" fill="#38bdf8" />
-            <path d="M12 7.5V11.5M10 9.5H14" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-          <span className="text-[9px] font-bold uppercase tracking-wider font-headline mt-0.5">Clinics</span>
-        </Link>
+          {/* Tab 2: Hospitals (Regional Centres) */}
+          <a
+            href="/contact#regional-centres"
+            onClick={handleCentresClick}
+            className={`relative flex flex-col items-center justify-center gap-[3px] py-1 px-0.5 rounded-xl border-0 outline-none focus:outline-none transition-colors duration-200 active:scale-95 ${
+              isHospitalsActive ? 'text-sky-300' : 'text-slate-300/85 hover:text-white'
+            }`}
+          >
+            {isHospitalsActive && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-brandSky" />
+            )}
+            <Building2 className={`w-[17px] h-[17px] shrink-0 ${isHospitalsActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+            <span className={`font-headline text-[9.5px] leading-none ${isHospitalsActive ? 'font-bold text-sky-300' : 'font-medium'}`}>
+              Hospitals
+            </span>
+          </a>
 
-        {/* Item 3: Specialities */}
-        <Link to="/treatments" onClick={handleLinkClick} className="flex flex-col items-center justify-center text-center w-full py-1 text-slate-400 hover:text-brandSky transition-all duration-200 group">
-          <svg className="w-[15px] h-[15px] mb-0.5 group-hover:scale-110 transition-all duration-300" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 3C9 3 7 4.2 7 7.5C7 9.8 8 11.5 8 14.5C8 17.5 9.5 19.5 9.5 19.5C9.5 19.5 10.5 17.8 12 17.8C13.5 17.8 14.5 19.5 14.5 19.5C14.5 19.5 16 17.5 16 14.5C16 11.5 17 9.8 17 7.5C17 4.2 15 3 12 3Z" stroke="#34d399" strokeWidth="1.8" fill="#34d399" fillOpacity="0.15" strokeLinejoin="round" />
-            <path d="M18.5 4.5L19 5.5L20 5.8L19 6.1L18.5 7.1L18 6.1L17 5.8L18 5.5L18.5 4.5Z" fill="#fbbf24" />
-            <path d="M5.5 7.5L5.8 8.2L6.5 8.4L5.8 8.6L5.5 9.3L5.2 8.6L4.5 8.4L5.2 8.2L5.5 7.5Z" fill="#fbbf24" />
-          </svg>
-          <span className="text-[9px] font-bold uppercase tracking-wider font-headline mt-0.5">Specialities</span>
-        </Link>
+          {/* Tab 3: Center Action — Consult */}
+          <Link
+            to="/contact"
+            onClick={handleLinkClick}
+            className="relative flex flex-col items-center justify-center gap-[2px] py-0.5 px-0.5 rounded-xl border-0 outline-none focus:outline-none text-white transition-transform duration-200 active:scale-95"
+          >
+            <span
+              className={`w-[26px] h-[26px] rounded-full bg-gradient-to-tr from-brandBlue via-[#187AC2] to-brandSky flex items-center justify-center shadow-[0_3px_10px_rgba(30,151,212,0.45)] ${
+                isConsultActive ? 'ring-2 ring-sky-300/70' : ''
+              }`}
+            >
+              <CalendarCheck className="w-[14px] h-[14px] stroke-[2.2] text-white" />
+            </span>
+            <span className="font-headline text-[9.5px] font-semibold leading-none text-sky-200">
+              Consult
+            </span>
+          </Link>
 
-        {/* Item 4: Smile Stories */}
-        <Link to="/smile-transformations" onClick={handleLinkClick} className="flex flex-col items-center justify-center text-center w-full py-1 text-slate-400 hover:text-brandSky transition-all duration-200 group">
-          <svg className="w-[15px] h-[15px] mb-0.5 group-hover:scale-110 transition-all duration-300" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="8.5" stroke="#fbbf24" strokeWidth="1.8" fill="#fbbf24" fillOpacity="0.15" />
-            <circle cx="9" cy="10.5" r="1" fill="#475569" />
-            <circle cx="15" cy="10.5" r="1" fill="#475569" />
-            <circle cx="7" cy="12.5" r="1.5" fill="#f43f5e" fillOpacity="0.5" />
-            <circle cx="17" cy="12.5" r="1.5" fill="#f43f5e" fillOpacity="0.5" />
-            <path d="M9.5 13.5C10.2 15.2 13.8 15.2 14.5 13.5" stroke="#475569" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M19 4L19.4 4.8L20.2 5L19.4 5.2L19 6L18.6 5.2L17.8 5L18.6 4.8L19 4Z" fill="#38bdf8" />
-          </svg>
-          <span className="text-[9px] font-bold uppercase tracking-wider font-headline mt-0.5">Stories</span>
-        </Link>
-      </div>
+          {/* Tab 4: Services */}
+          <Link
+            to="/treatments"
+            onClick={handleLinkClick}
+            className={`relative flex flex-col items-center justify-center gap-[3px] py-1 px-0.5 rounded-xl border-0 outline-none focus:outline-none transition-colors duration-200 active:scale-95 ${
+              isServicesActive ? 'text-sky-300' : 'text-slate-300/85 hover:text-white'
+            }`}
+          >
+            {isServicesActive && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-brandSky" />
+            )}
+            <Stethoscope className={`w-[17px] h-[17px] shrink-0 ${isServicesActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+            <span className={`font-headline text-[9.5px] leading-none ${isServicesActive ? 'font-bold text-sky-300' : 'font-medium'}`}>
+              Services
+            </span>
+          </Link>
+
+          {/* Tab 5: Tourism (Medical Tourism) */}
+          <Link
+            to="/medical-tourism"
+            onClick={handleLinkClick}
+            className={`relative flex flex-col items-center justify-center gap-[3px] py-1 px-0.5 rounded-xl border-0 outline-none focus:outline-none transition-colors duration-200 active:scale-95 ${
+              isTourismActive ? 'text-sky-300' : 'text-slate-300/85 hover:text-white'
+            }`}
+          >
+            {isTourismActive && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-brandSky" />
+            )}
+            <Plane className={`w-[17px] h-[17px] shrink-0 ${isTourismActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+            <span className={`font-headline text-[9.5px] leading-none ${isTourismActive ? 'font-bold text-sky-300' : 'font-medium'}`}>
+              Tourism
+            </span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 }

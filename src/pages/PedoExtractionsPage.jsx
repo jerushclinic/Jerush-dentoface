@@ -304,7 +304,6 @@ export default function PedoExtractionsPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF
-    document.title = 'Pedo Extractions for Children | Jerush Dental Care';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

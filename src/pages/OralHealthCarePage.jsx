@@ -264,18 +264,6 @@ export default function OralHealthCarePage() {
   return (
     <div className="min-h-screen bg-white font-body selection:bg-brandSky/20 selection:text-brandBlue">
 
-      {/* ─── SEO Metadata & Schema ─── */}
-      <title>Oral Health Care | Preventive Dentistry | Jerush</title>
-      <meta
-        name="description"
-        content="Learn how to maintain healthy teeth and gums with oral hygiene guidance, preventive dental care and professional examinations at Jerush Dentofacial & Cosmetic Laser Centre."
-      />
-      <meta
-        name="keywords"
-        content="Oral health care, Oral hygiene, preventive dental care, healthy teeth and gums, dental health education, oral care routine, routine dental examination, Tamil Nadu, Kanyakumari, Chennai, Trichy"
-      />
-      <link rel="canonical" href="https://jerushdentofacial.com/dental-care/community-dentistry/oral-health-care" />
-
       {/* Structured Schema: FAQPage */}
       <script type="application/ld+json">
         {JSON.stringify({

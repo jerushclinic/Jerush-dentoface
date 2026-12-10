@@ -209,8 +209,15 @@ export default function ContactPage() {
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Contact Us | Jerush Dentofacial & Cosmetic Laser Centre';
+    let hashTimer = null;
+    if (typeof window !== 'undefined' && window.location.hash === '#regional-centres') {
+      hashTimer = setTimeout(() => {
+        const el = document.getElementById('regional-centres');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 140);
+    }
     return () => {
+      if (hashTimer) clearTimeout(hashTimer);
       if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -820,7 +827,7 @@ export default function ContactPage() {
         {/* ─── 5. INTERACTIVE 4 REGIONAL CENTRES EXPLORER + LIVE GOOGLE MAP ─── */}
         <section
           id="regional-centres"
-          className="w-full py-10 sm:py-14 lg:py-20 bg-white border-t border-slate-200/70 relative overflow-hidden"
+          className="w-full py-10 sm:py-14 lg:py-20 bg-white border-t border-slate-200/70 relative overflow-hidden scroll-mt-20"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             {/* Section Header + Gliding Centre Tabs */}

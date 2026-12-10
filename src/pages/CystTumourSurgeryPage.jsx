@@ -385,7 +385,6 @@ export default function CystTumourSurgeryPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Cyst & Tumour Surgery | Jerush Dentofacial';
   }, []);
 
   const handleBookClick = () => {

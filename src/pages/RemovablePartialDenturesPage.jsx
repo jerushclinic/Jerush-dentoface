@@ -217,7 +217,6 @@ export default function RemovablePartialDenturesPage() {
   );
 
   useEffect(() => {
-    document.title = 'Removable Partial Dentures | Tooth Replacement | Jerush Dentofacial';
   }, []);
 
   const handleBookClick = () => {

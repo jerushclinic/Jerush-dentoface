@@ -263,7 +263,6 @@ export default function HifuSkinTighteningPage() {
   );
 
   useEffect(() => {
-    document.title = 'HIFU Skin Tightening Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

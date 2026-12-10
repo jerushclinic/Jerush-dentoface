@@ -235,7 +235,6 @@ export default function WartRemovalPage() {
   );
 
   useEffect(() => {
-    document.title = 'Wart Removal Treatment in Chennai | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

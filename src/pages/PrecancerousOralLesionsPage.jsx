@@ -307,7 +307,6 @@ export default function PrecancerousOralLesionsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Precancerous Oral Lesion Management | Jerush Oral Medicine';
   }, []);
 
   const handleBookClick = () => {

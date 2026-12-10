@@ -378,7 +378,6 @@ export default function EmsculptBodyContouringPage() {
   );
 
   useEffect(() => {
-    document.title = 'Emsculpt Body Contouring in Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

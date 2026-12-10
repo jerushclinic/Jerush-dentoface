@@ -346,7 +346,6 @@ export default function CryolipolysisFatReductionPage() {
   );
 
   useEffect(() => {
-    document.title = 'Cryolipolysis Fat Reduction in Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

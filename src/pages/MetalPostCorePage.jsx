@@ -364,7 +364,6 @@ export default function MetalPostCorePage() {
 
   // Dynamic SEO & FAQ Schema Insertion
   useEffect(() => {
-    document.title = 'Post & Core: Metal Post Reconstruction | Jerush Dental Centre Tamil Nadu';
 
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {

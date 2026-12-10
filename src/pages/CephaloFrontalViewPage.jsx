@@ -233,7 +233,6 @@ export default function CephaloFrontalViewPage() {
   );
 
   useEffect(() => {
-    document.title = 'Cephalo Frontal View X-ray | Dental Radiology – Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

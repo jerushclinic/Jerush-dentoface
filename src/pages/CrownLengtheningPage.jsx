@@ -299,7 +299,6 @@ export default function CrownLengtheningPage() {
 
   // SEO metadata setup
   useEffect(() => {
-    document.title = 'Crown Lengthening Treatment | Periodontal Care at Jerush';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(

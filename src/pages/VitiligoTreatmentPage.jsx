@@ -273,7 +273,6 @@ export default function VitiligoTreatmentPage() {
   const { activeSection, scrollToSection } = useTreatmentScrollSpy(sectionIds);
 
   useEffect(() => {
-    document.title = 'Vitiligo Treatment & Skin Pigmentation Care | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

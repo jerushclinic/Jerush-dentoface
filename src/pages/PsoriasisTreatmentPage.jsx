@@ -290,7 +290,6 @@ export default function PsoriasisTreatmentPage() {
     activeSection === 'symptoms-diagnosis' ? activeDiagTab : activeSection;
 
   useEffect(() => {
-    document.title = 'Psoriasis Treatment & Skin Care Management | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

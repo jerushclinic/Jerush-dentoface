@@ -1,3 +1,7 @@
 User-agent: *
+Allow: /
 Disallow: /api/
 Disallow: /admin/
+Disallow: /uploads/*.php
+
+Sitemap: https://www.jerushdentoface.com/sitemap.xml

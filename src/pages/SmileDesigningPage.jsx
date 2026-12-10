@@ -398,7 +398,6 @@ export default function SmileDesigningPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 5
-    document.title = 'Smile Designing Treatment | Cosmetic Dentistry – Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

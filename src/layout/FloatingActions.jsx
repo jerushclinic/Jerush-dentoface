@@ -51,7 +51,7 @@ export default function FloatingActions() {
   ];
 
   return (
-    <div className="fixed bottom-[140px] md:bottom-20 right-4 sm:right-6 z-[9999] flex flex-col items-center">
+    <div className="jerush-floating-actions fixed bottom-[70px] lg:bottom-[84px] min-[1281px]:bottom-6 right-3 sm:right-6 z-[95] flex flex-col items-center">
       {/* Floating Action Button List */}
       <AnimatePresence>
         {isOpen && (
@@ -83,16 +83,13 @@ export default function FloatingActions() {
 
       {/* Main Trigger Button */}
       <motion.button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-12 h-12 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-full flex items-center justify-center shadow-xl shadow-brandBlue/20 cursor-pointer relative z-20 outline-none border border-white/10"
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-brandBlue via-[#187AC2] to-brandSky text-white rounded-full flex items-center justify-center shadow-[0_8px_24px_rgba(24,122,194,0.38)] cursor-pointer relative z-20 outline-none border-2 border-white/85"
         aria-label="Toggle contact channels"
       >
-        {/* Pulse Effect when closed */}
-        {!isOpen && (
-          <span className="absolute inset-0 rounded-full bg-brandSky/40 animate-ping opacity-60 pointer-events-none"></span>
-        )}
 
         {/* Icon toggles */}
         <motion.div

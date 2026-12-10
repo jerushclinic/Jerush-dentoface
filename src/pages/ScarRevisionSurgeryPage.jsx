@@ -288,7 +288,6 @@ export default function ScarRevisionSurgeryPage() {
     activeSection === 'assessment' ? activePhase : activeSection;
 
   useEffect(() => {
-    document.title = 'Scar Revision Surgery & Scar Correction | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

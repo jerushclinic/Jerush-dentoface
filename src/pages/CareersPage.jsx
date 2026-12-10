@@ -433,12 +433,12 @@ export default function CareersPage() {
                   Submit Your Resume
                 </button>
                 <a
-                  href="mailto:jerushrecruitment@gmail.com"
+                  href="mailto:careers@jerushdentoface.com"
                   className="w-full sm:w-auto flex items-center justify-center gap-2 text-white font-headline font-bold text-xs border border-white/20 px-6 py-3.5 rounded-xl transition-colors text-center"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span className="uppercase tracking-wider">Email:</span>
-                  <span className="lowercase font-bold text-white tracking-normal">jerushrecruitment@gmail.com</span>
+                  <span className="lowercase font-bold text-white tracking-normal">careers@jerushdentoface.com</span>
                 </a>
               </div>
             </div>

@@ -210,7 +210,6 @@ export default function ExcimerLaserTherapyPage() {
   const { activeSection, scrollToSection } = useTreatmentScrollSpy(sectionIds);
 
   useEffect(() => {
-    document.title = 'Excimer Laser Therapy for Vitiligo & Psoriasis | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

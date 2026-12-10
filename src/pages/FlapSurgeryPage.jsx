@@ -273,7 +273,6 @@ export default function FlapSurgeryPage() {
 
   useEffect(() => {
     // Inject dynamic SEO Meta Tags from PDF Page 6
-    document.title = 'Flap Surgery for Gum Disease | Periodontal Care at Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

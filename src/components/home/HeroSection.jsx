@@ -103,7 +103,7 @@ export default function HeroSection() {
           className="absolute inset-x-0 top-0 h-28 sm:h-32 xl:h-36 pointer-events-none"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(2, 6, 23, 0.52) 0%, rgba(2, 6, 23, 0.26) 52%, rgba(2, 6, 23, 0) 100%)'
+              'linear-gradient(to bottom, rgba(2, 6, 23, 0.62) 0%, rgba(2, 6, 23, 0.30) 54%, rgba(2, 6, 23, 0) 100%)'
           }}
         />
         {/* Light bottom-only edge vignette behind the floating quick-actions capsule */}

@@ -231,7 +231,6 @@ export default function XanthelasmaRemovalPage() {
   );
 
   useEffect(() => {
-    document.title = 'Xanthelasma Removal Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

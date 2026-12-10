@@ -274,7 +274,6 @@ export default function FrecklesRemovalPage() {
   );
 
   useEffect(() => {
-    document.title = 'Freckles Removal Treatment in Nagercoil & Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

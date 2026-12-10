@@ -135,9 +135,9 @@ export default function ContactSection() {
               </div>
 
               {/* Email */}
-              <a href="mailto:info@jerushhospital.com" className="flex items-center gap-3 mb-8 group">
+              <a href="mailto:enquiry@jerushdentoface.com" className="flex items-center gap-3 mb-8 group">
                 <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm shrink-0 group-hover:bg-white/20 transition-colors">✉️</span>
-                <span className="text-sm font-semibold text-white/90 group-hover:text-white transition-colors">info@jerushhospital.com</span>
+                <span className="text-[13px] font-semibold text-white/90 group-hover:text-white transition-colors break-all">enquiry@jerushdentoface.com</span>
               </a>
 
               {/* Locations */}

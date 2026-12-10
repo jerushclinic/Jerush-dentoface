@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { galleryService, normalizeImageUrl } from '../../services/galleryService';
 
-const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const SMOOTH_EASE = [0.25, 0.88, 0.32, 1];
 
 // 3 Flagship Clinical Units mirroring /technologies (Dental, Cosmetic, Body Fat Reduction)
 // Uses the photo marked "Set as Home Cover" per unit in Admin -> Gallery -> Advanced Technologies,
@@ -115,10 +115,10 @@ export default function AdvancedTechnologiesSection() {
       <div className="max-w-[1440px] xl:max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
         {/* ─── 1. SECTION HEADER ─── */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-          transition={{ duration: 0.92, ease: SMOOTH_EASE }}
+          transition={{ duration: 1.1, ease: SMOOTH_EASE }}
           className="max-w-4xl mb-6 sm:mb-10 lg:mb-14"
         >
           <span className="text-xs font-bold tracking-widest text-brandBlue uppercase mb-3 block font-headline">
@@ -150,11 +150,11 @@ export default function AdvancedTechnologiesSection() {
             return (
               <motion.div
                 key={unit.id}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 'some', margin: '0px 0px -70px 0px' }}
-                transition={{ duration: 0.88, delay: idx * 0.13, ease: SMOOTH_EASE }}
-                whileHover={{ y: -8 }}
+                transition={{ duration: 1.15, delay: 0.2 + idx * 0.25, ease: SMOOTH_EASE }}
+                whileHover={{ y: -8, transition: { duration: 0.28, ease: 'easeOut' } }}
               >
                 <Link
                   to={unit.link}
@@ -232,10 +232,10 @@ export default function AdvancedTechnologiesSection() {
 
         {/* ─── 3. VIEW MORE AT BOTTOM ─── */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -60px 0px' }}
-          transition={{ duration: 0.82, delay: 0.24, ease: SMOOTH_EASE }}
+          transition={{ duration: 1.05, delay: 0.45, ease: SMOOTH_EASE }}
           className="mt-7 sm:mt-11 lg:mt-14 text-center"
         >
           <Link

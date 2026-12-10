@@ -6,6 +6,7 @@ import Footer from './layout/Footer.jsx';
 import BackToTop from './layout/BackToTop.jsx';
 import FloatingActions from './layout/FloatingActions.jsx';
 import AppRoutes from './routes/AppRoutes.jsx';
+import SeoManager from './components/common/SeoManager.jsx';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext.jsx';
 
 const AdminRoutes = lazy(() => import('./admin/routes/AdminRoutes.jsx'));
@@ -96,6 +97,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollToTop />
+        <SeoManager />
         <AppContent />
       </BrowserRouter>
     </MotionConfig>

@@ -325,7 +325,6 @@ export default function HardSplintsPage() {
   );
 
   useEffect(() => {
-    document.title = 'Hard Splints for TMJ & Teeth Grinding | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

@@ -278,7 +278,6 @@ export default function UnevenSkinTonePage() {
   );
 
   useEffect(() => {
-    document.title = 'Uneven Skin Tone Treatment in Nagercoil & Kanyakumari | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

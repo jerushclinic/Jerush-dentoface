@@ -233,7 +233,6 @@ export default function PediatricDentalCarePage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF
-    document.title = 'Pediatric Dental Care for Children | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

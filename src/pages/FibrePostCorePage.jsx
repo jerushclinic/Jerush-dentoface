@@ -291,7 +291,6 @@ export default function FibrePostCorePage() {
 
   // Set page meta title
   useEffect(() => {
-    document.title = 'Fibre Post & Core Restoration | Jerush Dentofacial & Cosmetic Laser Centre';
     window.scrollTo(0, 0);
   }, []);
 

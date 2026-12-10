@@ -360,7 +360,6 @@ export default function DentalImplantsPage() {
   );
 
   useEffect(() => {
-    document.title = 'Dental Implants in Chennai — Cost, Procedure & Specialists | Jerush Dentofacial';
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 

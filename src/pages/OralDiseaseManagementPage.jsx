@@ -334,7 +334,6 @@ export default function OralDiseaseManagementPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'Oral Disease Management | Oral Medicine Care | Jerush';
   }, []);
 
   const handleBookClick = () => {

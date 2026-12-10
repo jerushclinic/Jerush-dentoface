@@ -239,7 +239,6 @@ export default function BotoxTreatmentPage() {
   );
 
   useEffect(() => {
-    document.title = 'Botox Treatment in Nagercoil | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

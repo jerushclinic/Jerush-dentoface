@@ -365,7 +365,6 @@ export default function BoneGraftingPage() {
 
   // SEO metadata setup
   useEffect(() => {
-    document.title = 'Dental Bone Grafting for Bone Loss | Jerush';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(

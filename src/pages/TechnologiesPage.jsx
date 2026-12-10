@@ -141,7 +141,6 @@ export default function TechnologiesPage() {
   };
 
   useEffect(() => {
-    document.title = 'Advanced Technologies Gallery | Jerush Dentofacial';
   }, []);
 
   // Load live technology photos and auto-sync when tab regains focus or admin uploads photos

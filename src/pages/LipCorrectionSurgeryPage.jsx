@@ -248,7 +248,6 @@ export default function LipCorrectionSurgeryPage() {
   const { activeSection, scrollToSection } = useTreatmentScrollSpy(sectionIds);
 
   useEffect(() => {
-    document.title = 'Lip Correction Surgery & Lip Reshaping | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

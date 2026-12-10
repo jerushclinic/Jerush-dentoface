@@ -110,19 +110,26 @@ h1, h2,
   padding-right: 1rem;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 640px) {
+  .jerush-header .jerush-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1281px) {
   .jerush-header .jerush-container {
     max-width: 100%;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
   }
 }
 
 @media (min-width: 1536px) {
   .jerush-header .jerush-container {
     max-width: 1680px;
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 2.25rem;
+    padding-right: 2.25rem;
   }
 }
 
@@ -191,7 +198,7 @@ h1, h2,
   justify-content: center;
 }
 
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1281px) and (max-width: 1439px) {
   .jerush-topbar-contacts {
     gap: 1.15rem;
   }
@@ -230,46 +237,65 @@ h1, h2,
   color: #ffffff !important;
 }
 
+/* Remove topbar Book Appointment button on tablet/Nest Hub Max responsive views (< 1440px) */
+@media (max-width: 1439px) {
+  .jerush-topbar-cta {
+    display: none !important;
+  }
+}
+
+.jerush-mobile-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
 .jerush-mobile-top-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.7rem;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 38px;
+  padding: 0 14px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #1E97D4 0%, #1686bd 100%);
+  background: linear-gradient(135deg, #2853A4 0%, #198BC8 60%, #1E97D4 100%);
   color: #ffffff !important;
   font-family: var(--font-headline);
   font-weight: 700;
   font-size: 0.6875rem;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 2px 6px rgba(30, 151, 212, 0.25);
+  box-shadow: 0 4px 12px rgba(24, 122, 194, 0.32);
   transition: all var(--transition-fast);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   white-space: nowrap;
 }
 
 .jerush-mobile-top-cta:hover {
   background: linear-gradient(135deg, #38BDF8 0%, #1E97D4 100%);
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(30, 151, 212, 0.4);
+  box-shadow: 0 6px 14px rgba(30, 151, 212, 0.42);
   color: #ffffff !important;
 }
 
 #mobileLangSelectBtn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
-  font-size: 11px;
+  justify-content: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 13px;
+  font-size: 11.5px;
+  line-height: 1;
   font-family: var(--font-headline);
   font-weight: 700;
   color: #1e293b;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
   border-radius: 9999px;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -373,14 +399,20 @@ h1, h2,
   padding: 0 !important;
 }
 
-/* On non-hero pages: placeholder keeps natural header height in document flow */
+/* On non-hero pages: placeholder adapts dynamically when MarqueeNewsBar is active */
 .jerush-header-placeholder:not(.has-hero-banner) {
-  height: 92px;
+  height: var(--header-height, 92px);
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
   .jerush-header-placeholder:not(.has-hero-banner) {
-    height: 70px;
+    height: var(--header-height, 76px);
+  }
+}
+
+@media (max-width: 639px) {
+  .jerush-header-placeholder:not(.has-hero-banner) {
+    height: var(--header-height, 68px);
   }
 }
 
@@ -410,6 +442,11 @@ h1, h2,
   border: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
+}
+
+/* Subtle shadow on native white logo over transparent hero header */
+.jerush-header.hero-banner-header:not(.sticky-nav) .jerush-logo-img {
+  filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.35));
 }
 
 /* Nav Links on Transparent Hero Header: Pure White Text */
@@ -481,6 +518,64 @@ h1, h2,
   border-color: rgba(255, 255, 255, 0.75) !important;
 }
 
+/* ─── Light-Canvas Hero Variant (e.g. /about): Dark Navy Ink on Airy Transparent Header ─── */
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-logo-img {
+  filter: none;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-nav-link {
+  color: var(--color-primary) !important;
+  text-shadow: none !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-nav-link:hover,
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-nav-link.active-trigger,
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-mega-trigger.open > .jerush-nav-link {
+  color: var(--color-secondary) !important;
+  text-shadow: none !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-arrow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%232853A4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-nav-link:hover .jerush-arrow,
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-nav-link.active-trigger .jerush-arrow,
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) .jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%231E97D4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  transform: rotate(180deg);
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #langSelectBtn {
+  color: var(--color-primary) !important;
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(40, 83, 164, 0.22) !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #langSelectBtn .arrow-icon,
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #langSelectBtn span.text-slate-400 {
+  color: var(--color-primary) !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #langSelectBtn:hover {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(40, 83, 164, 0.45) !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #mobileLangSelectBtn {
+  color: var(--color-primary) !important;
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(40, 83, 164, 0.22) !important;
+  text-shadow: none !important;
+}
+
+.jerush-header.hero-banner-header.light-hero-header:not(.sticky-nav) #mobileLangSelectBtn .arrow-icon {
+  color: var(--color-primary) !important;
+}
+
 /* ─── Sticky Navbar on Scroll: Normal White Color Only ─── */
 .jerush-header.sticky-nav {
   position: fixed !important;
@@ -506,13 +601,13 @@ h1, h2,
 }
 
 .jerush-header.sticky-nav .jerush-arrow {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%230F172A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%232853A4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
 .jerush-header.sticky-nav .jerush-nav-link:hover .jerush-arrow,
 .jerush-header.sticky-nav .jerush-nav-link.active-trigger .jerush-arrow,
 .jerush-header.sticky-nav .jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%231E97D4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   transform: rotate(180deg);
 }
 
@@ -586,25 +681,30 @@ h1, h2,
   display: none;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1281px) {
+  .jerush-split-navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+
   .jerush-nav-wing {
     display: flex;
     align-items: center;
     height: 100%;
+    min-width: 0;
   }
 
   .jerush-nav-wing-left {
-    flex: 1 1 auto;
     justify-content: flex-end;
-    padding-right: 1.25rem;
+    padding-right: 0.75rem;
   }
 
   .jerush-nav-wing-right {
-    flex: 1 1 auto;
-    min-width: max-content;
     justify-content: flex-start;
-    padding-left: 1rem;
-    gap: 0.65rem;
+    padding-left: 0.75rem;
+    gap: 0.85rem;
   }
 
   .jerush-logo-center {
@@ -615,9 +715,17 @@ h1, h2,
     padding: 0 0.75rem;
     z-index: 10;
   }
+
+  .jerush-logo-center .jerush-logo-img {
+    max-height: 68px;
+  }
+
+  .jerush-header.sticky-nav .jerush-logo-center .jerush-logo-img {
+    max-height: 60px;
+  }
 }
 
-/* Centered & Prominently Larger Logo */
+/* Centered & Balanced Logo */
 .jerush-logo {
   flex-shrink: 0;
 }
@@ -629,7 +737,7 @@ h1, h2,
 }
 
 .jerush-logo-img {
-  max-height: 84px;
+  max-height: 68px;
   width: auto;
   display: block;
   filter: drop-shadow(0 2px 10px rgba(14, 39, 82, 0.06));
@@ -637,22 +745,22 @@ h1, h2,
 }
 
 .jerush-header.sticky-nav .jerush-logo-img {
-  max-height: 76px;
+  max-height: 62px;
 }
 
 @media (min-width: 1536px) {
   .jerush-nav-wing-left {
-    padding-right: 2rem;
+    padding-right: 1.5rem;
   }
   .jerush-nav-wing-right {
-    padding-left: 2rem;
-    gap: 1.5rem;
+    padding-left: 1.5rem;
+    gap: 1.25rem;
   }
   .jerush-logo-center .jerush-logo-img {
-    max-height: 90px;
+    max-height: 74px;
   }
   .jerush-header.sticky-nav .jerush-logo-center .jerush-logo-img {
-    max-height: 80px;
+    max-height: 66px;
   }
 }
 
@@ -678,27 +786,27 @@ h1, h2,
   gap: 0.75rem;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1281px) {
   .jerush-nav-list {
-    gap: 0.65rem;
+    gap: 0.8rem;
   }
 }
 
 @media (min-width: 1440px) {
   .jerush-nav-list {
-    gap: 0.95rem;
+    gap: 1.05rem;
   }
 }
 
 @media (min-width: 1536px) {
   .jerush-nav-list {
-    gap: 1.5rem;
+    gap: 1.35rem;
   }
 }
 
 @media (min-width: 1720px) {
   .jerush-nav-list {
-    gap: 1.85rem;
+    gap: 1.75rem;
   }
 }
 
@@ -755,7 +863,7 @@ h1, h2,
   display: inline-block;
   width: 8px;
   height: 5px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%230F172A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%232853A4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
   transition: transform var(--transition-fast);
@@ -765,7 +873,7 @@ h1, h2,
 .jerush-nav-link.active-trigger .jerush-arrow,
 .jerush-mega-trigger.open > .jerush-nav-link .jerush-arrow {
   transform: rotate(180deg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%231E97D4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .dropdown-simple {
@@ -1178,9 +1286,32 @@ h1, h2,
   display: none !important;
 }
 
-/* When scrolled sticky, show the Book Appointment CTA in the navbar since topbar has scrolled off */
+/* When scrolled sticky on wide desktops (>= 1600px), show the Book Appointment CTA cleanly inside symmetrical 1fr right wing */
 .jerush-header.sticky-nav .jerush-nav-wing-right .jerush-cta-btn-premium {
   display: inline-flex !important;
+}
+
+@media (max-width: 1599px) {
+  .jerush-header .jerush-nav-wing-right .jerush-cta-btn-premium {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1600px) and (max-width: 1720px) {
+  .jerush-cta-btn-premium .cta-icon-wrapper {
+    padding: 0.5rem 0.65rem;
+  }
+  .jerush-cta-btn-premium .cta-text-wrapper {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* On tablet view (640px–1280px including Nest Hub Max), hide the top Book Appt button */
+@media (min-width: 640px) and (max-width: 1280px) {
+  .jerush-mobile-top-cta {
+    display: none !important;
+  }
 }
 
 .jerush-sticky-subnav {
@@ -1224,26 +1355,35 @@ html.nav-hidden .jerush-sticky-subnav,
 .jerush-hamburger {
   display: none;
   flex-direction: column;
-  justify-content: space-between;
-  width: 24px;
-  height: 18px;
-  background: none;
-  border: none;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
   cursor: pointer;
   padding: 0;
+  flex-shrink: 0;
   z-index: 1010;
+  transition: all var(--transition-fast);
+}
+
+.jerush-hamburger:active {
+  transform: scale(0.94);
 }
 
 .jerush-bar {
-  width: 100%;
+  width: 17px;
   height: 2px;
   background-color: var(--color-primary);
-  border-radius: 2px;
+  border-radius: 9999px;
   transition: all var(--transition-fast);
 }
 
 .jerush-hamburger[aria-expanded="true"] .jerush-bar:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
+  transform: translateY(6px) rotate(45deg);
 }
 
 .jerush-hamburger[aria-expanded="true"] .jerush-bar:nth-child(2) {
@@ -1251,7 +1391,7 @@ html.nav-hidden .jerush-sticky-subnav,
 }
 
 .jerush-hamburger[aria-expanded="true"] .jerush-bar:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 /* ==========================================================================
@@ -1303,6 +1443,12 @@ html.nav-hidden .jerush-sticky-subnav,
   }
 }
 
+@media (min-width: 1024px) {
+  .jerush-mobile-drawer {
+    width: 420px;
+  }
+}
+
 .jerush-mobile-drawer.active {
   right: 0;
   visibility: visible;
@@ -1314,8 +1460,8 @@ body.jerush-mobile-nav-open {
   overflow: hidden !important;
 }
 
-body.jerush-mobile-nav-open .fixed.bottom-\[140px\],
-body.jerush-mobile-nav-open .fixed.bottom-20,
+body.jerush-mobile-nav-open .jerush-floating-actions,
+body.jerush-mobile-nav-open .jerush-back-to-top,
 body.jerush-mobile-nav-open .jerush-mobile-bottombar {
   display: none !important;
   opacity: 0 !important;
@@ -1520,7 +1666,7 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
    6. Media Queries (Responsive Breakpoints)
    ========================================================================== */
 
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
   .jerush-topbar {
     display: none;
   }
@@ -1539,64 +1685,101 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
   }
 
   .jerush-navbar {
-    height: 80px;
+    height: 76px;
   }
 
   .jerush-logo-img {
-    max-height: 64px;
+    max-height: 52px;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
+  .jerush-mobile-right-actions {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 639px) {
+  .jerush-header .jerush-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
   .jerush-navbar {
-    height: 70px;
+    height: 68px;
   }
 
-  .jerush-logo-img {
-    max-height: 44px;
-  }
-}
-
-@media (max-width: 420px) {
-  .jerush-logo-img {
-    max-height: 38px;
-  }
-
-  .jerush-mobile-top-cta {
-    padding: 0.28rem 0.55rem;
-    font-size: 0.65rem;
-    gap: 0.25rem;
-  }
-
-  .jerush-mobile-top-cta svg {
-    width: 11px;
-    height: 11px;
-  }
-
-  #mobileLangSelectBtn {
-    padding: 3px 7px;
-    font-size: 10px;
-    gap: 2px;
-  }
-}
-
-@media (max-width: 360px) {
   .jerush-logo-img {
     max-height: 40px;
   }
 
-  .jerush-mobile-top-cta {
-    padding: 0.22rem 0.45rem;
-    font-size: 0.6rem;
+  .jerush-mobile-right-actions {
+    gap: 13px;
   }
 
-  .jerush-mobile-top-cta span {
-    font-size: 0.6rem;
+  .jerush-mobile-top-cta {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .jerush-mobile-top-cta svg {
+    width: 16px;
+    height: 16px;
   }
 
   #mobileLangSelectBtn {
-    padding: 2px 5px;
-    font-size: 9.5px;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .jerush-hamburger {
+    width: 36px;
+    height: 36px;
+  }
+
+  .jerush-bar {
+    width: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .jerush-mobile-right-actions {
+    gap: 11px;
+  }
+
+  .jerush-logo-img {
+    max-height: 37px;
+  }
+}
+
+@media (max-width: 350px) {
+  .jerush-header .jerush-container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .jerush-logo-img {
+    max-height: 34px;
+  }
+
+  .jerush-mobile-right-actions {
+    gap: 9px;
+  }
+
+  .jerush-mobile-top-cta,
+  .jerush-hamburger {
+    width: 34px;
+    height: 34px;
+  }
+
+  #mobileLangSelectBtn {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 10.5px;
   }
 }
 
@@ -1740,57 +1923,52 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
   transform: translateX(0);
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
   .jerush-megamenu-quicklinks {
     display: none;
   }
 }
 
 /* ==========================================================================
-   8. Curved Mobile Bottom Navigation Bar
+   8. Floating Native-App Mobile Bottom Navigation Dock
    ========================================================================== */
 .jerush-mobile-bottombar {
   position: fixed !important;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-top: none !important;
+  left: 10px;
+  right: 10px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  pointer-events: none;
 }
 
-.jerush-mobile-bottombar a span {
-  font-size: 10px !important;
-  letter-spacing: normal !important;
-  text-transform: none !important;
+.jerush-mobile-bottombar > div {
+  pointer-events: auto;
+}
+
+.jerush-mobile-bottombar a {
+  text-decoration: none;
+  border: none !important;
+  outline: none !important;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jerush-mobile-bottombar a > span:last-child {
+  font-size: 9.5px;
+  letter-spacing: 0.01em;
   line-height: 1.1;
   text-align: center;
   display: block;
-  max-width: 84px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  word-break: keep-all;
-}
-
-.jerush-mobile-bottombar::before {
-  content: '';
-  position: absolute;
-  top: -15px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  background: inherit;
-  pointer-events: none;
-  border-radius: 20px 20px 0 0;
-  background-color: rgba(2, 6, 23, 0.95);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
 }
 
 /* ==========================================================================
-   9. Transparent Mobile Header (Apollo-Style Overlay)
-   Only active on mobile (max-width: 1279px). Desktop is untouched.
+   9. Transparent Mobile & Tablet Header (Active up to 1280px including Nest Hub Max)
    ========================================================================== */
-@media (min-width: 1280px) {
+@media (min-width: 1281px) {
   .jerush-hamburger {
     display: none !important;
   }
@@ -1804,7 +1982,7 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
   }
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
 
   :root {
     --topbar-height: 0px;
@@ -1834,13 +2012,20 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
       box-shadow 0.3s ease;
   }
 
-  /* White logo for visibility on dark hero video */
-  .jerush-header:not(.mobile-scrolled) .jerush-logo-img {
-    filter: brightness(0) invert(1);
+  /* Subtle shadow behind native white metallic logo on dark hero video */
+  .jerush-header.hero-banner-header:not(.mobile-scrolled) .jerush-logo-img {
+    filter: drop-shadow(0 2px 8px rgba(2, 6, 23, 0.35));
   }
 
-  /* White hamburger bars on transparent header */
-  .jerush-header:not(.mobile-scrolled) .jerush-bar {
+  /* Translucent frosted circular hamburger & white bars on transparent hero header */
+  .jerush-header.hero-banner-header:not(.mobile-scrolled) .jerush-hamburger {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .jerush-header.hero-banner-header:not(.mobile-scrolled) .jerush-bar {
     background-color: var(--color-white);
   }
 
@@ -1849,6 +2034,23 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
     color: var(--color-white);
     background-color: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Light-hero mobile/tablet transparent controls (/about, /about/milestones-legacy) */
+  .jerush-header.hero-banner-header.light-hero-header:not(.mobile-scrolled) .jerush-hamburger {
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    border-color: rgba(40, 83, 164, 0.25) !important;
+    box-shadow: 0 2px 8px rgba(40, 83, 164, 0.08);
+  }
+
+  .jerush-header.hero-banner-header.light-hero-header:not(.mobile-scrolled) .jerush-bar {
+    background-color: var(--color-primary) !important;
+  }
+
+  .jerush-header.hero-banner-header.light-hero-header:not(.mobile-scrolled) .jerush-lang-selector button {
+    color: var(--color-primary) !important;
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    border-color: rgba(40, 83, 164, 0.25) !important;
   }
 
   /* ---- Scrolled past hero: white solid bg ---- */
@@ -1862,6 +2064,14 @@ body.jerush-mobile-nav-open .jerush-mobile-bottombar {
 
   .jerush-header.mobile-scrolled .jerush-logo-img {
     filter: none;
+  }
+
+  .jerush-header.mobile-scrolled .jerush-hamburger,
+  .jerush-header.non-home-header .jerush-hamburger {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .jerush-header.mobile-scrolled .jerush-bar {
@@ -2060,7 +2270,7 @@ body {
   margin-bottom: 0 !important;
 }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1280px) {
   #medical-tourism-hero {
     height: 100vh !important;
     height: 100dvh !important;
@@ -2071,7 +2281,7 @@ body {
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1281px) {
   #jerush-hero,
   #medical-tourism-hero {
     height: calc(100vh - var(--topbar-height, 44px)) !important;
@@ -4136,7 +4346,7 @@ span.wpcf7-not-valid-tip {
 
 
 /* Custom mobile header and hero styling for non-home routes */
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
 
   /* Prevent header overlap on tablet/mobile size by pushing contact-hero content down */
   .jerush-contact-hero {

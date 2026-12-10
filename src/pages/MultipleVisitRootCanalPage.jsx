@@ -265,18 +265,6 @@ export default function MultipleVisitRootCanalPage() {
   return (
     <div className="min-h-screen bg-white font-body selection:bg-brandSky/20 selection:text-brandBlue">
 
-      {/* ─── SEO Metadata & Schema ─── */}
-      <title>Multiple-Visit Root Canal Treatment | Jerush</title>
-      <meta
-        name="description"
-        content="Learn about multiple-visit root canal treatment, including canal disinfection, medication between appointments, temporary fillings and final tooth restoration at Jerush."
-      />
-      <meta
-        name="keywords"
-        content="Multiple-visit root canal treatment, Multiple appointment root canal, staged root canal treatment, infected tooth treatment, root canal medication, endodontic treatment, Chennai, Trichy, Kanyakumari, Nagercoil, Tamil Nadu"
-      />
-      <link rel="canonical" href="https://jerushdentofacial.com/dental-care/endodontic-care/multiple-visit-root-canal-treatment" />
-
       {/* Structured Schema: FAQPage */}
       <script type="application/ld+json">
         {JSON.stringify({

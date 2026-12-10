@@ -7,6 +7,7 @@ import {
   CheckCircle2, Award, Eye, X, Star, RefreshCw, AlertCircle, Share2, Check
 } from 'lucide-react';
 import { galleryService, normalizeImageUrl, toEventSlug } from '../services/galleryService';
+import { applySeoMetadata } from '../components/common/SeoManager';
 
 // Organic Constellation Slot Geometry around Hero (populated strictly from live uploaded albums)
 const HERO_CARD_SLOTS = [
@@ -257,14 +258,25 @@ export default function EventsPage() {
       });
   }, []);
 
-  // Update browser tab title dynamically when opening/closing an event album
+  // Update browser tab title & meta description dynamically when opening/closing an event album
   useEffect(() => {
     if (selectedEvent?.title) {
-      document.title = `${selectedEvent.title} | Jerush Dentofacial`;
+      applySeoMetadata({
+        title: `${selectedEvent.title} | Event Album | Jerush`,
+        description:
+          selectedEvent.description ||
+          `View celebration highlights and event photography from ${selectedEvent.title} at Jerush Dentofacial.`,
+        canonicalPath: `/events/${toEventSlug(selectedEvent)}`
+      });
     } else {
-      document.title = 'Event Albums & Celebrations | Jerush Dentofacial';
+      applySeoMetadata({
+        title: 'Events & Celebration Albums | Jerush',
+        description:
+          'Browse photo galleries from Jerush inaugurations, clinical milestones, community outreach events, and annual team celebrations.',
+        canonicalPath: '/events'
+      });
     }
-  }, [selectedEvent?.title]);
+  }, [selectedEvent?.title, selectedEvent?.description, selectedEvent?.id]);
 
   const fetchSelectedEventDetails = (eventId) => {
     setAlbumLoadError('');
@@ -539,7 +551,7 @@ export default function EventsPage() {
       {/* ─── 1. GRAND CELEBRATION EXHIBITION PAVILION & SHOWCASE FAN HERO ─── */}
       {/* ─── 1A. GRAND CELEBRATION EXHIBITION PAVILION HERO (ALL EVENTS VIEW) ─── */}
       {!selectedEvent && !isResolvingRouteEvent && (
-        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white min-h-0 md:min-h-[100dvh] flex flex-col justify-between pt-24 pb-12 sm:pt-28 sm:pb-14 md:pt-32 md:pb-10 select-none">
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-[#0A1F3D] via-[#153F73] to-[#1E5494] text-white min-h-0 md:min-h-[100dvh] flex flex-col justify-between pt-[104px] pb-14 sm:pt-32 sm:pb-16 md:pt-32 md:pb-10 select-none">
 
           {/* Ambient atmospheric sunburst, subtle blurred cover tint (mobile), & celebratory flares */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -565,20 +577,20 @@ export default function EventsPage() {
           </div>
 
           {/* ══════════════════════════════════════════════════════════════════
-              SUBTLE ARCHITECTURAL BACKDROP WATERMARK (Mobile)
+              SUBTLE ARCHITECTURAL BACKDROP WATERMARK (Mobile — fluid vw prevents clipping)
               ══════════════════════════════════════════════════════════════════ */}
-          <div className="md:hidden flex absolute top-20 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-3">
-            <span className="font-headline font-black text-[34px] sm:text-[54px] uppercase tracking-[0.14em] text-white/10 leading-none whitespace-nowrap text-center">
+          <div className="md:hidden flex absolute top-[72px] sm:top-[82px] inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-4">
+            <span className="font-headline font-black text-[clamp(15px,5.8vw,42px)] uppercase tracking-[0.07em] text-white/15 leading-none whitespace-nowrap text-center max-w-full">
               JERUSH CELEBRATIONS
             </span>
           </div>
 
           {/* ══════════════════════════════════════════════════════════════════
               GIANT ARCHITECTURAL BACKDROP TYPOGRAPHY: "JERUSH CELEBRATIONS"
-              (Desktop & tablet only so mobile hero stays clean and compact)
+              (Desktop & tablet — fluid vw ensures full text stays visible across all widths)
               ══════════════════════════════════════════════════════════════════ */}
-          <div className="hidden md:flex absolute md:top-28 lg:top-32 xl:top-36 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-4">
-            <span className="font-headline font-black md:text-7xl lg:text-[88px] xl:text-[115px] 2xl:text-[145px] uppercase tracking-wider text-white/20 leading-none drop-shadow-sm whitespace-nowrap text-center">
+          <div className="hidden md:flex absolute md:top-28 lg:top-32 xl:top-36 inset-x-0 justify-center pointer-events-none select-none z-0 overflow-hidden px-6">
+            <span className="font-headline font-black text-[clamp(48px,6.8vw,142px)] uppercase tracking-wider text-white/20 leading-none drop-shadow-sm whitespace-nowrap text-center">
               JERUSH CELEBRATIONS
             </span>
           </div>
@@ -735,7 +747,7 @@ export default function EventsPage() {
 
             {/* ── MOBILE LIVE FANNED ALBUM PHOTO SHOWCASE (tappable, clean unobstructed photos) ── */}
             {!loadingEvents && mobileHeroFanCards.length > 0 && (
-              <div className="md:hidden relative w-full max-w-[440px] h-[156px] sm:h-[184px] mx-auto mt-7 mb-1 flex items-center justify-center">
+              <div className="md:hidden relative w-full max-w-[440px] h-[152px] sm:h-[184px] mx-auto mt-5 mb-1 flex items-center justify-center">
                 {/* Soft radial glow beneath the fanned album stack */}
                 <div
                   className="absolute inset-x-10 bottom-1 h-20 rounded-full pointer-events-none"

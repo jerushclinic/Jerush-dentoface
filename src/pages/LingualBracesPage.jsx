@@ -372,7 +372,6 @@ export default function LingualBracesPage() {
 
   useEffect(() => {
     // Canonical SEO Setup from PDF Page 6
-    document.title = 'Lingual Braces Treatment for Discreet Teeth Straightening | Jerush';
 
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {

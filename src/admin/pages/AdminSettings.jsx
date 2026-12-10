@@ -26,15 +26,15 @@ export default function AdminSettings() {
   ]);
 
   const [contact, setContact] = useState({
-    email: 'info@jerushdentoface.com',
+    email: 'enquiry@jerushdentoface.com',
     mainPhone: '+91 94891 60055',
     workingHours: '9:00 AM - 8:30 PM',
     workingDays: 'Monday - Saturday'
   });
 
   const [seo, setSeo] = useState({
-    siteTitle: 'Jerush | South India\'s Leading Dental and Cosmetic Care',
-    metaDescription: 'Jerush Dentoface is a premier dental and cosmetic centre in Tamil Nadu with 22+ years of experience in implants, aligners, laser therapies, and facial aesthetics.',
+    siteTitle: 'Jerush | Dental, Facial & Cosmetic Laser Centre',
+    metaDescription: 'Jerush Dentofacial & Cosmetic Laser Centre provides specialist dental implants, Jerushaligne clear aligners, laser dermatology, hair restoration, and facial aesthetics across Thuckalay, Chennai, Trichy & UAE.',
     ogImage: ''
   });
 

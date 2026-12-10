@@ -85,7 +85,7 @@ export default function DrPrabinPage() {
                 DR. A. PRABIN
               </h2>
               <p className="text-brandBlue font-semibold text-xs sm:text-sm font-headline tracking-wide uppercase mt-1">
-                BDS, MBA (Healthcare Management)
+                MBA
               </p>
               <p className="text-slate-800 font-bold font-headline text-base mt-2">
                 Chief Executive Officer | Healthcare Operations Director

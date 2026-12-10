@@ -542,7 +542,6 @@ export default function MedicalTourismPage() {
 
   // SEO Page Title and Meta updates
   useEffect(() => {
-    document.title = 'Medical Tourism in India | International Patient Care | Jerush Centre';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(

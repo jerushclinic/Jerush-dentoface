@@ -30,7 +30,7 @@ function CurvedUnderline({ className = "", delay = 0.2, id = "curve" }) {
           initial={{ pathLength: 0, opacity: 0 }}
           whileInView={{ pathLength: 1, opacity: 1 }}
           viewport={{ once: true, margin: "-20px" }}
-          transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.2, delay, ease: [0.25, 0.88, 0.32, 1] }}
         />
         <motion.circle
           cx="156"
@@ -40,7 +40,7 @@ function CurvedUnderline({ className = "", delay = 0.2, id = "curve" }) {
           initial={{ scale: 0, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           viewport={{ once: true, margin: "-20px" }}
-          transition={{ duration: 0.25, delay: delay + 0.75, ease: "backOut" }}
+          transition={{ duration: 0.35, delay: delay + 0.95, ease: "backOut" }}
         />
       </svg>
     </div>
@@ -76,10 +76,10 @@ export default function ChairmansDesk() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 space-y-10 sm:space-y-14 lg:space-y-20">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.1, ease: [0.25, 0.88, 0.32, 1] }}
           className="max-w-3xl mx-auto text-center"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brandBlue/5 border border-brandBlue/10 mb-4">
@@ -106,10 +106,10 @@ export default function ChairmansDesk() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-center">
           {/* Left: Image Column */}
           <motion.div
-            initial={{ opacity: 0, x: -18, scale: 0.988 }}
+            initial={{ opacity: 0, x: -20, scale: 0.988 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.2, delay: 0.1, ease: [0.25, 0.88, 0.32, 1] }}
             className="lg:col-span-5 relative flex justify-center"
           >
             <div
@@ -135,10 +135,10 @@ export default function ChairmansDesk() {
 
           {/* Right: Content Column */}
           <motion.div
-            initial={{ opacity: 0, x: 18 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-            transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.2, delay: 0.32, ease: [0.25, 0.88, 0.32, 1] }}
             className="lg:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6"
           >
             <div className="space-y-1">
@@ -215,10 +215,10 @@ export default function ChairmansDesk() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-center pt-2 sm:pt-6 lg:pt-8">
           {/* Left: Content Column (Desktop order 1, Mobile order 2) */}
           <motion.div
-            initial={{ opacity: 0, x: -18 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-            transition={{ duration: 1.0, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.2, delay: 0.32, ease: [0.25, 0.88, 0.32, 1] }}
             className="lg:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6 order-2 lg:order-1"
           >
             <div className="space-y-1">
@@ -262,10 +262,10 @@ export default function ChairmansDesk() {
 
           {/* Right: Image Column (Desktop order 2, Mobile order 1) */}
           <motion.div
-            initial={{ opacity: 0, x: 18, scale: 0.988 }}
+            initial={{ opacity: 0, x: 20, scale: 0.988 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -85px 0px' }}
-            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.2, delay: 0.1, ease: [0.25, 0.88, 0.32, 1] }}
             className="lg:col-span-5 relative flex justify-center order-1 lg:order-2"
           >
             <div className="absolute -inset-4 bg-gradient-to-tr from-brandBlue/10 to-brandSky/10 rounded-3xl blur-2xl opacity-75 pointer-events-none"></div>

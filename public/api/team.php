@@ -1,16 +1,6 @@
 <?php
 require_once 'db.php';
 
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Admin-Token');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
-
 $db = getDB();
 
 try {
@@ -85,6 +75,7 @@ try {
         echo json_encode(['error' => 'Method not allowed']);
     }
 } catch (Exception $e) {
+    error_log("Team API error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage()]);
+    echo json_encode(['error' => 'Team operation failed.']);
 }
