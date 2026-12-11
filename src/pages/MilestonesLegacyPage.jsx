@@ -1451,7 +1451,8 @@ export default function MilestonesLegacyPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-[120] bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6"
+            style={{ backgroundColor: 'rgba(6, 13, 28, 0.94)' }}
+            className="fixed inset-0 z-[10050] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6"
           >
             {/* Header Bar */}
             <div
@@ -1459,11 +1460,11 @@ export default function MilestonesLegacyPage() {
               className="w-full max-w-5xl flex items-center justify-between gap-4 mb-4 text-white"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#0C5BC6] to-[#2BB0F4] text-xs font-headline font-extrabold shrink-0">
+                <span className="px-3.5 py-1 rounded-full bg-gradient-to-r from-[#0C5BC6] to-[#2BB0F4] text-xs font-headline font-extrabold shrink-0 shadow-sm">
                   {activeMilestone.year}
                 </span>
                 <div className="min-w-0">
-                  <h4 className="font-headline font-bold text-base sm:text-lg truncate">
+                  <h4 className="font-headline font-bold text-base sm:text-lg text-white truncate">
                     {activeMilestone.title}
                   </h4>
                   <p className="text-xs text-slate-300 truncate">
@@ -1476,7 +1477,7 @@ export default function MilestonesLegacyPage() {
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 aria-label="Close photo lightbox"
-                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-md"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1494,7 +1495,7 @@ export default function MilestonesLegacyPage() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.28, ease: SMOOTH_EASE }}
-                className="max-h-[68vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+                className="max-h-[64vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/10"
               />
               {milestonePhotos.length > 1 && (
                 <>

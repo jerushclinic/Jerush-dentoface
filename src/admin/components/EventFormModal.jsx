@@ -519,46 +519,79 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
   const inputCls = "w-full px-4 py-2.5 bg-white/40 dark:bg-slate-900/35 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-brandSky dark:focus:border-brandSky focus:bg-white/80 dark:focus:bg-slate-900/75 focus:ring-2 focus:ring-brandSky/15 transition-all shadow-sm";
   const labelCls = "text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block";
 
+  const modalSubHeader = event ? (
+    <div className="flex items-center gap-2 -mb-px">
+      <button
+        type="button"
+        onClick={() => setActiveSubTab('details')}
+        className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+          activeSubTab === 'details'
+            ? 'border-brandSky text-brandSky'
+            : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+        }`}
+      >
+        Album Details
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveSubTab('photos')}
+        className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+          activeSubTab === 'photos'
+            ? 'border-brandSky text-brandSky'
+            : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+        }`}
+      >
+        Album Photos ({displayedExistingCount + newPhotos.length})
+      </button>
+    </div>
+  ) : null;
+
+  const modalFooter = !loading ? (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="text-[11px] font-medium text-slate-400 dark:text-slate-400">
+        {displayedExistingCount > 0 && (
+          <span>{displayedExistingCount} saved photo{displayedExistingCount === 1 ? '' : 's'}</span>
+        )}
+        {newPhotos.length > 0 && (
+          <span className="text-brandSky font-bold">
+            {displayedExistingCount > 0 ? ' • ' : ''}
+            {newPhotos.length} queued to upload
+          </span>
+        )}
+      </div>
+      <div className="flex items-center gap-3 ml-auto">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors uppercase tracking-wider cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="event-album-form"
+          className="px-5 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-xl font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+        >
+          {newPhotos.length > 0 ? `Save & Upload (${newPhotos.length})` : 'Save Album'}
+        </button>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <FormModal
       open={open}
       onClose={onClose}
       title={event ? 'Edit Event Album' : 'Create Event Album'}
       subtitle="Configure event details, cover image, and upload photos from any folder or URL"
-      maxWidth="max-w-2xl"
+      subHeader={modalSubHeader}
+      footer={modalFooter}
+      maxWidth="max-w-3xl"
     >
       {errorMsg && (
         <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-300 text-xs font-medium flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {/* Sub tabs for multi-part management */}
-      {event && (
-        <div className="flex border-b border-slate-100 dark:border-slate-800/80 mb-6">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('details')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-              activeSubTab === 'details'
-                ? 'border-brandSky text-brandSky'
-                : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-            }`}
-          >
-            Album Details
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('photos')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-              activeSubTab === 'photos'
-                ? 'border-brandSky text-brandSky'
-                : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-            }`}
-          >
-            Album Photos ({displayedExistingCount + newPhotos.length})
-          </button>
         </div>
       )}
 
@@ -571,7 +604,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
           <span className="text-[11px] text-slate-400">Please do not close this window</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6 text-left">
+        <form id="event-album-form" onSubmit={handleSubmit} className="space-y-6 text-left">
 
           {/* Sub Tab: DETAILS */}
           {activeSubTab === 'details' && (
@@ -825,7 +858,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
                                 type="button"
                                 disabled={deletingBulk}
                                 onClick={handleBulkDeleteExisting}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-red-500 hover:bg-red-600 uppercase tracking-wider cursor-pointer px-2.5 py-1 rounded-lg shadow-xs disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-red-500 hover:bg-red-600 uppercase tracking-wider cursor-pointer px-2.5 py-1 rounded-lg shadow-sm disabled:opacity-50"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 {deletingBulk ? 'Deleting...' : `Delete (${selectedPhotoIds.length})`}
@@ -880,24 +913,6 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
               </div>
             </div>
           )}
-
-          {/* Form Actions */}
-          <div className="flex justify-end gap-3 pt-5 border-t border-slate-100 dark:border-slate-800/80">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors uppercase tracking-wider cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2.5 bg-gradient-to-r from-brandBlue to-brandSky text-white rounded-xl font-headline font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
-            >
-              {newPhotos.length > 0 ? `Save & Upload (${newPhotos.length})` : 'Save Album'}
-            </button>
-          </div>
-
         </form>
       )}
     </FormModal>
