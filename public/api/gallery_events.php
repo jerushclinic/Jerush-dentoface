@@ -550,6 +550,31 @@ if ($scope === 'technologies') {
                 }
             }
 
+            // WAF-safe single technology photo delete
+            if ($action === 'delete') {
+                $targetId = isset($_GET['id']) ? intval($_GET['id']) : (isset($input['id']) ? intval($input['id']) : 0);
+                if ($targetId <= 0) {
+                    sendJson(["message" => "Photo ID is required."], 400);
+                }
+                try {
+                    $selStmt = $db->prepare("SELECT `image_url` FROM `technology_gallery` WHERE `id` = ?");
+                    $selStmt->execute([$targetId]);
+                    $oldUrl = $selStmt->fetchColumn();
+
+                    $stmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `id` = ?");
+                    $stmt->execute([$targetId]);
+
+                    if (!empty($oldUrl)) {
+                        cleanupOrphanUploadFile($db, $oldUrl);
+                    }
+
+                    logActivity("Technology photo deleted", "Deleted technology photo ID " . $targetId, "gallery");
+                    sendJson(["success" => true, "id" => $targetId]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to delete technology photo: " . $e->getMessage()], 500);
+                }
+            }
+
             // Upload one or multiple technology images (multipart files OR JSON URLs/base64)
             $unit = $normalizeTechUnit($input['unit'] ?? ($input['category'] ?? 'dental-unit'));
             $defaultCaption = isset($input['caption']) ? trim((string)$input['caption']) : '';
@@ -714,6 +739,31 @@ if ($scope === 'technologies') {
                     sendJson(["success" => true, "cleared" => count($urls)]);
                 } catch (Exception $e) {
                     sendJson(["message" => "Failed to clear technology photos: " . $e->getMessage()], 500);
+                }
+            }
+
+            // WAF-safe single technology photo delete
+            if ($action === 'delete') {
+                $targetId = isset($_GET['id']) ? intval($_GET['id']) : (isset($input['id']) ? intval($input['id']) : 0);
+                if ($targetId <= 0) {
+                    sendJson(["message" => "Photo ID is required."], 400);
+                }
+                try {
+                    $selStmt = $db->prepare("SELECT `image_url` FROM `technology_gallery` WHERE `id` = ?");
+                    $selStmt->execute([$targetId]);
+                    $oldUrl = $selStmt->fetchColumn();
+
+                    $stmt = $db->prepare("DELETE FROM `technology_gallery` WHERE `id` = ?");
+                    $stmt->execute([$targetId]);
+
+                    if (!empty($oldUrl)) {
+                        cleanupOrphanUploadFile($db, $oldUrl);
+                    }
+
+                    logActivity("Technology photo deleted", "Deleted technology photo ID " . $targetId, "gallery");
+                    sendJson(["success" => true, "id" => $targetId]);
+                } catch (Exception $e) {
+                    sendJson(["message" => "Failed to delete technology photo: " . $e->getMessage()], 500);
                 }
             }
 
@@ -1136,7 +1186,10 @@ switch ($method) {
                     : strtolower(trim((string)($current['status'] ?? 'published')));
                 $status = ($rawStatus === 'draft') ? 'draft' : 'published';
 
-                if (array_key_exists('cover_image', $input)) {
+                $uploadedCover = extractUploadedFilesList(['cover_image', 'cover']);
+                if (!empty($uploadedCover)) {
+                    $coverUrl = saveUploadedFile($uploadedCover[0], 'event_cover', 'events');
+                } elseif (array_key_exists('cover_image', $input)) {
                     $rawCover = trim((string)$input['cover_image']);
                     $coverUrl = !empty($rawCover) ? saveBase64Image($rawCover, 'event_cover', 'events') : '';
                 } elseif (array_key_exists('coverImage', $input)) {
@@ -1209,6 +1262,77 @@ switch ($method) {
                     $db->rollBack();
                 }
                 sendJson(["message" => "Failed to clear album photos: " . $e->getMessage()], 500);
+            }
+        } elseif ($action === 'delete_photo') {
+            $photoId = isset($_GET['photo_id']) ? intval($_GET['photo_id']) : (isset($input['photo_id']) ? intval($input['photo_id']) : 0);
+            if ($photoId <= 0) {
+                sendJson(["message" => "Photo ID is required."], 400);
+            }
+
+            try {
+                $selStmt = $db->prepare("SELECT `image_url`, `event_id` FROM `gallery_event_photos` WHERE `id` = ?");
+                $selStmt->execute([$photoId]);
+                $photoRow = $selStmt->fetch();
+
+                $stmt = $db->prepare("DELETE FROM `gallery_event_photos` WHERE `id` = ?");
+                $stmt->execute([$photoId]);
+
+                if ($photoRow && !empty($photoRow['image_url'])) {
+                    cleanupOrphanUploadFile($db, $photoRow['image_url']);
+                }
+
+                $remainingCount = null;
+                if ($photoRow && !empty($photoRow['event_id'])) {
+                    $cStmt = $db->prepare("SELECT COUNT(*) FROM `gallery_event_photos` WHERE `event_id` = ?");
+                    $cStmt->execute([intval($photoRow['event_id'])]);
+                    $remainingCount = intval($cStmt->fetchColumn());
+                }
+
+                logActivity("Deleted event photo", "Deleted photo ID " . $photoId, "gallery");
+                sendJson([
+                    "success" => true,
+                    "deleted_id" => $photoId,
+                    "photo_count" => $remainingCount
+                ]);
+            } catch (Exception $e) {
+                sendJson(["message" => "Failed to delete photo: " . $e->getMessage()], 500);
+            }
+        } elseif ($action === 'delete_event') {
+            $id = isset($_GET['id']) ? intval($_GET['id']) : (isset($input['id']) ? intval($input['id']) : 0);
+            if ($id <= 0) {
+                sendJson(["message" => "Event ID is required."], 400);
+            }
+            try {
+                $db->beginTransaction();
+
+                $stmt = $db->prepare("SELECT `title`, `cover_image` FROM `gallery_events` WHERE `id` = ?");
+                $stmt->execute([$id]);
+                $evRow = $stmt->fetch();
+                $title = $evRow ? $evRow['title'] : "ID $id";
+
+                $photoUrlsStmt = $db->prepare("SELECT `image_url` FROM `gallery_event_photos` WHERE `event_id` = ?");
+                $photoUrlsStmt->execute([$id]);
+                $photoUrls = $photoUrlsStmt->fetchAll(PDO::FETCH_COLUMN);
+
+                $db->prepare("DELETE FROM `gallery_event_photos` WHERE `event_id` = ?")->execute([$id]);
+                $db->prepare("DELETE FROM `gallery_events` WHERE `id` = ?")->execute([$id]);
+
+                $db->commit();
+
+                foreach ($photoUrls as $pUrl) {
+                    cleanupOrphanUploadFile($db, $pUrl);
+                }
+                if ($evRow && !empty($evRow['cover_image'])) {
+                    cleanupOrphanUploadFile($db, $evRow['cover_image']);
+                }
+
+                logActivity("Event deleted", "Deleted event: " . $title, "gallery");
+                sendJson(["success" => true]);
+            } catch (Exception $e) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                sendJson(["message" => "Failed to delete event: " . $e->getMessage()], 500);
             }
         } else {
             $title = isset($input['title']) ? trim((string)$input['title']) : '';

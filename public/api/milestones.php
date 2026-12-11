@@ -111,7 +111,7 @@ function persistMilestoneImageBytes($bytes, $originalName = '') {
     return 'data:' . $mime . ';base64,' . base64_encode($bytes);
 }
 
-function saveMilestoneSingleImage($rawValue, $originalName = '') {
+function saveMilestoneSingleImage($rawValue, $originalName = '', &$savedDataUriMap = []) {
     if (!is_string($rawValue)) {
         return '';
     }
@@ -121,6 +121,10 @@ function saveMilestoneSingleImage($rawValue, $originalName = '') {
     }
 
     if (preg_match('/^data:(image\/[a-zA-Z0-9.+-]+|application\/octet-stream);base64,/i', $trimmed)) {
+        $hashKey = sha1($trimmed);
+        if (isset($savedDataUriMap[$hashKey])) {
+            return $savedDataUriMap[$hashKey];
+        }
         $parts = explode(',', $trimmed, 2);
         if (count($parts) === 2) {
             $bytes = base64_decode($parts[1], true);
@@ -128,7 +132,11 @@ function saveMilestoneSingleImage($rawValue, $originalName = '') {
                 $bytes = base64_decode($parts[1]);
             }
             if ($bytes !== false && strlen($bytes) > 0) {
-                return persistMilestoneImageBytes($bytes, $originalName);
+                $savedUrl = persistMilestoneImageBytes($bytes, $originalName);
+                if ($savedUrl !== '') {
+                    $savedDataUriMap[$hashKey] = $savedUrl;
+                }
+                return $savedUrl;
             }
         }
     }
@@ -136,7 +144,116 @@ function saveMilestoneSingleImage($rawValue, $originalName = '') {
     return normalizeMilestoneImageUrl($trimmed);
 }
 
-function normalizeAndPersistPhotos($rawPhotos) {
+function extractMilestoneUploadedFiles($fieldNames) {
+    $files = [];
+    foreach ((array)$fieldNames as $field) {
+        if (!isset($_FILES[$field])) {
+            continue;
+        }
+        $entry = $_FILES[$field];
+        if (is_array($entry['name'])) {
+            $count = count($entry['name']);
+            for ($i = 0; $i < $count; $i++) {
+                if (intval($entry['error'][$i]) === UPLOAD_ERR_OK && !empty($entry['tmp_name'][$i])) {
+                    $files[] = [
+                        'name'     => $entry['name'][$i],
+                        'type'     => $entry['type'][$i] ?? '',
+                        'tmp_name' => $entry['tmp_name'][$i],
+                        'error'    => $entry['error'][$i],
+                        'size'     => $entry['size'][$i] ?? 0
+                    ];
+                }
+            }
+        } else {
+            if (intval($entry['error']) === UPLOAD_ERR_OK && !empty($entry['tmp_name'])) {
+                $files[] = $entry;
+            }
+        }
+    }
+    return $files;
+}
+
+function saveMilestoneUploadedFile($fileInfo, $fallbackPrefix = 'milestone_photo') {
+    if (!is_array($fileInfo) || empty($fileInfo['tmp_name']) || !is_file($fileInfo['tmp_name'])) {
+        return '';
+    }
+    if (isset($fileInfo['error']) && intval($fileInfo['error']) !== UPLOAD_ERR_OK) {
+        return '';
+    }
+    $bytes = @file_get_contents($fileInfo['tmp_name']);
+    if ($bytes === false || strlen($bytes) === 0) {
+        return '';
+    }
+    $origName = !empty($fileInfo['name']) ? (string)$fileInfo['name'] : $fallbackPrefix;
+    return persistMilestoneImageBytes($bytes, $origName);
+}
+
+function cleanupOrphanMilestoneFile($db, $imageUrl) {
+    if (empty($imageUrl) || !is_string($imageUrl) || strpos($imageUrl, '/uploads/milestones/') !== 0) {
+        return;
+    }
+    if (strpos($imageUrl, '..') !== false) {
+        return;
+    }
+    try {
+        $rows = $db->query("SELECT `cover_image`, `photos` FROM `milestones`")->fetchAll();
+        foreach ($rows as $row) {
+            if (normalizeMilestoneImageUrl($row['cover_image'] ?? '') === $imageUrl) {
+                return;
+            }
+            $decoded = json_decode($row['photos'] ?? '[]', true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $p) {
+                    $u = is_string($p) ? normalizeMilestoneImageUrl($p) : normalizeMilestoneImageUrl($p['image_url'] ?? ($p['url'] ?? ''));
+                    if ($u === $imageUrl) {
+                        return;
+                    }
+                }
+            }
+        }
+        $relative = ltrim($imageUrl, '/');
+        $candidatePaths = [__DIR__ . '/../' . $relative];
+        if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+            $candidatePaths[] = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/' . $relative;
+        }
+        foreach (array_unique($candidatePaths) as $fullPath) {
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+    } catch (Exception $e) {
+        // Ignore orphan cleanup failure
+    }
+}
+
+function getNextMilestonePhotoId($photosList) {
+    $maxId = intval(round(microtime(true) * 1000));
+    if (is_array($photosList)) {
+        foreach ($photosList as $p) {
+            if (is_array($p) && isset($p['id']) && is_numeric($p['id'])) {
+                $val = intval($p['id']);
+                if ($val >= $maxId) {
+                    $maxId = $val + 1;
+                }
+            }
+        }
+    }
+    return $maxId;
+}
+
+function allocateUniqueMilestonePhotoId($candidateId, &$usedIds, &$fallbackSeq) {
+    $chosen = (is_numeric($candidateId) && intval($candidateId) > 0) ? intval($candidateId) : 0;
+    if ($chosen <= 0 || isset($usedIds[$chosen])) {
+        while (isset($usedIds[$fallbackSeq])) {
+            $fallbackSeq++;
+        }
+        $chosen = $fallbackSeq++;
+    }
+    $usedIds[$chosen] = true;
+    return $chosen;
+}
+
+function normalizeAndPersistPhotos($rawPhotos, &$savedDataUriMap = [], $existingPhotosById = []) {
     if (is_string($rawPhotos)) {
         $decoded = json_decode($rawPhotos, true);
         $rawPhotos = is_array($decoded) ? $decoded : [];
@@ -145,13 +262,25 @@ function normalizeAndPersistPhotos($rawPhotos) {
         return [];
     }
 
+    $usedIds = [];
+    $fallbackSeq = 1;
+    foreach ($rawPhotos as $entry) {
+        if (is_array($entry) && isset($entry['id']) && is_numeric($entry['id'])) {
+            $v = intval($entry['id']);
+            if ($v >= $fallbackSeq) {
+                $fallbackSeq = $v + 1;
+            }
+        }
+    }
+
     $result = [];
     foreach ($rawPhotos as $idx => $item) {
         if (is_string($item)) {
-            $url = saveMilestoneSingleImage($item, "photo_{$idx}");
+            $url = saveMilestoneSingleImage($item, "photo_{$idx}", $savedDataUriMap);
             if ($url !== '') {
+                $pid = allocateUniqueMilestonePhotoId(null, $usedIds, $fallbackSeq);
                 $result[] = [
-                    'id' => intval(round(microtime(true) * 1000)) + $idx,
+                    'id' => $pid,
                     'image_url' => $url,
                     'caption' => ''
                 ];
@@ -159,11 +288,18 @@ function normalizeAndPersistPhotos($rawPhotos) {
             continue;
         }
         if (is_array($item)) {
-            $rawUrl = $item['image_url'] ?? ($item['url'] ?? '');
-            $savedUrl = saveMilestoneSingleImage((string)$rawUrl, $item['name'] ?? "photo_{$idx}");
+            $rawId = isset($item['id']) ? $item['id'] : null;
+            $savedUrl = '';
+            if (!empty($item['keep_existing']) && $rawId !== null && isset($existingPhotosById[strval($rawId)])) {
+                $savedUrl = normalizeMilestoneImageUrl($existingPhotosById[strval($rawId)]['image_url'] ?? '');
+            } else {
+                $rawUrl = $item['image_url'] ?? ($item['url'] ?? '');
+                $savedUrl = saveMilestoneSingleImage((string)$rawUrl, $item['name'] ?? "photo_{$idx}", $savedDataUriMap);
+            }
             if ($savedUrl !== '') {
+                $pid = allocateUniqueMilestonePhotoId($rawId, $usedIds, $fallbackSeq);
                 $result[] = [
-                    'id' => isset($item['id']) && is_numeric($item['id']) ? intval($item['id']) : (intval(round(microtime(true) * 1000)) + $idx),
+                    'id' => $pid,
                     'image_url' => $savedUrl,
                     'caption' => isset($item['caption']) ? trim((string)$item['caption']) : ''
                 ];
@@ -207,12 +343,25 @@ function formatMilestoneRow($row) {
     if (!empty($row['photos'])) {
         $decoded = json_decode($row['photos'], true);
         if (is_array($decoded)) {
+            $usedIds = [];
+            $fallbackSeq = 1;
+            foreach ($decoded as $entry) {
+                if (is_array($entry) && isset($entry['id']) && is_numeric($entry['id'])) {
+                    $v = intval($entry['id']);
+                    if ($v >= $fallbackSeq) {
+                        $fallbackSeq = $v + 1;
+                    }
+                }
+            }
             foreach ($decoded as $idx => $p) {
                 if (is_string($p) && trim($p) !== '') {
-                    $photosRaw[] = ['id' => $idx + 1, 'image_url' => normalizeMilestoneImageUrl($p), 'caption' => ''];
+                    $pid = allocateUniqueMilestonePhotoId(null, $usedIds, $fallbackSeq);
+                    $photosRaw[] = ['id' => $pid, 'image_url' => normalizeMilestoneImageUrl($p), 'caption' => ''];
                 } elseif (is_array($p) && !empty($p['image_url'])) {
+                    $rawId = isset($p['id']) ? $p['id'] : null;
+                    $pid = allocateUniqueMilestonePhotoId($rawId, $usedIds, $fallbackSeq);
                     $photosRaw[] = [
-                        'id' => isset($p['id']) ? intval($p['id']) : ($idx + 1),
+                        'id' => $pid,
                         'image_url' => normalizeMilestoneImageUrl($p['image_url']),
                         'caption' => isset($p['caption']) ? (string)$p['caption'] : ''
                     ];
@@ -486,6 +635,264 @@ if ($method === 'POST' && $action === 'reorder') {
     }
 }
 
+if ($method === 'POST' && $action === 'upload_photos') {
+    verifyAdminToken();
+    $input = getMilestonePayload();
+    $id = isset($_GET['id']) ? intval($_GET['id']) : intval($input['milestone_id'] ?? ($input['id'] ?? 0));
+    if ($id <= 0) {
+        sendMilestoneJson(["success" => false, "message" => "Milestone ID is required for photo upload."], 400);
+    }
+
+    $uploadedFiles = extractMilestoneUploadedFiles(['photos', 'photo', 'files', 'file']);
+    $jsonPhotos = [];
+    if (isset($input['photos'])) {
+        $jsonPhotos = is_string($input['photos']) ? (json_decode($input['photos'], true) ?: []) : (is_array($input['photos']) ? $input['photos'] : []);
+    } elseif (!empty($input['image_url']) || !empty($input['url'])) {
+        $jsonPhotos = [['url' => $input['image_url'] ?? $input['url'], 'caption' => $input['caption'] ?? '', 'name' => $input['name'] ?? '']];
+    }
+
+    if (empty($uploadedFiles) && empty($jsonPhotos)) {
+        sendMilestoneJson(["success" => false, "message" => "Please select at least one image or URL to upload."], 400);
+    }
+
+    try {
+        $db->beginTransaction();
+        $curStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ? FOR UPDATE");
+        $curStmt->execute([$id]);
+        $existing = $curStmt->fetch();
+        if (!$existing) {
+            $db->rollBack();
+            sendMilestoneJson(["success" => false, "message" => "Milestone not found."], 404);
+        }
+
+        $savedDataUriMap = [];
+        $currentPhotos = normalizeAndPersistPhotos($existing['photos'] ?? '[]', $savedDataUriMap);
+        $usedIds = [];
+        foreach ($currentPhotos as $cp) {
+            if (isset($cp['id'])) {
+                $usedIds[intval($cp['id'])] = true;
+            }
+        }
+        $nextId = getNextMilestonePhotoId($currentPhotos);
+
+        $added = [];
+        $captionsArr = [];
+        if (isset($_POST['captions'])) {
+            $captionsArr = is_array($_POST['captions']) ? $_POST['captions'] : (json_decode((string)$_POST['captions'], true) ?: []);
+        }
+
+        foreach ($uploadedFiles as $idx => $fileInfo) {
+            $savedUrl = saveMilestoneUploadedFile($fileInfo, "milestone_{$id}_photo_{$idx}");
+            if ($savedUrl !== '') {
+                $pid = allocateUniqueMilestonePhotoId(null, $usedIds, $nextId);
+                $cap = isset($captionsArr[$idx]) ? trim((string)$captionsArr[$idx]) : '';
+                $entry = [
+                    'id' => $pid,
+                    'image_url' => $savedUrl,
+                    'caption' => $cap
+                ];
+                $currentPhotos[] = $entry;
+                $added[] = $entry;
+            }
+        }
+
+        foreach ($jsonPhotos as $idx => $item) {
+            $rawUrl = is_array($item) ? (string)($item['image_url'] ?? ($item['url'] ?? '')) : (string)$item;
+            $origName = is_array($item) ? (string)($item['name'] ?? "photo_{$idx}") : "photo_{$idx}";
+            $cap = is_array($item) && isset($item['caption']) ? trim((string)$item['caption']) : '';
+            $savedUrl = saveMilestoneSingleImage($rawUrl, $origName, $savedDataUriMap);
+            if ($savedUrl !== '') {
+                $pid = allocateUniqueMilestonePhotoId(null, $usedIds, $nextId);
+                $entry = [
+                    'id' => $pid,
+                    'image_url' => $savedUrl,
+                    'caption' => $cap
+                ];
+                $currentPhotos[] = $entry;
+                $added[] = $entry;
+            }
+        }
+
+        if (empty($added)) {
+            $db->rollBack();
+            sendMilestoneJson(["success" => false, "message" => "No valid images could be saved. Check format or file permissions."], 400);
+        }
+
+        $coverImage = normalizeMilestoneImageUrl($existing['cover_image'] ?? '');
+        if ($coverImage === '' && !empty($currentPhotos)) {
+            $coverImage = $currentPhotos[0]['image_url'];
+        }
+
+        $updStmt = $db->prepare("UPDATE `milestones` SET `cover_image` = ?, `photos` = ? WHERE `id` = ?");
+        $updStmt->execute([
+            $coverImage,
+            json_encode($currentPhotos, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $id
+        ]);
+        $db->commit();
+
+        $rowStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ?");
+        $rowStmt->execute([$id]);
+        $updated = $rowStmt->fetch();
+        logActivity("Milestone photos uploaded", "Added " . count($added) . " photo(s) to milestone ID {$id}", "milestones");
+        sendMilestoneJson([
+            "success" => true,
+            "added" => $added,
+            "milestone" => formatMilestoneRow($updated)
+        ]);
+    } catch (Exception $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        sendMilestoneJson(["success" => false, "message" => "Failed to upload milestone photos: " . $e->getMessage()], 500);
+    }
+}
+
+if (($method === 'POST' || $method === 'DELETE') && $action === 'delete_photos') {
+    verifyAdminToken();
+    $input = getMilestonePayload();
+    $id = isset($_GET['id']) ? intval($_GET['id']) : intval($input['milestone_id'] ?? ($input['id'] ?? 0));
+    $photoIds = isset($input['photo_ids']) && is_array($input['photo_ids'])
+        ? array_values(array_unique(array_filter(array_map('strval', $input['photo_ids']), function ($v) { return $v !== ''; })))
+        : [];
+
+    if ($id <= 0 || empty($photoIds)) {
+        sendMilestoneJson(["success" => false, "message" => "Milestone ID and photo IDs are required."], 400);
+    }
+
+    try {
+        $db->beginTransaction();
+        $curStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ? FOR UPDATE");
+        $curStmt->execute([$id]);
+        $existing = $curStmt->fetch();
+        if (!$existing) {
+            $db->rollBack();
+            sendMilestoneJson(["success" => false, "message" => "Milestone not found."], 404);
+        }
+
+        $savedDataUriMap = [];
+        $currentPhotos = normalizeAndPersistPhotos($existing['photos'] ?? '[]', $savedDataUriMap);
+        $deleteLookup = array_flip($photoIds);
+        $remaining = [];
+        $removedUrls = [];
+
+        foreach ($currentPhotos as $photo) {
+            if (isset($deleteLookup[strval($photo['id'])])) {
+                $removedUrls[] = $photo['image_url'];
+            } else {
+                $remaining[] = $photo;
+            }
+        }
+
+        $coverImage = normalizeMilestoneImageUrl($existing['cover_image'] ?? '');
+        if ($coverImage !== '' && in_array($coverImage, $removedUrls, true)) {
+            $coverStillPresent = false;
+            foreach ($remaining as $rem) {
+                if ($rem['image_url'] === $coverImage) {
+                    $coverStillPresent = true;
+                    break;
+                }
+            }
+            if (!$coverStillPresent) {
+                $coverImage = !empty($remaining) ? $remaining[0]['image_url'] : '';
+            }
+        }
+
+        $updStmt = $db->prepare("UPDATE `milestones` SET `cover_image` = ?, `photos` = ? WHERE `id` = ?");
+        $updStmt->execute([
+            $coverImage,
+            json_encode($remaining, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $id
+        ]);
+        $db->commit();
+
+        foreach (array_unique($removedUrls) as $oldUrl) {
+            cleanupOrphanMilestoneFile($db, $oldUrl);
+        }
+
+        $rowStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ?");
+        $rowStmt->execute([$id]);
+        $updated = $rowStmt->fetch();
+        logActivity("Milestone photos deleted", "Removed " . count($removedUrls) . " photo(s) from milestone ID {$id}", "milestones");
+        sendMilestoneJson([
+            "success" => true,
+            "deleted_ids" => $photoIds,
+            "milestone" => formatMilestoneRow($updated)
+        ]);
+    } catch (Exception $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        sendMilestoneJson(["success" => false, "message" => "Failed to delete milestone photos: " . $e->getMessage()], 500);
+    }
+}
+
+if (($method === 'POST' || $method === 'DELETE') && $action === 'clear_photos') {
+    verifyAdminToken();
+    $input = getMilestonePayload();
+    $id = isset($_GET['id']) ? intval($_GET['id']) : intval($input['milestone_id'] ?? ($input['id'] ?? 0));
+    $clearCover = !array_key_exists('clear_cover', $input) || filter_var($input['clear_cover'], FILTER_VALIDATE_BOOLEAN);
+
+    if ($id <= 0) {
+        sendMilestoneJson(["success" => false, "message" => "Milestone ID is required."], 400);
+    }
+
+    try {
+        $db->beginTransaction();
+        $curStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ? FOR UPDATE");
+        $curStmt->execute([$id]);
+        $existing = $curStmt->fetch();
+        if (!$existing) {
+            $db->rollBack();
+            sendMilestoneJson(["success" => false, "message" => "Milestone not found."], 404);
+        }
+
+        $savedDataUriMap = [];
+        $currentPhotos = normalizeAndPersistPhotos($existing['photos'] ?? '[]', $savedDataUriMap);
+        $oldUrls = [];
+        foreach ($currentPhotos as $photo) {
+            if (!empty($photo['image_url'])) {
+                $oldUrls[] = $photo['image_url'];
+            }
+        }
+        $oldCover = normalizeMilestoneImageUrl($existing['cover_image'] ?? '');
+        $nextCover = $clearCover ? '' : $oldCover;
+        if (!$clearCover && $oldCover !== '' && in_array($oldCover, $oldUrls, true)) {
+            $nextCover = '';
+        }
+        if ($nextCover === '' && $oldCover !== '') {
+            $oldUrls[] = $oldCover;
+        }
+
+        $updStmt = $db->prepare("UPDATE `milestones` SET `cover_image` = ?, `photos` = ? WHERE `id` = ?");
+        $updStmt->execute([
+            $nextCover,
+            json_encode([], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $id
+        ]);
+        $db->commit();
+
+        foreach (array_unique($oldUrls) as $oldUrl) {
+            cleanupOrphanMilestoneFile($db, $oldUrl);
+        }
+
+        $rowStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ?");
+        $rowStmt->execute([$id]);
+        $updated = $rowStmt->fetch();
+        logActivity("Milestone album cleared", "Cleared " . count($currentPhotos) . " photo(s) from milestone ID {$id}", "milestones");
+        sendMilestoneJson([
+            "success" => true,
+            "cleared_count" => count($currentPhotos),
+            "milestone" => formatMilestoneRow($updated)
+        ]);
+    } catch (Exception $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        sendMilestoneJson(["success" => false, "message" => "Failed to clear milestone photos: " . $e->getMessage()], 500);
+    }
+}
+
 if ($effectiveMethod === 'POST') {
     verifyAdminToken();
     $input = getMilestonePayload();
@@ -506,12 +913,33 @@ if ($effectiveMethod === 'POST') {
         $sortOrder = intval($maxStmt->fetchColumn()) + 1;
     }
 
-    $coverImage = saveMilestoneSingleImage((string)($input['cover_image'] ?? ''), $title . '_cover');
-    $photos = normalizeAndPersistPhotos($input['photos'] ?? []);
+    $savedDataUriMap = [];
+    $uploadedCoverFiles = extractMilestoneUploadedFiles(['cover_image', 'cover']);
+    $coverImage = !empty($uploadedCoverFiles)
+        ? saveMilestoneUploadedFile($uploadedCoverFiles[0], $title . '_cover')
+        : saveMilestoneSingleImage((string)($input['cover_image'] ?? ''), $title . '_cover', $savedDataUriMap);
+
+    $photos = normalizeAndPersistPhotos($input['photos'] ?? [], $savedDataUriMap);
+    $uploadedAlbumFiles = extractMilestoneUploadedFiles(['photos', 'files']);
+    if (!empty($uploadedAlbumFiles)) {
+        $usedIds = [];
+        foreach ($photos as $p) {
+            $usedIds[intval($p['id'])] = true;
+        }
+        $nextId = getNextMilestonePhotoId($photos);
+        foreach ($uploadedAlbumFiles as $idx => $fileInfo) {
+            $savedUrl = saveMilestoneUploadedFile($fileInfo, $title . '_photo_' . $idx);
+            if ($savedUrl !== '') {
+                $photos[] = [
+                    'id' => allocateUniqueMilestonePhotoId(null, $usedIds, $nextId),
+                    'image_url' => $savedUrl,
+                    'caption' => ''
+                ];
+            }
+        }
+    }
     if ($coverImage === '' && count($photos) > 0) {
         $coverImage = $photos[0]['image_url'];
-    } elseif ($coverImage !== '' && count($photos) === 0) {
-        $photos = [['id' => 1, 'image_url' => $coverImage, 'caption' => $title]];
     }
 
     try {
@@ -570,18 +998,38 @@ if ($effectiveMethod === 'PUT') {
         sendMilestoneJson(["success" => false, "message" => "Year and Title are required."], 400);
     }
 
-    $coverImage = array_key_exists('cover_image', $input)
-        ? saveMilestoneSingleImage((string)$input['cover_image'], $title . '_cover')
-        : normalizeMilestoneImageUrl($existing['cover_image'] ?? '');
+    $savedDataUriMap = [];
+    $existingPhotosList = normalizeAndPersistPhotos($existing['photos'] ?? '[]', $savedDataUriMap);
+    $existingPhotosById = [];
+    $oldUploadUrls = [];
+    foreach ($existingPhotosList as $ep) {
+        $existingPhotosById[strval($ep['id'])] = $ep;
+        if (!empty($ep['image_url'])) {
+            $oldUploadUrls[] = $ep['image_url'];
+        }
+    }
+    $oldCoverUrl = normalizeMilestoneImageUrl($existing['cover_image'] ?? '');
+    if ($oldCoverUrl !== '') {
+        $oldUploadUrls[] = $oldCoverUrl;
+    }
+
+    $uploadedCoverFiles = extractMilestoneUploadedFiles(['cover_image', 'cover']);
+    if (!empty($uploadedCoverFiles)) {
+        $coverImage = saveMilestoneUploadedFile($uploadedCoverFiles[0], $title . '_cover');
+    } elseif (!empty($input['keep_existing_cover'])) {
+        $coverImage = $oldCoverUrl;
+    } elseif (array_key_exists('cover_image', $input)) {
+        $coverImage = saveMilestoneSingleImage((string)$input['cover_image'], $title . '_cover', $savedDataUriMap);
+    } else {
+        $coverImage = $oldCoverUrl;
+    }
 
     $photos = array_key_exists('photos', $input)
-        ? normalizeAndPersistPhotos($input['photos'])
-        : normalizeAndPersistPhotos($existing['photos'] ?? '[]');
+        ? normalizeAndPersistPhotos($input['photos'], $savedDataUriMap, $existingPhotosById)
+        : $existingPhotosList;
 
     if ($coverImage === '' && count($photos) > 0) {
         $coverImage = $photos[0]['image_url'];
-    } elseif ($coverImage !== '' && count($photos) === 0) {
-        $photos = [['id' => 1, 'image_url' => $coverImage, 'caption' => $title]];
     }
 
     try {
@@ -602,6 +1050,17 @@ if ($effectiveMethod === 'PUT') {
             $id
         ]);
 
+        $keptUrls = [];
+        if ($coverImage !== '') $keptUrls[$coverImage] = true;
+        foreach ($photos as $np) {
+            if (!empty($np['image_url'])) $keptUrls[$np['image_url']] = true;
+        }
+        foreach (array_unique($oldUploadUrls) as $oldUrl) {
+            if (!isset($keptUrls[$oldUrl])) {
+                cleanupOrphanMilestoneFile($db, $oldUrl);
+            }
+        }
+
         $rowStmt = $db->prepare("SELECT * FROM `milestones` WHERE `id` = ?");
         $rowStmt->execute([$id]);
         $updated = $rowStmt->fetch();
@@ -621,9 +1080,32 @@ if ($effectiveMethod === 'DELETE') {
     }
 
     try {
+        $selStmt = $db->prepare("SELECT `cover_image`, `photos` FROM `milestones` WHERE `id` = ?");
+        $selStmt->execute([$id]);
+        $existing = $selStmt->fetch();
+        $oldUrls = [];
+        if ($existing) {
+            if (!empty($existing['cover_image'])) {
+                $oldUrls[] = normalizeMilestoneImageUrl($existing['cover_image']);
+            }
+            $decodedPhotos = json_decode($existing['photos'] ?? '[]', true);
+            if (is_array($decodedPhotos)) {
+                foreach ($decodedPhotos as $dp) {
+                    if (is_array($dp) && !empty($dp['image_url'])) {
+                        $oldUrls[] = normalizeMilestoneImageUrl($dp['image_url']);
+                    }
+                }
+            }
+        }
+
         $stmt = $db->prepare("DELETE FROM `milestones` WHERE `id` = ?");
         $stmt->execute([$id]);
         $db->exec("INSERT INTO `milestones_meta` (`id`, `initialized`) VALUES (1, 1) ON DUPLICATE KEY UPDATE `initialized` = 1");
+
+        foreach (array_unique($oldUrls) as $oldUrl) {
+            cleanupOrphanMilestoneFile($db, $oldUrl);
+        }
+
         logActivity("Milestone deleted", "Removed milestone ID {$id}", "milestones");
         sendMilestoneJson(["success" => true, "message" => "Milestone deleted."]);
     } catch (Exception $e) {

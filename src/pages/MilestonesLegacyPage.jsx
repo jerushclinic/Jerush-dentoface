@@ -122,20 +122,42 @@ const JOURNEY_WAYPOINTS = [
   }
 ];
 
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
-
 function toRomanNumeral(num) {
-  return ROMAN_NUMERALS[num - 1] || String(num);
+  let n = Math.floor(Number(num));
+  if (!Number.isFinite(n) || n <= 0) return String(num);
+  const numerals = [
+    [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+    [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+    [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+  ];
+  let out = '';
+  for (const [val, sym] of numerals) {
+    while (n >= val) {
+      out += sym;
+      n -= val;
+    }
+  }
+  return out;
 }
 
 function getMilestonePhotosList(milestone) {
   if (!milestone) return [];
-  const list = Array.isArray(milestone.photos) ? milestone.photos : [];
-  if (list.length > 0) return list;
-  if (milestone.cover_image) {
-    return [{ id: 'cover', image_url: milestone.cover_image, caption: milestone.title }];
+  const list = Array.isArray(milestone.photos) ? milestone.photos.filter((p) => p && p.image_url) : [];
+  const coverUrl = typeof milestone.cover_image === 'string' ? milestone.cover_image.trim() : '';
+
+  if (coverUrl) {
+    const coverIdx = list.findIndex((p) => String(p.image_url || '').trim() === coverUrl);
+    if (coverIdx === 0) {
+      return list;
+    }
+    if (coverIdx > 0) {
+      const selected = list[coverIdx];
+      return [selected, ...list.slice(0, coverIdx), ...list.slice(coverIdx + 1)];
+    }
+    return [{ id: 'cover', image_url: coverUrl, caption: milestone.title || '' }, ...list];
   }
-  return [];
+
+  return list;
 }
 
 export default function MilestonesLegacyPage() {
@@ -144,6 +166,11 @@ export default function MilestonesLegacyPage() {
   const [selectedMilestoneId, setSelectedMilestoneId] = useState(() => DEFAULT_MILESTONES[0]?.id);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [railScrollState, setRailScrollState] = useState({
+    canScrollLeft: false,
+    canScrollRight: false,
+    isOverflowing: false
+  });
 
   const yearRailContainerRef = useRef(null);
   const yearRailBarRef = useRef(null);
@@ -234,6 +261,47 @@ export default function MilestonesLegacyPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [milestones]);
 
+  const updateRailScrollState = useCallback(() => {
+    const container = yearRailContainerRef.current;
+    if (!container) return;
+    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+    const isOverflowing = maxScroll > 4;
+    const canScrollLeft = isOverflowing && container.scrollLeft > 4;
+    const canScrollRight = isOverflowing && container.scrollLeft < maxScroll - 4;
+    setRailScrollState((prev) =>
+      prev.canScrollLeft === canScrollLeft &&
+      prev.canScrollRight === canScrollRight &&
+      prev.isOverflowing === isOverflowing
+        ? prev
+        : { canScrollLeft, canScrollRight, isOverflowing }
+    );
+  }, []);
+
+  useEffect(() => {
+    const container = yearRailContainerRef.current;
+    if (!container) return;
+    updateRailScrollState();
+
+    const onScroll = () => updateRailScrollState();
+    const onResize = () => updateRailScrollState();
+    container.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateRailScrollState);
+      ro.observe(container);
+    }
+    const rafId = window.requestAnimationFrame(updateRailScrollState);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
+    };
+  }, [milestones, updateRailScrollState]);
+
   // Smoothly auto-center active year inside the sticky horizontal rail
   useEffect(() => {
     const container = yearRailContainerRef.current;
@@ -243,16 +311,20 @@ export default function MilestonesLegacyPage() {
     if (tabEl) {
       const containerRect = container.getBoundingClientRect();
       const tabRect = tabEl.getBoundingClientRect();
+      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
       const nextScrollLeft =
         container.scrollLeft + (tabRect.left - containerRect.left) - container.clientWidth / 2 + tabEl.clientWidth / 2;
-      container.scrollTo({ left: Math.max(0, nextScrollLeft), behavior: 'smooth' });
+      container.scrollTo({ left: Math.max(0, Math.min(maxScroll, nextScrollLeft)), behavior: 'smooth' });
     }
-  }, [activeMilestone?.id]);
+    const timer = setTimeout(updateRailScrollState, 320);
+    return () => clearTimeout(timer);
+  }, [activeMilestone?.id, milestones.length, updateRailScrollState]);
 
   const scrollYearRailBy = useCallback((dir) => {
     const container = yearRailContainerRef.current;
     if (!container) return;
-    container.scrollBy({ left: dir * 240, behavior: 'smooth' });
+    const step = Math.max(220, Math.round(container.clientWidth * 0.55));
+    container.scrollBy({ left: dir * step, behavior: 'smooth' });
   }, []);
 
   const scrollToMilestoneCard = (milestone) => {
@@ -1101,75 +1173,106 @@ export default function MilestonesLegacyPage() {
           ref={yearRailBarRef}
           className="jerush-sticky-subnav w-full bg-[#FCF9F2]/95 backdrop-blur-xl border-y border-[#DFD2BA]/85 shadow-[0_8px_28px_rgba(32,26,14,0.07)] py-2.5 sm:py-3 mb-12 sm:mb-16"
         >
-          <div className="max-w-7xl mx-auto px-2 sm:px-6 relative flex items-center gap-1.5">
-            {/* Scroll Left Control (mobile/tablet) */}
-            <button
-              type="button"
-              onClick={() => scrollYearRailBy(-1)}
-              aria-label="Scroll earlier milestone years"
-              className="lg:hidden w-8 h-8 rounded-full bg-white border border-[#DFD2BA] text-[#6B5430] hover:text-brandBlue flex items-center justify-center shrink-0 shadow-xs cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 relative flex items-center gap-2 sm:gap-3">
+            {/* Scroll Left Control (auto-shown on all screen sizes whenever rail overflows) */}
+            {railScrollState.isOverflowing && (
+              <button
+                type="button"
+                disabled={!railScrollState.canScrollLeft}
+                onClick={() => scrollYearRailBy(-1)}
+                aria-label="Scroll earlier milestone years"
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-[#DDD0B6] flex items-center justify-center shrink-0 shadow-xs transition-all duration-200 ${
+                  railScrollState.canScrollLeft
+                    ? 'text-[#3B3226] hover:border-brandBlue hover:text-[#0C5BC6] hover:shadow-sm active:scale-95 cursor-pointer'
+                    : 'text-slate-300 border-slate-200/80 opacity-45 cursor-default'
+                }`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            )}
 
             {/* Horizontal Historical Year Track */}
             <div className="relative flex-1 min-w-0">
-              {/* Continuous Connecting Timeline Wire Across All Year Tabs */}
+              {/* Soft Left Fade Mask when scrollable left */}
+              {railScrollState.canScrollLeft && (
+                <div
+                  className="pointer-events-none absolute left-0 top-0 bottom-0 w-7 sm:w-10 bg-gradient-to-r from-[#FCF9F2] via-[#FCF9F2]/80 to-transparent z-20"
+                  aria-hidden="true"
+                />
+              )}
+              {/* Soft Right Fade Mask when scrollable right */}
+              {railScrollState.canScrollRight && (
+                <div
+                  className="pointer-events-none absolute right-0 top-0 bottom-0 w-7 sm:w-10 bg-gradient-to-l from-[#FCF9F2] via-[#FCF9F2]/80 to-transparent z-20"
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Continuous Connecting Timeline Wire Across Track */}
               <div
-                className="hidden sm:block absolute left-6 right-6 top-1/2 -translate-y-1/2 h-[1.5px] bg-gradient-to-r from-[#C8B28B]/55 via-[#8B6A3E]/35 to-[#1E97D4]/55 pointer-events-none z-0"
+                className="hidden sm:block absolute left-3 right-3 top-1/2 -translate-y-1/2 h-[1.5px] bg-gradient-to-r from-[#C8B28B]/55 via-[#8B6A3E]/35 to-[#1E97D4]/55 pointer-events-none z-0"
                 aria-hidden="true"
               />
 
               <div
                 ref={yearRailContainerRef}
-                className="relative z-10 flex items-center lg:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar px-2 py-1"
+                className="relative z-10 overflow-x-auto no-scrollbar py-1"
               >
-                {milestones.map((item, idx) => {
-                  const isSelected = String(item.id) === String(activeMilestone?.id);
-                  const romanIdx = toRomanNumeral(idx + 1);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      data-year-tab={item.id}
-                      onClick={() => scrollToMilestoneCard(item)}
-                      className={`relative shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full flex items-center gap-2 transition-all duration-300 cursor-pointer border ${isSelected
-                          ? 'text-white border-transparent shadow-[0_6px_18px_rgba(12,91,198,0.28)]'
-                          : 'bg-[#FFFDF8]/95 text-[#3B3226] border-[#DDD0B6] hover:border-brandBlue/50 hover:text-[#0C5BC6]'
-                        }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="mlStickyHistoricalTab"
-                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2D4769] via-[#0C5BC6] to-[#1E97D4] z-0"
-                        />
-                      )}
-                      <span
-                        className={`relative z-10 text-[10px] font-headline font-bold tracking-widest ${isSelected ? 'text-sky-200' : 'text-[#8B6A3E]'
+                <div className="flex items-center justify-center min-w-full w-max gap-2 sm:gap-2.5 px-2">
+                  {milestones.map((item, idx) => {
+                    const isSelected = String(item.id) === String(activeMilestone?.id);
+                    const romanIdx = toRomanNumeral(idx + 1);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-year-tab={item.id}
+                        onClick={() => scrollToMilestoneCard(item)}
+                        className={`relative shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full flex items-center gap-2 transition-all duration-300 cursor-pointer border ${isSelected
+                            ? 'text-white border-transparent shadow-[0_6px_18px_rgba(12,91,198,0.28)]'
+                            : 'bg-[#FFFDF8]/95 text-[#3B3226] border-[#DDD0B6] hover:border-brandBlue/50 hover:text-[#0C5BC6]'
                           }`}
                       >
-                        {romanIdx}
-                      </span>
-                      <span className="relative z-10 w-1 h-1 rounded-full bg-current opacity-50" aria-hidden="true" />
-                      <span className="relative z-10 font-headline font-black text-xs sm:text-[13px] tracking-wide">
-                        {item.year}
-                      </span>
-                    </button>
-                  );
-                })}
+                        {isSelected && (
+                          <motion.span
+                            layoutId="mlStickyHistoricalTab"
+                            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                            className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2D4769] via-[#0C5BC6] to-[#1E97D4] z-0"
+                          />
+                        )}
+                        <span
+                          className={`relative z-10 text-[10px] font-headline font-bold tracking-widest ${isSelected ? 'text-sky-200' : 'text-[#8B6A3E]'
+                            }`}
+                        >
+                          {romanIdx}
+                        </span>
+                        <span className="relative z-10 w-1 h-1 rounded-full bg-current opacity-50" aria-hidden="true" />
+                        <span className="relative z-10 font-headline font-black text-xs sm:text-[13px] tracking-wide">
+                          {item.year}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            {/* Scroll Right Control (mobile/tablet) */}
-            <button
-              type="button"
-              onClick={() => scrollYearRailBy(1)}
-              aria-label="Scroll later milestone years"
-              className="lg:hidden w-8 h-8 rounded-full bg-white border border-[#DFD2BA] text-[#6B5430] hover:text-brandBlue flex items-center justify-center shrink-0 shadow-xs cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            {/* Scroll Right Control (auto-shown on all screen sizes whenever rail overflows) */}
+            {railScrollState.isOverflowing && (
+              <button
+                type="button"
+                disabled={!railScrollState.canScrollRight}
+                onClick={() => scrollYearRailBy(1)}
+                aria-label="Scroll later milestone years"
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-[#DDD0B6] flex items-center justify-center shrink-0 shadow-xs transition-all duration-200 ${
+                  railScrollState.canScrollRight
+                    ? 'text-[#3B3226] hover:border-brandBlue hover:text-[#0C5BC6] hover:shadow-sm active:scale-95 cursor-pointer'
+                    : 'text-slate-300 border-slate-200/80 opacity-45 cursor-default'
+                }`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -1207,7 +1310,6 @@ export default function MilestonesLegacyPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.1 }}
                     transition={{ duration: 1.05, ease: SMOOTH_EASE }}
-                    onMouseEnter={() => setSelectedMilestoneId(item.id)}
                     className="relative grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-24 items-center"
                   >
                     {/* Desktop Center Historical Year Medallion & Horizontal Dotted Stems */}

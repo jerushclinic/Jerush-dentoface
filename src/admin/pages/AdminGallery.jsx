@@ -117,16 +117,20 @@ export default function AdminGallery() {
 
     try {
       const prepared = [];
-      for (let i = 0; i < files.length; i++) {
-        const compressed = await compressImageFile(files[i], 1600, 0.84);
-        if (compressed?.blob || compressed?.url) {
-          prepared.push({
-            blob: compressed.blob || null,
-            url: compressed.url || '',
-            name: compressed.name || files[i].name,
-            caption: ''
-          });
-        }
+      const CHUNK = 3;
+      for (let i = 0; i < files.length; i += CHUNK) {
+        const slice = files.slice(i, i + CHUNK);
+        const results = await Promise.all(slice.map((f) => compressImageFile(f, 1600, 0.82)));
+        results.forEach((compressed, idx) => {
+          if (compressed?.blob || compressed?.url) {
+            prepared.push({
+              blob: compressed.blob || null,
+              url: compressed.url || '',
+              name: compressed.name || slice[idx]?.name || 'tech.jpg',
+              caption: ''
+            });
+          }
+        });
       }
 
       if (prepared.length === 0) {
@@ -159,11 +163,11 @@ export default function AdminGallery() {
   };
 
   const handleFileInputChange = (e) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length > 0) {
       processAndUploadFiles(files);
     }
-    e.target.value = '';
   };
 
   const handleDropFiles = (e) => {
@@ -866,7 +870,7 @@ export default function AdminGallery() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-100 text-[11px] font-bold cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{activeUnitTab === 'all' ? 'Clear All' : 'Clear Unit'}</span>
+                  <span>{activeUnitTab === 'all' ? 'Delete All' : 'Delete Unit'}</span>
                 </button>
               </div>
             )}

@@ -94,6 +94,27 @@ const shouldFallbackToLocal = (err) => {
   return true;
 };
 
+export const buildUploadChunks = (binaryItems, maxCount = 3, maxBytes = 1200000) => {
+  const chunks = [];
+  let current = [];
+  let currentBytes = 0;
+
+  for (const item of binaryItems) {
+    const size = Number(item?.blob?.size || 0);
+    if (current.length > 0 && (current.length >= maxCount || currentBytes + size > maxBytes)) {
+      chunks.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(item);
+    currentBytes += size;
+  }
+  if (current.length > 0) {
+    chunks.push(current);
+  }
+  return chunks;
+};
+
 // Normalize image URLs/paths cleanly without substituting any old placeholder images
 export const normalizeImageUrl = (url) => {
   if (!url) return '';
@@ -397,7 +418,15 @@ export const galleryService = {
 
   deleteEvent: async (id) => {
     try {
-      await apiClient.delete(`/gallery_events.php?id=${id}`);
+      try {
+        await apiClient.post(`/gallery_events.php?action=delete_event&id=${id}`, { id });
+      } catch (postErr) {
+        if (postErr?.status === 400 || postErr?.status === 404 || postErr?.status === 405) {
+          await apiClient.delete(`/gallery_events.php?id=${id}`);
+        } else {
+          throw postErr;
+        }
+      }
     } catch (e) {
       if (!shouldFallbackToLocal(e)) {
         throw e;
@@ -423,13 +452,13 @@ export const galleryService = {
         binaryItems.push({
           blob: p.blob,
           name: p.name || p.title || 'photo.jpg',
-          url: p.url || p.cleanPath || p.image_url || '',
+          url: p.fallbackDataUrl || p.url || p.cleanPath || p.image_url || '',
           caption: p.caption || ''
         });
       } else if (typeof p === 'string') {
         if (p.trim()) jsonItems.push(p.trim());
       } else if (typeof p === 'object') {
-        const cleanUrl = p.cleanPath || p.url || p.image_url || '';
+        const cleanUrl = p.fallbackDataUrl || p.cleanPath || p.url || p.image_url || '';
         if (cleanUrl) {
           jsonItems.push({
             name: p.name || p.title || '',
@@ -444,7 +473,7 @@ export const galleryService = {
       .map(p => {
         if (typeof p === 'string') return p.trim();
         if (typeof p === 'object' && p !== null) {
-          const url = p.cleanPath || p.url || p.image_url || '';
+          const url = p.fallbackDataUrl || p.cleanPath || p.url || p.image_url || '';
           return url ? { name: p.name || p.title || '', url, caption: p.caption || '' } : '';
         }
         return '';
@@ -455,41 +484,70 @@ export const galleryService = {
       let insertedAll = [];
       let latestCount = null;
 
-      // 1. Prefer compact binary multipart/form-data for file uploads from the user's computer
-      if (binaryItems.length > 0) {
+      const sendEventMultipartChunk = async (chunk) => {
         const formData = new FormData();
         formData.append('event_id', String(eventId));
-        binaryItems.forEach((item) => {
+        chunk.forEach((item) => {
           formData.append('photos[]', item.blob, item.name || 'photo.jpg');
           formData.append('captions[]', item.caption || '');
         });
-
-        try {
-          const multipartRes = await apiClient.postForm('/gallery_events.php?action=add_photos', formData);
-          if (Array.isArray(multipartRes?.photos) && multipartRes.photos.length > 0) {
-            insertedAll = [...insertedAll, ...multipartRes.photos];
-            if (multipartRes?.photo_count !== undefined && multipartRes?.photo_count !== null) {
-              latestCount = Number(multipartRes.photo_count);
-            }
-          } else if (binaryItems.every(b => Boolean(b.url))) {
-            // If server accepted request but saved 0 multipart files (e.g. upload_max_filesize), retry via compact JSON
-            binaryItems.forEach((b) => {
-              jsonItems.push({ name: b.name, url: b.url, caption: b.caption });
-            });
+        const multipartRes = await apiClient.postForm('/gallery_events.php?action=add_photos', formData);
+        if (Array.isArray(multipartRes?.photos) && multipartRes.photos.length > 0) {
+          insertedAll = [...insertedAll, ...multipartRes.photos];
+          if (multipartRes?.photo_count !== undefined && multipartRes?.photo_count !== null) {
+            latestCount = Number(multipartRes.photo_count);
           }
-        } catch (mpErr) {
-          // Graceful fallback to JSON base64 if server rejects multipart (400/413/415)
-          if ([400, 413, 415].includes(mpErr?.status) && binaryItems.every(b => Boolean(b.url))) {
-            binaryItems.forEach((b) => {
-              jsonItems.push({ name: b.name, url: b.url, caption: b.caption });
-            });
-          } else {
-            throw mpErr;
+          return true;
+        }
+        return false;
+      };
+
+      // 1. Prefer size-aware binary multipart/form-data batches
+      if (binaryItems.length > 0) {
+        const chunks = buildUploadChunks(binaryItems, 3, 1200000);
+        for (const chunk of chunks) {
+          try {
+            const ok = await sendEventMultipartChunk(chunk);
+            if (!ok) {
+              if (chunk.length > 1) {
+                for (const singleItem of chunk) {
+                  const singleOk = await sendEventMultipartChunk([singleItem]);
+                  if (!singleOk && singleItem.url) {
+                    jsonItems.push({ name: singleItem.name, url: singleItem.url, caption: singleItem.caption });
+                  }
+                }
+              } else if (chunk[0].url) {
+                jsonItems.push({ name: chunk[0].name, url: chunk[0].url, caption: chunk[0].caption });
+              }
+            }
+          } catch (mpErr) {
+            if (chunk.length > 1 && [400, 413, 415, 500, 502, 503, 504].includes(mpErr?.status)) {
+              for (const singleItem of chunk) {
+                try {
+                  const singleOk = await sendEventMultipartChunk([singleItem]);
+                  if (!singleOk && singleItem.url) {
+                    jsonItems.push({ name: singleItem.name, url: singleItem.url, caption: singleItem.caption });
+                  }
+                } catch (singleErr) {
+                  if ([400, 413, 415].includes(singleErr?.status) && singleItem.url) {
+                    jsonItems.push({ name: singleItem.name, url: singleItem.url, caption: singleItem.caption });
+                  } else {
+                    throw singleErr;
+                  }
+                }
+              }
+            } else if ([400, 413, 415].includes(mpErr?.status) && chunk.every(b => Boolean(b.url))) {
+              chunk.forEach((b) => {
+                jsonItems.push({ name: b.name, url: b.url, caption: b.caption });
+              });
+            } else {
+              throw mpErr;
+            }
           }
         }
       }
 
-      // 2. Upload any remaining URL or base64 items via JSON
+      // 2. Upload any remaining URL or fallback base64 items via JSON
       if (jsonItems.length > 0) {
         const jsonRes = await apiClient.post('/gallery_events.php?action=add_photos', {
           event_id: eventId,
@@ -560,7 +618,18 @@ export const galleryService = {
 
   clearAlbumPhotos: async (eventId) => {
     try {
-      const res = await apiClient.delete(`/gallery_events.php?action=clear_album_photos&event_id=${eventId}`);
+      let res;
+      try {
+        res = await apiClient.post(`/gallery_events.php?action=clear_album_photos&event_id=${eventId}`, {
+          event_id: eventId
+        });
+      } catch (postErr) {
+        if (postErr?.status === 400 || postErr?.status === 404 || postErr?.status === 405) {
+          res = await apiClient.delete(`/gallery_events.php?action=clear_album_photos&event_id=${eventId}`);
+        } else {
+          throw postErr;
+        }
+      }
       const list = getLocalEvents();
       const idx = list.findIndex(ev => String(ev.id) === String(eventId));
       if (idx !== -1) {
@@ -645,7 +714,18 @@ export const galleryService = {
 
   deletePhotoFromEvent: async (photoId, eventId) => {
     try {
-      await apiClient.delete(`/gallery_events.php?action=delete_photo&photo_id=${photoId}`);
+      try {
+        await apiClient.post(`/gallery_events.php?action=delete_photo&photo_id=${photoId}`, {
+          photo_id: photoId,
+          event_id: eventId
+        });
+      } catch (postErr) {
+        if (postErr?.status === 400 || postErr?.status === 404 || postErr?.status === 405) {
+          await apiClient.delete(`/gallery_events.php?action=delete_photo&photo_id=${photoId}`);
+        } else {
+          throw postErr;
+        }
+      }
     } catch (e) {
       if (!shouldFallbackToLocal(e)) {
         throw e;
@@ -714,10 +794,9 @@ export const galleryService = {
     let processedCount = 0;
 
     try {
-      // 1. Upload binary files in small reliable batches of 3 via multipart/form-data
-      const BATCH_SIZE = 3;
-      for (let i = 0; i < binaryItems.length; i += BATCH_SIZE) {
-        const chunk = binaryItems.slice(i, i + BATCH_SIZE);
+      // 1. Upload binary files in size-aware reliable batches via multipart/form-data
+      const chunks = buildUploadChunks(binaryItems, 3, 1200000);
+      const sendTechMultipartChunk = async (chunk) => {
         const formData = new FormData();
         formData.append('unit', cleanUnit);
         const captions = [];
@@ -730,6 +809,20 @@ export const galleryService = {
         const res = await apiClient.postForm('/gallery_events.php?scope=technologies', formData);
         const returned = Array.isArray(res?.items) ? res.items : (res?.item ? [res.item] : []);
         insertedAll.push(...returned.map(sanitizeTechPhoto).filter(Boolean));
+      };
+
+      for (const chunk of chunks) {
+        try {
+          await sendTechMultipartChunk(chunk);
+        } catch (mpErr) {
+          if (chunk.length > 1 && [400, 413, 415, 500, 502, 503, 504].includes(mpErr?.status)) {
+            for (const singleItem of chunk) {
+              await sendTechMultipartChunk([singleItem]);
+            }
+          } else {
+            throw mpErr;
+          }
+        }
         processedCount += chunk.length;
         if (typeof onProgress === 'function') {
           onProgress(processedCount, validItems.length);
@@ -892,7 +985,15 @@ export const galleryService = {
 
   deleteTechnologyPhoto: async (id) => {
     try {
-      await apiClient.delete(`/gallery_events.php?scope=technologies&id=${id}`);
+      try {
+        await apiClient.post(`/gallery_events.php?scope=technologies&action=delete&id=${id}`, { id });
+      } catch (postErr) {
+        if (postErr?.status === 400 || postErr?.status === 404 || postErr?.status === 405) {
+          await apiClient.delete(`/gallery_events.php?scope=technologies&id=${id}`);
+        } else {
+          throw postErr;
+        }
+      }
     } catch (e) {
       if (!shouldFallbackToLocal(e)) {
         throw e;

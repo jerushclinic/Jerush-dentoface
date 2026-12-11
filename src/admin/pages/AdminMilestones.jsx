@@ -58,14 +58,70 @@ export default function AdminMilestones() {
     setModalOpen(true);
   };
 
-  const handleSaveMilestone = async (payload) => {
-    if (editingItem && editingItem.id) {
-      await milestoneService.updateMilestone(editingItem.id, payload);
-      showToast('success', `Updated milestone "${payload.year} – ${payload.title}".`);
+  const handleSaveMilestone = async (payload, onUploadProgress) => {
+    const newPhotos = Array.isArray(payload.new_photos) ? payload.new_photos : [];
+    const coverNewIdx = Number.isInteger(payload.cover_new_photo_idx) ? payload.cover_new_photo_idx : -1;
+
+    const metaPayload = {
+      year: payload.year,
+      title: payload.title,
+      subtitle: payload.subtitle,
+      description: payload.description,
+      cover_image: payload.cover_image,
+      keep_existing_cover: payload.keep_existing_cover,
+      cover_blob: payload.cover_blob,
+      cover_name: payload.cover_name,
+      sort_order: payload.sort_order,
+      is_visible: payload.is_visible,
+      ...(editingItem && editingItem.id
+        ? (payload.existing_photos_dirty ? { photos: payload.existing_photos } : {})
+        : { photos: [] })
+    };
+
+    let targetId = editingItem?.id || null;
+    let savedMilestone = null;
+    if (targetId) {
+      savedMilestone = await milestoneService.updateMilestone(targetId, metaPayload);
     } else {
-      await milestoneService.createMilestone(payload);
-      showToast('success', `Added new milestone "${payload.year} – ${payload.title}".`);
+      savedMilestone = await milestoneService.createMilestone(metaPayload);
+      targetId = savedMilestone?.id || null;
     }
+
+    if (targetId && newPhotos.length > 0) {
+      try {
+        const snapshot = {
+          ...(savedMilestone || editingItem || {}),
+          ...metaPayload,
+          id: targetId,
+          photos: Array.isArray(savedMilestone?.photos)
+            ? savedMilestone.photos
+            : (Array.isArray(payload.existing_photos) ? payload.existing_photos : [])
+        };
+        const upRes = await milestoneService.uploadMilestonePhotos(
+          targetId,
+          newPhotos,
+          onUploadProgress,
+          snapshot
+        );
+        if (coverNewIdx >= 0 && upRes?.addedByInputIdx?.[coverNewIdx]?.image_url) {
+          await milestoneService.updateMilestone(targetId, {
+            year: payload.year,
+            title: payload.title,
+            cover_image: upRes.addedByInputIdx[coverNewIdx].image_url
+          });
+        }
+      } catch (uploadErr) {
+        loadMilestones(true);
+        throw uploadErr;
+      }
+    }
+
+    showToast(
+      'success',
+      editingItem && editingItem.id
+        ? `Updated milestone "${payload.year} – ${payload.title}".`
+        : `Added new milestone "${payload.year} – ${payload.title}".`
+    );
     loadMilestones(true);
   };
 
@@ -430,6 +486,7 @@ export default function AdminMilestones() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={handleSaveMilestone}
+        onPhotosChanged={() => loadMilestones(true)}
         milestone={editingItem}
         initialTab={modalInitialTab}
       />

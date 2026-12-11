@@ -10,7 +10,7 @@ const EMPTY_EVENT = { title: '', event_date: '', description: '', cover_image: '
 
 const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|bmp|avif|jfif)$/i;
 
-const isSupportedImageFile = (file) => {
+export const isSupportedImageFile = (file) => {
   if (!file) return false;
   if (file.type && file.type.startsWith('image/')) return true;
   if (file.name && IMAGE_EXT_REGEX.test(file.name)) return true;
@@ -180,7 +180,7 @@ function ExistingPhotoCard({ photo, pIdx, isCover, isSelected, onToggleSelect, o
         className={`absolute top-2 left-2 p-1 rounded-lg shadow-md cursor-pointer z-10 transition-all ${
           isSelected
             ? 'bg-red-500 text-white opacity-100'
-            : 'bg-slate-900/75 hover:bg-slate-900 text-white opacity-0 group-hover:opacity-100'
+            : 'bg-slate-900/75 hover:bg-slate-900 text-white opacity-85 group-hover:opacity-100'
         }`}
         title={isSelected ? 'Deselect photo' : 'Select photo for bulk delete'}
       >
@@ -233,6 +233,23 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
   const [errorMsg, setErrorMsg] = useState('');
   const [activeSubTab, setActiveSubTab] = useState('details'); // 'details' | 'photos'
   const isCoverDirtyRef = useRef(false);
+  const objectUrlsRef = useRef(new Set());
+
+  const revokeObjectUrlIfOwned = (url) => {
+    if (url && typeof url === 'string' && url.startsWith('blob:') && objectUrlsRef.current.has(url)) {
+      URL.revokeObjectURL(url);
+      objectUrlsRef.current.delete(url);
+    }
+  };
+
+  const revokeAllOwnedObjectUrls = () => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current.clear();
+  };
+
+  useEffect(() => {
+    return () => revokeAllOwnedObjectUrls();
+  }, []);
 
   const loadExistingPhotos = useCallback((eventId) => {
     if (!eventId) return () => {};
@@ -272,6 +289,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
   useEffect(() => {
     let cleanup = null;
     if (open) {
+      revokeAllOwnedObjectUrls();
       setActiveSubTab(event && initialTab === 'photos' ? 'photos' : 'details');
       setNewPhotos([]);
       setSelectedPhotoIds([]);
@@ -299,6 +317,8 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
         setExistingPhotos([]);
         setLoadingExisting(false);
       }
+    } else {
+      revokeAllOwnedObjectUrls();
     }
     return () => {
       if (typeof cleanup === 'function') cleanup();
@@ -329,7 +349,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
     }
   };
 
-  // Process any array of File objects (from file dialog OR drag-and-drop from any folder/device)
+  // Process any array of File objects in small memory-safe chunks of 3
   const processSelectedFiles = async (fileList) => {
     const files = Array.from(fileList || []).filter(isSupportedImageFile);
     if (files.length === 0) {
@@ -338,17 +358,42 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
     }
 
     setErrorMsg('');
-    setUploadStatus(`Optimizing ${files.length} image${files.length > 1 ? 's' : ''}...`);
-    const readPromises = files.map(file => compressImageFile(file, 1400, 0.82));
-    const items = (await Promise.all(readPromises)).filter(item => Boolean(item.url || item.blob));
-    setNewPhotos(prev => [...prev, ...items]);
+    setUploadStatus(`Optimizing 0 / ${files.length} image${files.length > 1 ? 's' : ''}...`);
+    const CHUNK = 3;
+    const collected = [];
+    for (let i = 0; i < files.length; i += CHUNK) {
+      const slice = files.slice(i, i + CHUNK);
+      const compressedList = await Promise.all(slice.map(file => compressImageFile(file, 1400, 0.80)));
+      compressedList.forEach((item) => {
+        if (item?.blob || item?.url) {
+          let previewUrl = item.url || '';
+          if (item.blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            previewUrl = URL.createObjectURL(item.blob);
+            objectUrlsRef.current.add(previewUrl);
+          }
+          collected.push({
+            name: item.name,
+            url: previewUrl,
+            fallbackDataUrl: item.url || '',
+            blob: item.blob || null
+          });
+        }
+      });
+      const done = Math.min(i + slice.length, files.length);
+      setUploadStatus(`Optimizing ${done} / ${files.length} image${files.length > 1 ? 's' : ''}...`);
+    }
+    if (collected.length > 0) {
+      setNewPhotos(prev => [...prev, ...collected]);
+    }
     setUploadStatus('');
   };
 
   const handlePhotosChange = async (e) => {
-    const files = e.target.files;
-    await processSelectedFiles(files);
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
+    if (files.length > 0) {
+      await processSelectedFiles(files);
+    }
   };
 
   const handleDropPhotos = async (e) => {
@@ -372,7 +417,13 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
   };
 
   const removeNewPhoto = (idxToRemove) => {
-    setNewPhotos(prev => prev.filter((_, idx) => idx !== idxToRemove));
+    setNewPhotos(prev => prev.filter((item, idx) => {
+      if (idx === idxToRemove) {
+        revokeObjectUrlIfOwned(item?.url);
+        return false;
+      }
+      return true;
+    }));
   };
 
   const toggleSelectPhoto = (photoId) => {
@@ -397,10 +448,24 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
     try {
       await galleryService.deletePhotosFromEvent(selectedPhotoIds, event.id);
       const idSet = new Set(selectedPhotoIds.map(String));
-      setExistingPhotos(prev =>
-        prev.filter((p, idx) => !idSet.has(String(p?.id ?? idx)))
-      );
+      const deletedCover = existingPhotos.some((p, idx) => {
+        if (!idSet.has(String(p?.id ?? idx))) return false;
+        const pUrl = normalizeImageUrl(typeof p === 'string' ? p : (p.image_url || p.url || ''));
+        return Boolean(form.cover_image) && normalizeImageUrl(form.cover_image) === pUrl;
+      });
+      const remaining = existingPhotos.filter((p, idx) => !idSet.has(String(p?.id ?? idx)));
+      setExistingPhotos(remaining);
       setSelectedPhotoIds([]);
+      if (deletedCover) {
+        const nextCover = remaining[0]
+          ? normalizeImageUrl(typeof remaining[0] === 'string' ? remaining[0] : (remaining[0].image_url || remaining[0].url || ''))
+          : '';
+        isCoverDirtyRef.current = true;
+        setForm(prev => ({ ...prev, cover_image: nextCover }));
+        if (event.id) {
+          await galleryService.updateEvent(event.id, { ...form, cover_image: nextCover }).catch(() => {});
+        }
+      }
       onSave(true);
     } catch (err) {
       setErrorMsg('Failed to delete selected photos: ' + (err.message || 'Unknown error'));
@@ -411,17 +476,26 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
 
   const handleClearAllExistingPhotos = async () => {
     if (!event?.id || existingPhotos.length === 0) return;
-    if (!window.confirm(`Remove all ${existingPhotos.length} existing photo${existingPhotos.length > 1 ? 's' : ''} from this album so you can upload fresh photos from your computer?`)) return;
+    if (!window.confirm(`Delete all ${existingPhotos.length} existing photo${existingPhotos.length > 1 ? 's' : ''} from this album so you can upload fresh photos from your computer?`)) return;
 
     setClearingAll(true);
     setErrorMsg('');
     try {
+      const coverWasAlbumPhoto = existingPhotos.some((p) => {
+        const pUrl = normalizeImageUrl(typeof p === 'string' ? p : (p.image_url || p.url || ''));
+        return Boolean(form.cover_image) && normalizeImageUrl(form.cover_image) === pUrl;
+      });
       await galleryService.clearAlbumPhotos(event.id);
       setExistingPhotos([]);
       setSelectedPhotoIds([]);
+      if (coverWasAlbumPhoto) {
+        isCoverDirtyRef.current = true;
+        setForm(prev => ({ ...prev, cover_image: '' }));
+        await galleryService.updateEvent(event.id, { ...form, cover_image: '' }).catch(() => {});
+      }
       onSave(true);
     } catch (err) {
-      setErrorMsg('Failed to clear album photos: ' + (err.message || 'Unknown error'));
+      setErrorMsg('Failed to delete all album photos: ' + (err.message || 'Unknown error'));
     } finally {
       setClearingAll(false);
     }
@@ -431,14 +505,27 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
     if (!window.confirm('Are you sure you want to delete this photo from the event album?')) return;
     setErrorMsg('');
     try {
+      const targetPhoto = existingPhotos.find((p, idx) => String(p?.id ?? idx) === String(photoId));
+      const targetUrl = targetPhoto
+        ? normalizeImageUrl(typeof targetPhoto === 'string' ? targetPhoto : (targetPhoto.image_url || targetPhoto.url || ''))
+        : '';
       await galleryService.deletePhotoFromEvent(photoId, event.id);
-      setExistingPhotos(prev =>
-        prev.filter((p, idx) => {
-          const itemId = p && p.id !== undefined && p.id !== null ? p.id : idx;
-          return String(itemId) !== String(photoId);
-        })
-      );
+      const remaining = existingPhotos.filter((p, idx) => {
+        const itemId = p && p.id !== undefined && p.id !== null ? p.id : idx;
+        return String(itemId) !== String(photoId);
+      });
+      setExistingPhotos(remaining);
       setSelectedPhotoIds(prev => prev.filter(id => id !== String(photoId)));
+      if (targetUrl && normalizeImageUrl(form.cover_image) === targetUrl) {
+        const nextCover = remaining[0]
+          ? normalizeImageUrl(typeof remaining[0] === 'string' ? remaining[0] : (remaining[0].image_url || remaining[0].url || ''))
+          : '';
+        isCoverDirtyRef.current = true;
+        setForm(prev => ({ ...prev, cover_image: nextCover }));
+        if (event.id) {
+          await galleryService.updateEvent(event.id, { ...form, cover_image: nextCover }).catch(() => {});
+        }
+      }
       onSave(true);
     } catch (err) {
       setErrorMsg('Failed to delete photo: ' + (err.message || 'Unknown error'));
@@ -465,7 +552,8 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
           if (typeof item === 'object' && item !== null) {
             return {
               name: item.name || '',
-              url: item.url || item.cleanPath || '',
+              url: item.fallbackDataUrl || item.url || item.cleanPath || '',
+              fallbackDataUrl: item.fallbackDataUrl || '',
               blob: item.blob || null,
               caption: item.caption || ''
             };
@@ -779,10 +867,13 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
                       </h4>
                       <button
                         type="button"
-                        onClick={() => setNewPhotos([])}
+                        onClick={() => {
+                          newPhotos.forEach((it) => revokeObjectUrlIfOwned(it?.url));
+                          setNewPhotos([]);
+                        }}
                         className="text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider cursor-pointer"
                       >
-                        Clear Queue
+                        Delete All Queued
                       </button>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -791,7 +882,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
                         const fileName = typeof item === 'object' ? item.name : '';
                         return (
                           <div key={idx} className="group relative aspect-square rounded-2xl overflow-hidden border border-brandSky/40 bg-slate-950 flex items-center justify-center shadow-md">
-                            <img src={imgSrc} alt={fileName || 'New upload preview'} className="w-full h-full object-cover" />
+                            <img src={imgSrc} alt={fileName || 'New upload preview'} loading="lazy" className="w-full h-full object-cover" />
                             {fileName && (
                               <span className="absolute bottom-2 left-2 right-2 text-[8px] font-medium text-white bg-slate-950/80 px-1.5 py-0.5 rounded truncate backdrop-blur-sm">
                                 {fileName}
@@ -869,10 +960,10 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
                               disabled={clearingAll}
                               onClick={handleClearAllExistingPhotos}
                               className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500 hover:text-white border border-red-500/25 uppercase tracking-wider cursor-pointer px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
-                              title="Remove all old photos from this album to upload fresh ones"
+                              title="Delete all existing photos from this album so you can upload fresh ones"
                             >
                               <Trash2 className="w-3 h-3" />
-                              {clearingAll ? 'Clearing...' : 'Clear All Photos'}
+                              {clearingAll ? 'Deleting All...' : 'Delete All'}
                             </button>
                           </div>
                         </div>
@@ -884,7 +975,7 @@ export default function EventFormModal({ open, onClose, onSave, event, initialTa
                             const isSelected = selectedPhotoIds.includes(String(photoId));
                             return (
                               <ExistingPhotoCard
-                                key={photo.id ?? pIdx}
+                                key={`${photo.id ?? 'p'}-${pIdx}`}
                                 photo={photo}
                                 pIdx={pIdx}
                                 isCover={isCover}
