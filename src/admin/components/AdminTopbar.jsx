@@ -10,6 +10,8 @@ import { careerService } from '../../services/careerService';
 
 const BREADCRUMB_MAP = {
   '/admin': 'Dashboard',
+  '/admin/marquee': 'Marquee News',
+  '/admin/notifications': 'Popup Notifications',
   '/admin/doctors': 'Doctors',
   '/admin/treatments': 'Treatments',
   '/admin/blog': 'Blog',

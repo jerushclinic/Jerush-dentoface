@@ -6,7 +6,7 @@ import {
   ChevronDown, Image as ImageIcon, Search, Layers, Sparkles, Filter,
   CheckCircle2, Award, Eye, X, Star, RefreshCw, AlertCircle, Share2, Check
 } from 'lucide-react';
-import { galleryService, normalizeImageUrl, toEventSlug } from '../services/galleryService';
+import { galleryService, normalizeImageUrl, toEventSlug, resolveEventFallbackCover } from '../services/galleryService';
 import { applySeoMetadata } from '../components/common/SeoManager';
 
 // Organic Constellation Slot Geometry around Hero (populated strictly from live uploaded albums)
@@ -121,12 +121,14 @@ const getImageDisplayName = (photo, index = 0, eventTitle = '') => {
 
 // Smooth Image Loader component supporting both portrait and landscape aspect ratios neatly
 // Safe against browser-cached images and CSS multi-column lazy-load stalls
-function EventImage({ src, alt, className, aspect: initialAspect, eager = false, ...props }) {
+function EventImage({ src, fallbackSrc = '', alt, className, aspect: initialAspect, eager = false, ...props }) {
   const normalizedSrc = normalizeImageUrl(src);
+  const normalizedFallback = normalizeImageUrl(fallbackSrc);
   const imgRef = useRef(null);
   const prevSrcRef = useRef(normalizedSrc);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+  const [usedFallback, setUsedFallback] = useState(false);
   const [aspect, setAspect] = useState(initialAspect || 'landscape');
 
   useEffect(() => {
@@ -134,6 +136,7 @@ function EventImage({ src, alt, className, aspect: initialAspect, eager = false,
       prevSrcRef.current = normalizedSrc;
       setError(false);
       setLoaded(false);
+      setUsedFallback(false);
     }
 
     // If image is already complete in browser cache on mount/update, mark loaded immediately
@@ -158,11 +161,17 @@ function EventImage({ src, alt, className, aspect: initialAspect, eager = false,
     }
   };
 
+  const activeSrc = usedFallback && normalizedFallback ? normalizedFallback : normalizedSrc;
+
   const handleImageError = () => {
+    if (!usedFallback && normalizedFallback && normalizedFallback !== normalizedSrc) {
+      setUsedFallback(true);
+      return;
+    }
     setError(true);
   };
 
-  const isMissingSrc = !normalizedSrc || typeof normalizedSrc !== 'string' || normalizedSrc.trim() === '';
+  const isMissingSrc = !activeSrc || typeof activeSrc !== 'string' || activeSrc.trim() === '';
 
   if (error || isMissingSrc) {
     return (
@@ -187,7 +196,7 @@ function EventImage({ src, alt, className, aspect: initialAspect, eager = false,
       )}
       <img
         ref={imgRef}
-        src={normalizedSrc}
+        src={activeSrc}
         alt={alt || 'Event image'}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
@@ -647,6 +656,15 @@ export default function EventsPage() {
                         <img
                           src={card.image}
                           alt={card.title}
+                          onError={(e) => {
+                            const el = e.currentTarget;
+                            if (el.dataset.fallbackApplied === '1') {
+                              el.onerror = null;
+                              return;
+                            }
+                            el.dataset.fallbackApplied = '1';
+                            el.src = resolveEventFallbackCover(card.fullTitle || card.title);
+                          }}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"
                         />
@@ -816,6 +834,15 @@ export default function EventsPage() {
                         <img
                           src={card.image}
                           alt={card.title}
+                          onError={(e) => {
+                            const el = e.currentTarget;
+                            if (el.dataset.fallbackApplied === '1') {
+                              el.onerror = null;
+                              return;
+                            }
+                            el.dataset.fallbackApplied = '1';
+                            el.src = resolveEventFallbackCover(card.fullTitle || card.title);
+                          }}
                           className="w-full h-full object-cover object-center block"
                           loading="eager"
                           decoding="async"
@@ -840,6 +867,15 @@ export default function EventsPage() {
               <img
                 src={normalizeImageUrl(selectedEvent.cover_image)}
                 alt=""
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.dataset.fallbackApplied === '1') {
+                    el.onerror = null;
+                    return;
+                  }
+                  el.dataset.fallbackApplied = '1';
+                  el.src = resolveEventFallbackCover(selectedEvent);
+                }}
                 className="w-full h-full object-cover object-center opacity-25 scale-110 filter blur-sm"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-[#0A1F3D]/90 via-[#153F73]/85 to-[#0A1F3D]" />
@@ -1172,6 +1208,7 @@ export default function EventsPage() {
                                 <div className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden relative shadow-inner">
                                   <EventImage
                                     src={ev.cover_image}
+                                    fallbackSrc={resolveEventFallbackCover(ev)}
                                     alt={ev.title}
                                     eager
                                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"

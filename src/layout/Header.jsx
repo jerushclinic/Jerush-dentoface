@@ -337,10 +337,12 @@ export default function Header() {
     normalizedPath === '/find-doctors' ||
     normalizedPath === '/events' ||
     normalizedPath.startsWith('/events/') ||
-    normalizedPath === '/medical-tourism';
+    normalizedPath === '/medical-tourism' ||
+    normalizedPath === '/video-testimonials';
   const isLightHeroBanner =
     normalizedPath === '/about' ||
-    normalizedPath === '/about/milestones-legacy';
+    normalizedPath === '/about/milestones-legacy' ||
+    normalizedPath === '/video-testimonials';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileNavStack, setMobileNavStack] = useState(['root']);
   const mobileDrawerBodyRef = useRef(null);
@@ -1066,6 +1068,7 @@ export default function Header() {
                                   <li><Link to="/leadership/dr-a-bladbin-chairman-founder" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Dr. A. Bladbin (Chairman & Founder)</Link></li>
                                   <li><Link to="/leadership/dr-c-binila-bladbin-managing-director" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Dr. C. Binila Bladbin (MD)</Link></li>
                                   <li><Link to="/leadership/dr-a-prabin-chief-executive-officer" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Dr. A. Prabin (CEO)</Link></li>
+                                  <li><Link to="/leadership/mr-rajesh-kumar-pious-manager-jerush-groups" onClick={handleLinkClick} className="text-xs font-semibold text-slate-700 hover:text-brandBlue transition-colors block">Mr. Rajesh Kumar Pious (Manager, Jerush Groups)</Link></li>
                                 </ul>
                               </div>
 
@@ -2077,9 +2080,7 @@ export default function Header() {
                     { to: '/find-doctors', label: 'Find Doctors', icon: Users },
                     { to: '/events', label: 'Event Albums', icon: Calendar, state: { reset: Date.now() } },
                     { to: '/medical-tourism', label: 'Medical Tourism', icon: Plane },
-                    // Temporarily disabled for future re-enable
-                    // { to: '/meet-our-team', label: 'Clinical Team', icon: Sparkles },
-                    // { to: '/blog', label: 'Medical Insights', icon: BookOpen },
+                    { to: '/blog', label: 'Medical Insights', icon: BookOpen },
                     { to: '/careers', label: 'Careers', icon: Briefcase }
                   ].map((navItem) => {
                     const ItemIcon = navItem.icon;
@@ -2327,6 +2328,18 @@ export default function Header() {
                 <div>
                   <div className="text-[14.5px] font-headline font-bold text-slate-900 group-hover:text-brandBlue transition-colors">Dr. A. Prabin</div>
                   <div className="text-xs text-brandBlue/80 font-medium mt-0.5">Chief Executive Officer</div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-brandBlue stroke-[2.3] transition-colors" />
+              </Link>
+
+              <Link
+                to="/leadership/mr-rajesh-kumar-pious-manager-jerush-groups"
+                onClick={handleLinkClick}
+                className="flex items-center justify-between py-3.5 px-4 hover:bg-slate-50 group transition-colors"
+              >
+                <div>
+                  <div className="text-[14.5px] font-headline font-bold text-slate-900 group-hover:text-brandBlue transition-colors">Mr. Rajesh Kumar Pious</div>
+                  <div className="text-xs text-brandBlue/80 font-medium mt-0.5">Manager, Jerush Groups</div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-brandBlue stroke-[2.3] transition-colors" />
               </Link>

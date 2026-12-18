@@ -178,8 +178,8 @@ const LEADERSHIP_PROFILES = [
     bio: 'Coordinating day-to-day hospital administration, clinical support teams, and seamless front-to-back patient hospitality across Jerush Groups so doctors and patients experience effortless care at every visit.',
     highlights: ['Hospital Operations Lead', 'Jerush Groups Administration', 'Patient Experience Coordination'],
     image: '/images/team/management/rajesh-kumar.webp',
-    profileLink: '/meet-our-team',
-    ctaLabel: 'Explore Clinical Team'
+    profileLink: '/leadership/mr-rajesh-kumar-pious-manager-jerush-groups',
+    ctaLabel: 'View Profile'
   }
 ];
 

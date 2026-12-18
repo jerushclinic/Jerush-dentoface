@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function HeroSection() {
   const navigate = useNavigate();
@@ -66,15 +66,10 @@ export default function HeroSection() {
   }, []);
 
   const handleActionClick = (target, e) => {
-    e.preventDefault();
-    if (target === 'contact') {
-      navigate('/contact');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      const element = document.getElementById(target);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+    const element = document.getElementById(target);
+    if (element) {
+      e.preventDefault();
+      element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -128,9 +123,9 @@ export default function HeroSection() {
             : 'bg-slate-950/[0.92] border border-b-0 border-brandSky/30 rounded-t-2xl hover:border-brandSky/50'
           }`}>
           {/* Action 1: Book Appointment */}
-          <a
-            href="#"
-            onClick={(e) => handleActionClick('contact', e)}
+          <Link
+            to="/contact"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className={`flex items-center justify-between hover:bg-white/[0.06] transition-all duration-300 group ${isSticky ? 'px-4 py-3 lg:px-5 lg:py-3.5' : 'px-5 py-3.5 lg:px-6 lg:py-4.5'
               }`}
           >
@@ -150,12 +145,12 @@ export default function HeroSection() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </div>
-          </a>
+          </Link>
 
           {/* Action 2: Find Clinics */}
-          <a
-            href="#"
-            onClick={(e) => handleActionClick('contact', e)}
+          <Link
+            to="/contact"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className={`flex items-center justify-between hover:bg-white/[0.06] transition-all duration-300 group ${isSticky ? 'px-4 py-3 lg:px-5 lg:py-3.5' : 'px-5 py-3.5 lg:px-6 lg:py-4.5'
               }`}
           >
@@ -175,11 +170,11 @@ export default function HeroSection() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </div>
-          </a>
+          </Link>
 
           {/* Action 3: Explore Treatments */}
-          <a
-            href="#"
+          <Link
+            to="/treatments"
             onClick={(e) => handleActionClick('jerush-treatments', e)}
             className={`flex items-center justify-between hover:bg-white/[0.06] transition-all duration-300 group ${isSticky ? 'px-4 py-3 lg:px-5 lg:py-3.5' : 'px-5 py-3.5 lg:px-6 lg:py-4.5'
               }`}
@@ -200,11 +195,11 @@ export default function HeroSection() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </div>
-          </a>
+          </Link>
 
           {/* Action 4: Smile Stories */}
-          <a
-            href="#"
+          <Link
+            to="/reviews"
             onClick={(e) => handleActionClick('testimonials', e)}
             className={`flex items-center justify-between hover:bg-white/[0.06] transition-all duration-300 group ${isSticky ? 'px-4 py-3 lg:px-5 lg:py-3.5' : 'px-5 py-3.5 lg:px-6 lg:py-4.5'
               }`}
@@ -225,7 +220,7 @@ export default function HeroSection() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </div>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

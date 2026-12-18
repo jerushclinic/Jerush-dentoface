@@ -333,3 +333,88 @@ export const DEFAULT_MILESTONES = [
     is_visible: true
   }
 ];
+
+const MILESTONE_LEGACY_FALLBACK_POOLS = {
+  '2002': [
+    '/images/milestones-legacy/2002-first-jerush-building-inaguration/jerush-2002-clinic-inauguration-01.webp',
+    '/images/milestones-legacy/2002-first-jerush-building-inaguration/jerush-2002-clinic-inauguration-02.webp'
+  ],
+  '2007': [
+    '/images/milestones-legacy/2007-first-floor-expansion/jerush-2007-first-floor-expansion-01.webp',
+    '/images/milestones-legacy/2007-first-floor-expansion/jerush-2007-first-floor-expansion-02.webp'
+  ],
+  '2008': [
+    '/images/milestones-legacy/2008-jerush-own-new-building/jerush-2008-new-hospital-building.webp',
+    '/images/milestones-legacy/2008-jerush-own-new-building/jerush-2008-own-building-01.webp'
+  ],
+  '2009': [
+    '/images/milestones-legacy/2009-jerush-medical-diagnostic-centre/jerush-2009-diagnostic-centre-01.webp',
+    '/images/milestones-legacy/2009-jerush-medical-diagnostic-centre/jerush-2009-diagnostic-centre-02.webp'
+  ],
+  '2010': [
+    '/images/milestones-legacy/2010-opg-digital-x-ray-centre-opening/jerush-2010-opg-digital-xray-01.webp',
+    '/images/milestones-legacy/2010-opg-digital-x-ray-centre-opening/jerush-2010-opg-digital-xray-02.webp'
+  ],
+  '2015': [
+    '/images/milestones-legacy/2015-chennai-expansion/jerush-2015-chennai-expansion-01.webp',
+    '/images/milestones-legacy/2015-chennai-expansion/jerush-2015-chennai-expansion-02.webp'
+  ],
+  '2017': [
+    '/images/milestones-legacy/2017-new-own-jerush-building-expansion/jerush-2017-building-expansion-01.webp',
+    '/images/milestones-legacy/2017-new-own-jerush-building-expansion/jerush-2017-building-expansion-02.webp'
+  ],
+  '2022': [
+    '/images/milestones-legacy/2022-cosmetic-centre-expansion/jerush-2022-cosmetic-centre-expansion-02.webp',
+    '/images/milestones-legacy/2022-cosmetic-centre-expansion/jerush-2022-cosmetic-centre-expansion-03.webp'
+  ],
+  '2023': [
+    '/images/milestones-legacy/2023-chennai-second-phase/chennai-second-phase-ribbon-cutting-ceremony.webp',
+    '/images/milestones-legacy/2023-chennai-second-phase/dignitary-cutting-green-ribbon-clinical-suite.webp'
+  ],
+  '2024-chennai': [
+    '/images/milestones-legacy/2024-chennai-third-phase-opening/ceremonial-lamp-lighting-grey-saree-guest.webp',
+    '/images/milestones-legacy/2024-chennai-third-phase-opening/chennai-team.webp'
+  ],
+  '2024-trichy': [
+    '/images/milestones-legacy/2024-trichy-branch-opening/jerush-2024-trichy-opening-01.webp',
+    '/images/milestones-legacy/2024-trichy-branch-opening/jerush-2024-trichy-opening-04.webp'
+  ],
+  '2026': [
+    '/images/milestones-legacy/2026-jerushaligne-manufacturing-unit/jerushaligne-clear-aligners-unit-open.webp',
+    '/images/events/jerushaligne-opening-event/jerushaligne-manufacturing-units-open.webp'
+  ]
+};
+
+export const resolveMilestoneFallbackImage = (milestone, photoIdx = 0) => {
+  const yearStr = String(milestone?.year || '').trim();
+  const titleStr = String(`${milestone?.title || ''} ${milestone?.subtitle || ''}`).toLowerCase();
+
+  let key = yearStr;
+  if (yearStr === '2024' || /2024/.test(titleStr)) {
+    key = /chennai|third\s*phase|adyar/.test(titleStr) ? '2024-chennai' : '2024-trichy';
+  } else if (/2002|hope\s*began|first\s*jerush/.test(titleStr)) {
+    key = '2002';
+  } else if (/2007|first\s*floor/.test(titleStr)) {
+    key = '2007';
+  } else if (/2008|own\s*building/.test(titleStr)) {
+    key = '2008';
+  } else if (/2009|diagnostic/.test(titleStr)) {
+    key = '2009';
+  } else if (/2010|opg|cbct|new\s*technology/.test(titleStr)) {
+    key = '2010';
+  } else if (/2015|chennai.*first/.test(titleStr)) {
+    key = '2015';
+  } else if (/2017|building\s*expansion/.test(titleStr)) {
+    key = '2017';
+  } else if (/2022|cosmetic/.test(titleStr)) {
+    key = '2022';
+  } else if (/2023|second\s*phase/.test(titleStr)) {
+    key = '2023';
+  } else if (/2026|jerushaligne|manufacturing/.test(titleStr)) {
+    key = '2026';
+  }
+
+  const pool = MILESTONE_LEGACY_FALLBACK_POOLS[key]
+    || MILESTONE_LEGACY_FALLBACK_POOLS['2008'];
+  return pool[Math.abs(Number(photoIdx) || 0) % pool.length];
+};

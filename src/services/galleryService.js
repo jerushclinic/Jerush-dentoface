@@ -1128,3 +1128,84 @@ export const galleryService = {
     return { success: true };
   }
 };
+
+export const resolveEventFallbackCover = (eventOrTitle) => {
+  const raw = typeof eventOrTitle === 'string'
+    ? eventOrTitle
+    : `${eventOrTitle?.title || ''} ${eventOrTitle?.slug || ''}`;
+  const t = raw.toLowerCase();
+
+  if (/\b(x-?mas|christmas|joyful)\b/.test(t)) {
+    return '/images/events/x-mas-24/joyful-xmas-24-banner.webp';
+  }
+  if (/\b(estrella|bethlehem)\b/.test(t)) {
+    return '/images/events/estrella-25/estrella-25-christmas-banner.webp';
+  }
+  if (/\b(crescita|anniversary)\b/.test(t)) {
+    return '/images/events/crescita-23/crescita-23-anniversary-banner.webp';
+  }
+  if (/\b(jerushaligne|aligner|technology\s*units?)\b/.test(t)) {
+    return '/images/events/jerushaligne-opening-event/jerushaligne-opening-banner.webp';
+  }
+  if (/\b(bladbin|birthday|chairman)\b/.test(t)) {
+    return '/images/events/dr-bladbin-birthday/jerush-all-team-thuckalay.webp';
+  }
+  if (/\bonam\b/.test(t)) {
+    return '/images/events/onam-2025/jerush-family-group-shoot.webp';
+  }
+  if (/\b(camp|medical)\b/.test(t)) {
+    return '/images/events/medical-camp/free-community-medical-camp-group-photo.webp';
+  }
+  return '/images/events/jerushaligne-opening-event/jerushaligne-opening-banner.webp';
+};
+
+const TECH_EQUIPMENT_BY_STEM = {
+  'cryolipolysis-body-contouring-machine': '/images/equipments/body/cryolipolysis-body-contouring-machine.webp',
+  'cryolipolysis-rf-console-system': '/images/equipments/body/cryolipolysis-rf-console-system.webp',
+  'cryolipolysis-rf-console': '/images/equipments/body/cryolipolysis-rf-Console.webp',
+  'pico-laser-machine-full-view': '/images/equipments/cosmetic/pico-laser-machine-full-view.webp',
+  'pico-laser-machine': '/images/equipments/cosmetic/pico-laser-machine.webp',
+  'rf-cautery-long-view': '/images/equipments/cosmetic/rf-cautery-long-view.webp',
+  'rosch-rf-cautery-machine': '/images/equipments/cosmetic/rosch-rf-cautery-machine.webp',
+  'advance-dental-chair': '/images/equipments/dental/advance-dental-chair.webp',
+  'cbct-room': '/images/equipments/dental/cbct-room.webp',
+  'cerec-primemill-dental-milling-machine': '/images/equipments/dental/cerec-primemill-dental-milling-machine.webp',
+  'clear-aligner-manufacturing-unit': '/images/equipments/dental/clear-aligner-manufacturing-unit.webp',
+  'creec-left-close-view': '/images/equipments/dental/creec-left-close-view.webp',
+  'creec-teeth-manufacturing-machine': '/images/equipments/dental/creec-teeth-manufacturing-machine.webp',
+  'dental-chair': '/images/equipments/dental/dental-chair.webp',
+  'dental-clinic-unit': '/images/equipments/dental/dental-clinic-unit.webp',
+  'dental-milling-unit': '/images/equipments/dental/dental-milling-unit.webp',
+  'dental-sintering-unit': '/images/equipments/dental/dental-sintering-unit.webp',
+  'fujifilm-drypix-touchscreen-control-panel': '/images/equipments/dental/fujifilm-dryPix-touchscreen-control-panel.webp',
+  'fujifilm-frypix-edge-printer': '/images/equipments/dental/fujifilm-fryPix-edge-printer.webp',
+  'glazing-unit-close-view': '/images/equipments/dental/glazing-unit-close-view.webp',
+  'metal-zirconia-milling-unit': '/images/equipments/dental/metal-zirconia-milling-unit.webp',
+  'mini-ray-back-view': '/images/equipments/dental/mini-ray-back-view.webp',
+  'mini-ray-digital-control-panel': '/images/equipments/dental/mini-ray-digital-control-panel.webp',
+  'mini-x-ray-device': '/images/equipments/dental/mini-x-ray-device.webp',
+  'modern-dental-clinic-operatory': '/images/equipments/dental/modern-dental-clinic-operatory.webp',
+  'modern-dental-space': '/images/equipments/dental/modern-dental-space.webp',
+  'pediatric-dental-department-room': '/images/equipments/dental/pediatric-dental-department-room.webp',
+  'x-ray-device-on-countertop': '/images/equipments/dental/x-Ray-device-on-countertop.webp',
+  'zirconia-gazing-unit': '/images/equipments/dental/zirconia-gazing-unit.webp',
+  'zirconia-milling-control-panel': '/images/equipments/dental/zirconia-milling-control-panel.webp',
+  'zirconia-milling-machine': '/images/equipments/dental/zirconia-milling-machine.webp'
+};
+
+export const resolveTechnologyFallbackImage = (photoOrUrl) => {
+  const raw = typeof photoOrUrl === 'string'
+    ? photoOrUrl
+    : (photoOrUrl?.image_url || photoOrUrl?.url || '');
+  const clean = String(raw || '').split('?')[0].split('#')[0];
+  const base = clean.split('/').pop() || '';
+  const noExt = base.replace(/\.[^.]+$/, '');
+  const stem = noExt.replace(/_\d{6,}(?:_[a-f0-9]+)?$/i, '').toLowerCase();
+  if (stem && TECH_EQUIPMENT_BY_STEM[stem]) {
+    return TECH_EQUIPMENT_BY_STEM[stem];
+  }
+  const unit = String(photoOrUrl?.unit || '').toLowerCase();
+  if (unit.includes('cosmetic')) return TECH_EQUIPMENT_BY_STEM['pico-laser-machine'];
+  if (unit.includes('body')) return TECH_EQUIPMENT_BY_STEM['cryolipolysis-body-contouring-machine'];
+  return TECH_EQUIPMENT_BY_STEM['cbct-room'];
+};

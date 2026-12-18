@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, X, Images
 } from 'lucide-react';
-import { DEFAULT_MILESTONES } from '../data/milestonesData';
+import { DEFAULT_MILESTONES, resolveMilestoneFallbackImage } from '../data/milestonesData';
 import { milestoneService, MILESTONES_UPDATE_EVENT } from '../services/milestoneService';
 
 const SMOOTH_EASE = [0.25, 0.88, 0.32, 1];
@@ -11,116 +11,76 @@ const SMOOTH_EASE = [0.25, 0.88, 0.32, 1];
 const JOURNEY_WAYPOINTS = [
   {
     id: 'beginning',
-    step: '01',
     label: 'The Beginning',
     isItalicLabel: true,
     offsetClass: 'lg:mt-[26px]',
-    cardIdx: 0,
-    caption: 'The establishment of Jerush Dental Clinic.',
-    sketch: (
-      <svg viewBox="0 0 180 86" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" className="w-40 h-20 text-[#1D4E89]">
-        {/* Left Tree Canopy */}
-        <path d="M36 72V44" />
-        <path d="M36 53l-6-6M36 48l5-4" />
-        <path d="M22 46c-7-3-9-13-3-19 2-7 11-11 19-9 8-4 18 1 19 10 6 4 5 15-3 18-4 3-11 2-16 1-5 2-11 2-16-1Z" />
-        <path d="M25 32c3-4 9-5 14-3M30 40c5-1 10-1 15 1" opacity="0.7" />
-        {/* Original Single-Storey Clinic Building */}
-        <path d="M58 72h84" />
-        <path d="M64 72V40h72v32" />
-        <path d="M58 40l8-11h68l8 11H58Z" />
-        <rect x="74" y="48" width="16" height="14" rx="1" />
-        <path d="M82 48v14M74 55h16" opacity="0.75" />
-        <rect x="97" y="47" width="15" height="25" rx="1" />
-        <path d="M104.5 47v25" opacity="0.7" />
-        <rect x="118" y="48" width="12" height="14" rx="1" />
-        <path d="M124 48v14" opacity="0.75" />
-        <path d="M62 72h90" opacity="0.5" />
-      </svg>
-    )
+    image: '/images/milestones-legacy/2002-first-jerush-building-inaguration/jerush-2002-clinic-inauguration-01.webp',
+    imageAlt: 'Original Jerush Dental Clinic inaugurated in 2002 at Thuckalay',
+    imagePos: 'object-center',
+    caption: 'The establishment of Jerush Dental Clinic.'
   },
   {
     id: '2015',
-    step: '02',
     label: '2015',
     isItalicLabel: false,
     offsetClass: 'lg:mt-[2px]',
-    cardIdx: 1,
-    caption: 'A significant chapter in our growth journey.',
-    sketch: (
-      <motion.svg
-        animate={{ rotate: [-2.4, 2.6, -2.4] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ transformOrigin: '62px 76px' }}
-        viewBox="0 0 140 86"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.45"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-32 h-20 text-[#1D4E89]"
-      >
-        {/* Organic Botanical Olive Growth Stem */}
-        <path d="M62 76C65 56 76 34 94 14" />
-        <path d="M68 62c-11-3-16-10-15-18 8 1 14 7 15 18Z" fill="currentColor" fillOpacity="0.08" />
-        <path d="M74 50c11-2 19-8 20-16-9-1-17 5-20 16Z" fill="currentColor" fillOpacity="0.08" />
-        <path d="M76 44c-10-4-15-12-13-20 8 2 13 9 13 20Z" fill="currentColor" fillOpacity="0.08" />
-        <path d="M84 32c10-1 18-7 19-14-8-1-16 4-19 14Z" fill="currentColor" fillOpacity="0.08" />
-        <path d="M86 24c-7-5-10-12-7-18 6 3 9 10 7 18Z" fill="currentColor" fillOpacity="0.08" />
-        <path d="M94 14c4-4 10-6 15-5-1 5-6 9-15 5Z" fill="currentColor" fillOpacity="0.08" />
-      </motion.svg>
-    )
+    image: '/images/milestones-legacy/2015-chennai-expansion/jerush-2015-chennai-expansion-02.webp',
+    imageAlt: 'Jerush Dental Clinic & Facial Corrective Centre Chennai expansion in 2015',
+    imagePos: 'object-center',
+    caption: 'A significant chapter in our growth journey.'
   },
   {
     id: '2023',
-    step: '03',
     label: '2023',
     isItalicLabel: false,
     offsetClass: 'lg:mt-[22px]',
-    cardIdx: 2,
-    caption: 'Chennai – Second Phase Expansion.',
-    sketch: (
-      <svg viewBox="0 0 200 86" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="w-44 h-20 text-[#1D4E89]">
-        {/* Chennai Heritage Landmark Facade */}
-        <path d="M16 74h168" />
-        <path d="M26 74V46h54v28M120 74V46h54v28" />
-        <path d="M80 74V36h40v38" />
-        {/* Central Clock Spire & Domes */}
-        <path d="M90 36V18h20v18" />
-        <path d="M88 18l12-13 12 13" />
-        <circle cx="100" cy="25" r="4" />
-        <path d="M62 46V30l6-8 6 8v16M126 46V30l6-8 6 8v16" />
-        <path d="M36 58v16M48 58v16M60 58v16M140 58v16M152 58v16M164 58v16" opacity="0.8" />
-        <path d="M34 58a4 4 0 0 1 8 0M46 58a4 4 0 0 1 8 0M138 58a4 4 0 0 1 8 0M150 58a4 4 0 0 1 8 0" />
-        <rect x="92" y="54" width="16" height="20" rx="8" />
-      </svg>
-    )
+    image: '/images/milestones-legacy/2023-chennai-second-phase/chennai-second-phase-ribbon-cutting-ceremony.webp',
+    imageAlt: 'Chennai Second Phase Expansion ribbon cutting ceremony in 2023',
+    imagePos: 'object-[center_20%]',
+    caption: 'Chennai – Second Phase Expansion.'
   },
   {
     id: '2026',
-    step: '04',
     label: '2026',
     isItalicLabel: false,
     offsetClass: 'lg:mt-[0px]',
-    cardIdx: 1,
-    caption: 'A new era with an Advanced Dental & Cosmetic Unit and the Jerushaligne Clear Aligner Manufacturing Unit.',
-    sketch: (
-      <svg viewBox="0 0 190 86" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" className="w-44 h-20 text-[#1D4E89]">
-        {/* Sleek Modern Glass & Aligner Wing Complex */}
-        <path d="M16 72l88-16 62 12v4H16Z" opacity="0.18" fill="currentColor" stroke="none" />
-        <path d="M20 72h152" />
-        {/* Main Perspective Wing */}
-        <path d="M32 72V28l74-14v58" />
-        <path d="M106 14l48 11v47" />
-        <path d="M32 39l74-12M32 51l74-9M32 62l74-6" opacity="0.75" />
-        {/* Architectural Mullions */}
-        <path d="M48 25v47M66 22v50M84 18v54" opacity="0.7" />
-        <path d="M122 18v54M138 22v50" opacity="0.7" />
-        <path d="M106 32l48 8M106 48l48 5" opacity="0.7" />
-        <path d="M24 72V56h12v16M154 72V44h14v28" opacity="0.6" />
-      </svg>
-    )
+    image: '/images/milestones-legacy/2026-jerushaligne-manufacturing-unit/jerushaligne-clear-aligners-unit-open.webp',
+    imageAlt: 'Inauguration of Advanced Dental & Cosmetic Unit and Jerushaligne Clear Aligner Manufacturing Unit in 2026',
+    imagePos: 'object-[center_22%]',
+    caption: 'A new era with an Advanced Dental & Cosmetic Unit and the Jerushaligne Clear Aligner Manufacturing Unit.'
   }
 ];
+
+function WaypointPhotoFrame({
+  wp,
+  isActive,
+  loading = 'eager',
+  frameClassName = 'w-[184px] xl:w-[196px] h-[116px]',
+  outerRadius = 'rounded-2xl p-1.5',
+  innerRadius = 'rounded-xl',
+  imgHoverZoom = false
+}) {
+  return (
+    <div
+      className={`${frameClassName} ${outerRadius} bg-white/95 border transition-all duration-300 shadow-[0_10px_24px_rgba(14,39,82,0.10)] ${
+        isActive
+          ? 'border-brandSky ring-2 ring-brandSky/25 shadow-[0_16px_32px_rgba(12,91,198,0.18)]'
+          : 'border-[#DFD2B8]/85 group-hover:border-sky-300 group-hover:shadow-[0_14px_28px_rgba(14,39,82,0.14)]'
+      }`}
+    >
+      <div className={`w-full h-full ${innerRadius} overflow-hidden bg-[#ECE3D0]`}>
+        <img
+          src={wp.image}
+          alt={wp.imageAlt}
+          loading={loading}
+          className={`w-full h-full object-cover ${wp.imagePos || 'object-center'} ${
+            imgHoverZoom ? 'transition-transform duration-500 group-hover:scale-105' : ''
+          }`}
+        />
+      </div>
+    </div>
+  );
+}
 
 function toRomanNumeral(num) {
   let n = Math.floor(Number(num));
@@ -380,7 +340,7 @@ export default function MilestonesLegacyPage() {
           SECTION 1: WHERE IT ALL BEGAN — HERO & 4-STOP HERITAGE ROUTE
           Vintage textured paper feel + animated olive leaves + paper-frame.webp
       ══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative w-full min-[1281px]:min-h-[calc(100dvh-var(--topbar-height,44px))] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F8F2E4] via-[#F5EDE0] to-[#FAF5EA] pt-24 sm:pt-28 min-[1281px]:pt-32 pb-8 sm:pb-10 lg:pb-10">
+      <section className="relative w-full min-[1281px]:min-h-[calc(100dvh-var(--topbar-height,44px))] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F8F2E4] via-[#F5EDE0] to-[#FAF5EA] pt-24 sm:pt-28 min-[1281px]:pt-28 pb-8 sm:pb-10 lg:pb-10">
         {/* Tactile Vintage Archival Paper Grain & Soft Aged Border Vignette */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.045] mix-blend-multiply z-0" aria-hidden="true">
           <filter id="mlVintagePaperNoise">
@@ -530,7 +490,7 @@ export default function MilestonesLegacyPage() {
 
         {/* Upper Content Grid: Where It All Began (Left) + Paper-Frame Vintage Clinic Card (Right) */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-20 pt-2 sm:pt-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 xl:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-6 xl:gap-8 items-center">
             {/* Left Editorial Origin Header + Pencil Operatory Sketch */}
             <motion.div
               initial={{ opacity: 0, y: 22 }}
@@ -668,9 +628,9 @@ export default function MilestonesLegacyPage() {
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1.05, delay: 0.2, ease: SMOOTH_EASE }}
-              className="lg:col-span-7 relative py-2 sm:py-4"
+              className="lg:col-span-7 relative py-2 sm:py-3"
             >
-              <div className="relative w-full max-w-[660px] mx-auto aspect-[16/11] sm:aspect-[16/10.5] select-none">
+              <div className="relative w-full max-w-[780px] lg:max-w-[820px] xl:w-[104%] xl:-mr-[2%] mx-auto aspect-[16/12] sm:aspect-[16/11.4] select-none">
                 {/* Animated Olive Leaves Peeking Beneath Lower-Left Frame Corner */}
                 <motion.svg
                   animate={{ rotate: [-3.2, 2.8, -3.2], y: [0, -2, 0] }}
@@ -710,7 +670,7 @@ export default function MilestonesLegacyPage() {
                   animate={{ opacity: 1, y: 0, rotate: -5.5 }}
                   transition={{ duration: 1.15, delay: 0.32, ease: SMOOTH_EASE }}
                   whileHover={{ scale: 1.03, y: -4, rotate: -3, transition: { duration: 0.28, ease: 'easeOut' } }}
-                  className="group absolute left-[2%] top-[1%] w-[53%] aspect-[3/2] z-10 hover:z-30"
+                  className="group absolute left-[0%] top-[0%] w-[57%] aspect-[3/2] z-10 hover:z-30"
                 >
                   <div className="relative w-full h-full">
                     <div className="absolute left-[12.2%] top-[12.6%] w-[74%] h-[71%] -rotate-[4deg] overflow-hidden bg-[#D9C5A0]">
@@ -742,7 +702,7 @@ export default function MilestonesLegacyPage() {
                   animate={{ opacity: 1, y: 0, rotate: 2.5 }}
                   transition={{ duration: 1.15, delay: 0.68, ease: SMOOTH_EASE }}
                   whileHover={{ scale: 1.03, y: -5, rotate: 0.5, transition: { duration: 0.28, ease: 'easeOut' } }}
-                  className="group absolute right-[1%] top-[2%] w-[58%] aspect-[3/2] z-20 hover:z-30"
+                  className="group absolute right-[0%] top-[1%] w-[62%] aspect-[3/2] z-20 hover:z-30"
                 >
                   <div className="relative w-full h-full">
                     <div className="absolute left-[12.2%] top-[11.4%] w-[72.4%] h-[70.2%] -rotate-[4deg] overflow-hidden bg-[#D9C5A0]">
@@ -776,7 +736,7 @@ export default function MilestonesLegacyPage() {
                   animate={{ opacity: 1, y: 0, rotate: 1.5 }}
                   transition={{ duration: 1.15, delay: 1.04, ease: SMOOTH_EASE }}
                   whileHover={{ scale: 1.03, y: -4, rotate: 0, transition: { duration: 0.28, ease: 'easeOut' } }}
-                  className="group absolute left-[3%] bottom-[1%] w-[55%] aspect-[3/2] z-30"
+                  className="group absolute left-[1%] bottom-[0%] w-[60%] aspect-[3/2] z-30"
                 >
                   <div className="relative w-full h-full">
                     <div className="absolute left-[12.2%] top-[12.6%] w-[74%] h-[71%] -rotate-[4deg] overflow-hidden bg-[#D9C5A0]">
@@ -807,7 +767,7 @@ export default function MilestonesLegacyPage() {
                   initial={{ opacity: 0, scale: 0.92, y: 16 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 1.1, delay: 1.42, ease: SMOOTH_EASE }}
-                  className="absolute right-[0%] bottom-[1%] w-[47%] z-40 pointer-events-none"
+                  className="absolute right-[0%] bottom-[1%] w-[42%] z-40 pointer-events-none"
                 >
                   <motion.div
                     animate={{ y: [0, -3.5, 0], rotate: [-2, -0.4, -2] }}
@@ -827,12 +787,12 @@ export default function MilestonesLegacyPage() {
           </div>
         </div>
 
-        {/* Lower Centerpiece: Animated 4-Stop Hand-Drawn Heritage Route */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-20 mt-8 sm:mt-10 lg:mt-6">
+        {/* Lower Centerpiece: Animated 4-Stop Heritage Photo Route */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-20 mt-8 sm:mt-10 lg:mt-8">
           {/* Desktop (lg+): Mathematically Aligned Undulating Dotted Heritage Trail */}
           <div className="hidden lg:block relative mt-2">
             {/* Exact 4-Column Center Trail SVG (Columns at 12.5%, 37.5%, 62.5%, 87.5% -> x=150, 450, 750, 1050) */}
-            <div className="absolute inset-x-0 top-[88px] h-[52px] pointer-events-none z-0">
+            <div className="absolute inset-x-0 top-[126px] h-[52px] pointer-events-none z-0">
               <svg viewBox="0 0 1200 52" preserveAspectRatio="none" className="w-full h-full overflow-visible" aria-hidden="true">
                 <defs>
                   <linearGradient id="mlTrailStroke" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -889,13 +849,13 @@ export default function MilestonesLegacyPage() {
                       onClick={() => setActiveStopIdx(idx)}
                       className="flex flex-col items-center text-center cursor-pointer group px-3 xl:px-4"
                     >
-                      {/* Crisp Hand-Drawn Architecture / Growth Sketch (Strict h-[80px] + mb-[8px]) */}
+                      {/* Single Archival Photograph per Milestone Year (Strict h-[116px] + mb-[10px]) */}
                       <motion.div
                         whileHover={{ y: -5, scale: 1.04 }}
                         transition={{ duration: 0.28, ease: SMOOTH_EASE }}
-                        className="h-[80px] mb-[8px] flex items-end justify-center transition-opacity duration-300"
+                        className="h-[116px] mb-[10px] flex items-end justify-center transition-opacity duration-300"
                       >
-                        {wp.sketch}
+                        <WaypointPhotoFrame wp={wp} isActive={isActive} loading="eager" imgHoverZoom />
                       </motion.div>
 
                       {/* Waypoint Node Circle (Strict h-[24px] -> Dot center at 100px before offset) */}
@@ -953,11 +913,15 @@ export default function MilestonesLegacyPage() {
                       : 'border-white shadow-[0_10px_28px_rgba(14,39,82,0.06)] hover:border-sky-200'
                     }`}
                 >
-                  <span className="absolute top-3.5 right-4 text-[11px] font-headline font-extrabold tracking-widest text-brandBlue/50">
-                    {wp.step}
-                  </span>
-                  <div className="h-16 flex items-end justify-center mb-2">
-                    {wp.sketch}
+                  <div className="w-full mb-3">
+                    <WaypointPhotoFrame
+                      wp={wp}
+                      isActive={isActive}
+                      loading="lazy"
+                      frameClassName="w-full aspect-[16/10]"
+                      outerRadius="rounded-xl p-1.5"
+                      innerRadius="rounded-lg"
+                    />
                   </div>
                   <div
                     className={`mt-1 px-4 py-1 rounded-full ${isActive
@@ -1018,7 +982,17 @@ export default function MilestonesLegacyPage() {
                         : 'border-white/95 shadow-[0_8px_22px_rgba(14,39,82,0.06)]'
                       }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="mb-3">
+                      <WaypointPhotoFrame
+                        wp={wp}
+                        isActive={isActive}
+                        loading="lazy"
+                        frameClassName="w-full aspect-[16/10]"
+                        outerRadius="rounded-xl p-1"
+                        innerRadius="rounded-lg"
+                      />
+                    </div>
+                    <div className="flex items-center justify-start">
                       <div
                         className={`px-4 py-1 rounded-full ${isActive
                             ? 'bg-gradient-to-r from-[#CFE9FF]/95 via-[#E1F1FF] to-[#CFE9FF]/95'
@@ -1031,9 +1005,6 @@ export default function MilestonesLegacyPage() {
                         >
                           {wp.label}
                         </span>
-                      </div>
-                      <div className="w-24 h-12 flex items-center justify-end shrink-0 opacity-90 [&>svg]:w-full [&>svg]:h-full">
-                        {wp.sketch}
                       </div>
                     </div>
                     <p className="mt-2.5 text-slate-700 text-[13px] leading-relaxed font-medium">
@@ -1378,6 +1349,15 @@ export default function MilestonesLegacyPage() {
                               alt={heroPhoto.caption || item.title}
                               loading="lazy"
                               decoding="async"
+                              onError={(e) => {
+                                const el = e.currentTarget;
+                                if (el.dataset.fallbackApplied === '1') {
+                                  el.onerror = null;
+                                  return;
+                                }
+                                el.dataset.fallbackApplied = '1';
+                                el.src = resolveMilestoneFallbackImage(item, 0);
+                              }}
                               className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                             />
                           </button>
@@ -1412,6 +1392,15 @@ export default function MilestonesLegacyPage() {
                                   src={thumb.image_url}
                                   alt={thumb.caption || `${item.title} photo ${tIdx + 1}`}
                                   loading="lazy"
+                                  onError={(e) => {
+                                    const el = e.currentTarget;
+                                    if (el.dataset.fallbackApplied === '1') {
+                                      el.onerror = null;
+                                      return;
+                                    }
+                                    el.dataset.fallbackApplied = '1';
+                                    el.src = resolveMilestoneFallbackImage(item, tIdx);
+                                  }}
                                   className="w-full h-full object-cover object-center"
                                 />
                               </button>
@@ -1597,6 +1586,15 @@ export default function MilestonesLegacyPage() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.dataset.fallbackApplied === '1') {
+                    el.onerror = null;
+                    return;
+                  }
+                  el.dataset.fallbackApplied = '1';
+                  el.src = resolveMilestoneFallbackImage(activeMilestone, safeSlideIdx);
+                }}
                 className="max-h-[64vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/10"
               />
               {milestonePhotos.length > 1 && (
@@ -1640,6 +1638,15 @@ export default function MilestonesLegacyPage() {
                     <img
                       src={thumb.image_url}
                       alt={thumb.caption || ''}
+                      onError={(e) => {
+                        const el = e.currentTarget;
+                        if (el.dataset.fallbackApplied === '1') {
+                          el.onerror = null;
+                          return;
+                        }
+                        el.dataset.fallbackApplied = '1';
+                        el.src = resolveMilestoneFallbackImage(activeMilestone, idx);
+                      }}
                       className="w-full h-full object-cover"
                     />
                   </button>

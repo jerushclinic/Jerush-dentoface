@@ -1,11 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Plus, Pencil, Trash2, Calendar, Image as ImageIcon,
+  Plus, Pencil, Trash2, Calendar, Image as ImageIcon, ImageOff,
   AlertCircle, CheckCircle2, ExternalLink
 } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import EventFormModal from '../components/EventFormModal';
-import { galleryService, toEventSlug } from '../../services/galleryService';
+import { galleryService, toEventSlug, normalizeImageUrl, resolveEventFallbackCover } from '../../services/galleryService';
+
+function EventCoverThumb({ row, onMissingUpload }) {
+  const [fallbackMode, setFallbackMode] = useState(false);
+  const [hardFailed, setHardFailed] = useState(false);
+  const primarySrc = normalizeImageUrl(row.cover_image);
+
+  useEffect(() => {
+    setFallbackMode(false);
+    setHardFailed(false);
+  }, [primarySrc]);
+
+  if (!primarySrc || hardFailed) {
+    return (
+      <div className="w-12 h-9 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-sm flex items-center justify-center text-slate-400">
+        {hardFailed ? <ImageOff className="w-3.5 h-3.5 text-amber-500" /> : <span className="text-[8px] font-bold">NO IMG</span>}
+      </div>
+    );
+  }
+
+  const activeSrc = fallbackMode ? resolveEventFallbackCover(row) : primarySrc;
+
+  return (
+    <div
+      className="relative w-12 h-9 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-sm"
+      title={fallbackMode ? 'Server upload missing (404) — showing bundled event banner' : row.title}
+    >
+      <img
+        src={activeSrc}
+        alt={row.title}
+        onError={() => {
+          if (!fallbackMode) {
+            if (primarySrc.includes('/uploads/') && onMissingUpload) {
+              onMissingUpload();
+            }
+            setFallbackMode(true);
+          } else {
+            setHardFailed(true);
+          }
+        }}
+        className="w-full h-full object-cover"
+      />
+      {fallbackMode && (
+        <span className="absolute bottom-0.5 right-0.5 px-1 py-px rounded bg-amber-500/90 text-white text-[7px] font-extrabold tracking-wide">
+          404
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function AdminEvents() {
   const [events, setEvents] = useState([]);
@@ -15,6 +64,7 @@ export default function AdminEvents() {
   const [modalInitialTab, setModalInitialTab] = useState('details');
   const [editingEvent, setEditingEvent] = useState(null);
   const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text: string }
+  const [hasMissingUploads, setHasMissingUploads] = useState(false);
 
   const showToast = (type, text) => {
     setFeedback({ type, text });
@@ -114,20 +164,7 @@ export default function AdminEvents() {
       sortable: false,
       width: '72px',
       render: (row) => (
-        <div className="w-12 h-9 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-sm">
-          {row.cover_image ? (
-            <img
-              src={row.cover_image}
-              alt={row.title}
-              className="w-full h-full object-cover"
-              onError={(e) => { e.target.style.display = 'none'; }}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[8px] font-bold text-slate-400">
-              NO IMG
-            </div>
-          )}
-        </div>
+        <EventCoverThumb row={row} onMissingUpload={() => setHasMissingUploads(true)} />
       )
     },
     {
@@ -241,6 +278,15 @@ export default function AdminEvents() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {hasMissingUploads && (
+        <div className="p-3.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <span>
+            Event album files in <code className="font-mono font-bold">/uploads/events/</code> returned HTTP 404 on the server. Showing local event banners as fallback — restore your server <code className="font-mono font-bold">uploads/</code> folder or re-upload covers/photos.
+          </span>
         </div>
       )}
 

@@ -8,7 +8,10 @@ import {
   HOMEPAGE_TREATMENTS_STORAGE_KEY,
   normalizeTreatmentImage
 } from '../../services/treatmentService';
-import { HOMEPAGE_TREATMENT_CATEGORIES } from '../../data/homepageTreatments';
+import {
+  HOMEPAGE_TREATMENT_CATEGORIES,
+  resolveHomepageTreatmentFallbackImage
+} from '../../data/homepageTreatments';
 
 export default function TreatmentsSection() {
   const navigate = useNavigate();
@@ -118,9 +121,20 @@ export default function TreatmentsSection() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleImageError = (e) => {
-    e.target.onerror = null;
-    e.target.src = '/images/medical-services/hydrafacial.png';
+  const handleImageError = (e, item) => {
+    const el = e.currentTarget;
+    if (el.dataset.fallbackApplied === '1') {
+      el.onerror = null;
+      return;
+    }
+    el.dataset.fallbackApplied = '1';
+    const fallbackSrc = resolveHomepageTreatmentFallbackImage(item);
+    if (el.getAttribute('src') !== fallbackSrc) {
+      el.src = fallbackSrc;
+    } else {
+      el.onerror = null;
+      el.src = '/images/medical-services/hydrafacial.png';
+    }
   };
 
   return (
@@ -241,7 +255,7 @@ export default function TreatmentsSection() {
             >
               {activeItems.length > 0 ? (
                 activeItems.map((item) => {
-                  const imgSrc = normalizeTreatmentImage(item.image) || '/images/medical-services/hydrafacial.png';
+                  const imgSrc = normalizeTreatmentImage(item.image) || resolveHomepageTreatmentFallbackImage(item);
                   return (
                     <div
                       key={item.id}
@@ -257,7 +271,7 @@ export default function TreatmentsSection() {
                             alt={item.title}
                             loading="lazy"
                             decoding="async"
-                            onError={handleImageError}
+                            onError={(e) => handleImageError(e, item)}
                             className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                           />
                         </div>

@@ -211,6 +211,7 @@ function persistImageBytes($bytes, $originalName = '', $prefix = 'event_photo', 
         $written = @file_put_contents($filepath, $bytes);
         if ($written !== false && $written > 0 && is_file($filepath)) {
             @chmod($filepath, 0644);
+            mirrorUploadFileToBackup($safeSubFolder, $filename, $bytes);
             return '/uploads/' . $safeSubFolder . '/' . $filename;
         }
     }

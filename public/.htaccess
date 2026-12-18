@@ -91,17 +91,24 @@ ServerSignature Off
   # Block script/HTML/SVG execution inside uploads if somehow reached via pathinfo
   RewriteRule ^uploads/.*\.(php|phtml|php[0-9]|phar|pl|py|jsp|asp|aspx|sh|cgi|html|htm|xhtml|svg|js|mjs|exe)$ - [F,L,NC]
 
-  # Force HTTPS (optional - uncomment if SSL is active and not handled by Cloudflare)
-  # RewriteCond %{HTTPS} off
-  # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Canonical Host & HTTPS 301 Redirects (single hop to https://www.jerushdentoface.com; excludes dev & localhost)
+  RewriteCond %{HTTP_HOST} ^jerushdentoface\.com$ [NC]
+  RewriteRule ^(.*)$ https://www.jerushdentoface.com/$1 [L,R=301]
+
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{HTTP_HOST} !^localhost [NC]
+  RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Pass Authorization header through to PHP scripts (/api/)
   RewriteCond %{HTTP:Authorization} ^(.*)
   RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
-  # Return 410 Gone immediately for hacked WordPress spam URLs, fake sitemaps & WP probes
+  # Return 410 Gone immediately for hacked WordPress spam URLs, fake/WP sitemaps & WP probes
   RewriteRule ^prize(/.*)?$ - [G,L,NC]
   RewriteRule ^sitemap[0-9]+\.xml$ - [G,L,NC]
+  RewriteRule ^wp-sitemap(-.*)?\.xml$ - [G,L,NC]
   RewriteRule ^(sitemap_index|page-sitemap|post-sitemap|category-sitemap|author-sitemap)\.xml$ - [G,L,NC]
   RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|wp-config\.php|xmlrpc\.php|readme\.html)(/.*)?$ - [G,L,NC]
   RewriteRule ^(feed|comments/feed)(/.*)?$ - [G,L,NC]
@@ -225,15 +232,35 @@ ServerSignature Off
   RewriteRule ^(5-permanent-hair-regrowth-treatments-in-chennai|hair-fall-treatment-in-chennai-guide-to-choose-the-best-hospital|anti-dandruff-treatment-in-chennai)/?$ /hair-care/growth-factor-therapy/gfc-hair [R=301,L,NC]
   RewriteRule ^(10-common-myths-about-hair-transplants|5-facts-hair-transplants)/?$ /hair-care/hair-transplant/fue-hair-transplant [R=301,L,NC]
 
-  # Direct pass-through for backend API endpoints and uploads folder
+  # Direct pass-through for backend API endpoints and existing uploaded files;
+  # self-heal missing /uploads/ files from persistent backup or bundled /images/
   RewriteRule ^api/ - [L]
-  RewriteRule ^uploads/ - [L]
+  RewriteCond %{REQUEST_URI} ^/uploads/(.+)$ [NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  RewriteCond %{REQUEST_URI} ^/uploads/(.+)$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^uploads/(.+)$ /api/uploads_fallback.php?path=$1 [L,QSA]
 
   # Never rewrite existing index.html, robots.txt, or sitemap.xml
   RewriteRule ^(index\.html|robots\.txt|sitemap\.xml)$ - [L]
 
   # Do NOT rewrite missing static asset extensions to index.html (prevents MIME type errors)
   RewriteCond %{REQUEST_URI} !^.*\.(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|mp4|webm|xml)$ [NC]
+
+  # Serve build-time SEO pre-rendered per-route HTML (keeps exact URL & 200 status with zero redirect chains)
+  RewriteCond %{REQUEST_URI} !^/(api|uploads|admin|_seo|images|videos|assets)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/_seo%{REQUEST_URI}.html -f
+  RewriteRule . /_seo%{REQUEST_URI}.html [L]
+
+  RewriteCond %{REQUEST_URI} !^/(api|uploads|admin|_seo|images|videos|assets)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} ^(.+)/$
+  RewriteCond %{DOCUMENT_ROOT}/_seo%1.html -f
+  RewriteRule . /_seo%1.html [L]
 
   # Fallback all other missing routes to React SPA index.html
   RewriteCond %{REQUEST_FILENAME} !-f

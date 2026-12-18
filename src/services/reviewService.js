@@ -30,6 +30,31 @@ export const reviewService = {
 
   deleteReview: async (id) => {
     return apiClient.delete(`/reviews.php?id=${id}`);
+  },
+
+  getGoogleReviews: async ({ refresh = false } = {}) => {
+    try {
+      const qs = refresh ? '?refresh=1' : '';
+      return await apiClient.get(`/google_reviews.php${qs}`);
+    } catch (e) {
+      return {
+        connected: false,
+        enabled: false,
+        rating: 4.8,
+        totalReviews: 1250,
+        lastSyncedAt: null,
+        writeReviewUrls: {
+          thuckalay: 'https://g.page/r/CWwRysJldQJZEBM/review',
+          chennai: 'https://g.page/r/CSJXnBW82h8tEBM/review',
+          trichy: 'https://g.page/r/CbXTRm8xYU3fEBM/review'
+        },
+        reviews: []
+      };
+    }
+  },
+
+  saveGoogleSettings: async (payload) => {
+    return apiClient.post('/google_reviews.php', payload);
   }
 };
 

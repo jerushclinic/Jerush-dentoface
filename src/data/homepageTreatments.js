@@ -304,3 +304,109 @@ export const flattenDefaultHomepageTreatments = () => {
   }
   return flat;
 };
+
+// Map bundled /images/medical-services/home-showcase/* assets by upload stem, slug, and title
+const HOME_SHOWCASE_UPLOAD_STEM_MAP = {
+  // Skin & Laser
+  'laser-hair-removal': '/images/medical-services/home-showcase/skin/laser-hair-removal.webp',
+  'hydrafacial-1': '/images/medical-services/home-showcase/skin/hydrafacial-1.webp',
+  'hydrafacial': '/images/medical-services/home-showcase/skin/hydrafacial-1.webp',
+  'pigmentation-removal': '/images/medical-services/home-showcase/skin/pigmentation-removal.webp',
+  'pimple-treatment': '/images/medical-services/home-showcase/skin/pimple-treatment.webp',
+  'lip-pigmentation': '/images/medical-services/home-showcase/skin/lip-pigmentation.webp',
+  'medi-facial': '/images/medical-services/home-showcase/skin/medi-facial.webp',
+  'chemical-peel': '/images/medical-services/home-showcase/skin/chemical-peel.webp',
+  'botox': '/images/medical-services/home-showcase/skin/botox.webp',
+  'co2-laser-therapy': '/images/medical-services/home-showcase/skin/co2-laser-therapy.webp',
+  'excimer-laser-therapy': '/images/medical-services/home-showcase/skin/excimer-laser-therapy.webp',
+  'face-analysis': '/images/medical-services/home-showcase/skin/face-analysis.webp',
+  'glutathione-iv-treatment': '/images/medical-services/home-showcase/skin/glutathione-iv-treatment.webp',
+  'skin-tag-removal': '/images/medical-services/home-showcase/skin/skin-tag-removal.webp',
+  'skin-tag-removal2': '/images/medical-services/home-showcase/skin/skin-tag-removal2.webp',
+  // Dental Care
+  'clear-aligner': '/images/medical-services/home-showcase/dental/clear-aligner.webp',
+  'dental-varnish': '/images/medical-services/home-showcase/dental/dental-varnish.webp',
+  'flap-surgery': '/images/medical-services/home-showcase/dental/flap-surgery.webp',
+  'root-canal-treatment': '/images/medical-services/home-showcase/dental/root-canal-treatment.webp',
+  'cbct-scan': '/images/medical-services/home-showcase/dental/3d-dental-imaging.webp',
+  '3d-dental-imaging': '/images/medical-services/home-showcase/dental/3d-dental-imaging.webp',
+  'dental-scaling': '/images/medical-services/home-showcase/dental/dental-scaling.webp',
+  'dental-filling': '/images/medical-services/home-showcase/dental/dental-filling.webp',
+  'wisdom-tooth-surgery': '/images/medical-services/home-showcase/dental/wisdom-tooth-surgery.webp',
+  // Hair Restoration
+  'gfc-hair-therapy': '/images/medical-services/home-showcase/hair/gfc-hair-therapy.webp',
+  'hair-transplant': '/images/medical-services/home-showcase/hair/hair-transplant.webp',
+  'platelet-rich-plasma-prp': '/images/medical-services/home-showcase/hair/platelet-rich-plasma-PRP.webp',
+  'bio-cell-therapy': '/images/medical-services/home-showcase/hair/bio-cell-therapy.webp',
+  'qr-678': '/images/medical-services/home-showcase/hair/qr-678.webp',
+  'hair-analyser': '/images/medical-services/home-showcase/hair/hair-analyser.webp',
+  'exocell-therapy': '/images/medical-services/home-showcase/hair/exocell-therapy.webp',
+  'scalp-treatment': '/images/medical-services/home-showcase/hair/scalp-treatment.webp',
+  // Body Contouring
+  'cryolipolysis': '/images/medical-services/home-showcase/body/cryolipolysis.webp',
+  'em-sculpting': '/images/medical-services/home-showcase/body/em-sculpting.webp',
+  'arm-fat-reduction': '/images/medical-services/home-showcase/body/arm-fat-reduction.webp'
+};
+
+const HOME_SHOWCASE_CATEGORY_DEFAULTS = {
+  cosmetic: '/images/medical-services/home-showcase/skin/hydrafacial-1.webp',
+  dental: '/images/medical-services/home-showcase/dental/clear-aligner.webp',
+  hair: '/images/medical-services/home-showcase/hair/gfc-hair-therapy.webp',
+  body: '/images/medical-services/home-showcase/body/cryolipolysis.webp'
+};
+
+const DEFAULT_IMAGE_BY_SLUG = Object.values(DEFAULT_HOMEPAGE_TREATMENTS)
+  .flat()
+  .reduce((acc, item) => {
+    if (item?.slug && item?.image) acc[item.slug.toLowerCase()] = item.image;
+    return acc;
+  }, {});
+
+export const resolveHomepageTreatmentFallbackImage = (item) => {
+  if (!item) return '/images/medical-services/hydrafacial.png';
+
+  // 1. Match bundled local asset from Admin upload filename stem (<stem>_<timestamp>_<hash>.ext)
+  const rawImg = String(item.image || '').trim();
+  const uploadMatch = rawImg.match(/\/uploads\/treatments\/([^/?#]+?)(?:_\d{6,}_[a-f0-9]+)?\.[a-z0-9]+$/i);
+  if (uploadMatch && uploadMatch[1]) {
+    const stem = uploadMatch[1].toLowerCase();
+    if (HOME_SHOWCASE_UPLOAD_STEM_MAP[stem]) {
+      return HOME_SHOWCASE_UPLOAD_STEM_MAP[stem];
+    }
+  }
+
+  // 2. Match curated showcase photo by semantic title keywords (resilient even when title/slug were edited)
+  const title = String(item.title || '').toLowerCase();
+  if (/laser\s*hair/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['laser-hair-removal'];
+  if (/hydra\s*facial/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['hydrafacial-1'];
+  if (/medi\s*facial/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['medi-facial'];
+  if (/pigment|melasma/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['pigmentation-removal'];
+  if (/pimple|acne/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['pimple-treatment'];
+  if (/lip/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['lip-pigmentation'];
+  if (/chemical\s*peel/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['chemical-peel'];
+  if (/botox|filler/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['botox'];
+  if (/aligner/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['clear-aligner'];
+  if (/varnish|fluoride/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['dental-varnish'];
+  if (/flap/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['flap-surgery'];
+  if (/root\s*canal/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['root-canal-treatment'];
+  if (/3d|cbct|imaging/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['cbct-scan'];
+  if (/scaling/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['dental-scaling'];
+  if (/wisdom/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['wisdom-tooth-surgery'];
+  if (/gfc/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['gfc-hair-therapy'];
+  if (/transplant/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['hair-transplant'];
+  if (/prp/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['platelet-rich-plasma-prp'];
+  if (/bio[-\s]?cell/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['bio-cell-therapy'];
+  if (/qr\s*678/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['qr-678'];
+  if (/analyser|analyzer/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['hair-analyser'];
+  if (/exocell/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['exocell-therapy'];
+  if (/cryolipolysis/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['cryolipolysis'];
+  if (/emsculpt/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['em-sculpting'];
+  if (/arm\s*fat|hifu/.test(title)) return HOME_SHOWCASE_UPLOAD_STEM_MAP['arm-fat-reduction'];
+
+  // 3. Match canonical default by slug, or category-appropriate showcase image
+  const slug = String(item.slug || item.id || '').toLowerCase();
+  if (DEFAULT_IMAGE_BY_SLUG[slug]) return DEFAULT_IMAGE_BY_SLUG[slug];
+
+  const cat = normalizeHomepageCategory(item.category);
+  return HOME_SHOWCASE_CATEGORY_DEFAULTS[cat] || '/images/medical-services/hydrafacial.png';
+};

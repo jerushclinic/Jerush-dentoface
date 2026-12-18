@@ -82,9 +82,11 @@ export const ROUTE_SEO_MAP = {
       'Join Jerush dental outreach camps offering free preventive oral health screening, cancer awareness, and family guidance.'
   },
   '/reviews': {
-    title: 'Patient Reviews & Smile Ratings | Jerush',
+    title: 'Patient & Google Reviews | Jerush Dentofacial & Cosmetic Laser Centre',
     description:
-      'Read verified patient testimonials, reviews, and experiences across our dental, orthodontic, skin, and hair care Centres.'
+      'Read verified 4.8-star Google and patient reviews for dental implants, Jerushaligne clear aligners, hair transplantation & laser skin care at Jerush Centres in Thuckalay, Chennai & Trichy.',
+    keywords:
+      'Jerush Dentofacial reviews, Jerush Google reviews, patient testimonials Thuckalay, Jerush Chennai reviews, Jerush Trichy reviews, dental implants reviews Tamil Nadu, hair transplant reviews Chennai, Jerushaligne clear aligners reviews'
   },
   '/video-testimonials': {
     title: 'Video Testimonials & Patient Stories | Jerush',
@@ -165,6 +167,11 @@ export const ROUTE_SEO_MAP = {
     title: 'Dr. A. Prabin — Chief Executive Officer | Jerush',
     description:
       'Profile of Dr. A. Prabin, Chief Executive Officer guiding regional expansion, clinical quality, and global patient care.'
+  },
+  '/leadership/mr-rajesh-kumar-pious-manager-jerush-groups': {
+    title: 'Mr. Rajesh Kumar Pious — Manager, Jerush Groups | Jerush',
+    description:
+      'Profile of Mr. Rajesh Kumar Pious, Manager of Jerush Groups leading hospital operations, team coordination, and multi-centre patient services.'
   },
 
   // ─── Dental Care Treatment Pages ───
@@ -490,9 +497,83 @@ export const ROUTE_SEO_MAP = {
     title: 'Emsculpt Muscle & Body Contouring | Jerush',
     description: 'HIFEM electromagnetic toning building abdominal and gluteal muscle definition while burning fat.'
   },
+
+  // ─── Key Specialist Treatments & Diagnostics ───
+  '/treatments/tooth-coloured-restorations': {
+    title: 'Tooth-Coloured Restorations & Composite Fillings | Jerush',
+    description: 'Natural shade-matched composite dental fillings restoring decayed or chipped teeth with durable, metal-free aesthetic precision.'
+  },
+  '/treatments/skin-whitening-treatment': {
+    title: 'Skin Brightening & Tone Correction Treatment | Jerush',
+    description: 'Dermatologist-guided skin brightening combining medical peels, Q-Switched laser toning, and pigmentation correction.'
+  },
+  '/treatments/full-body-laser-hair-reduction': {
+    title: 'Laser Hair Reduction | Full Body, Bikini & Brazilian | Jerush',
+    description: 'Safe FDA-cleared diode laser hair reduction for Indian skin tones across full body, underarms, legs, bikini, and intimate Brazilian zones.'
+  },
+  '/treatments/facial-hair-reduction': {
+    title: 'Facial Laser Hair Reduction | Safe Diode Laser | Jerush',
+    description: 'Painless, targeted diode laser facial hair reduction for upper lip, chin, sideburns, and jawline with cooling protection.'
+  },
+  '/dental-care/oral-maxillofacial-care/corrective-jaw-surgery': {
+    title: 'Corrective Jaw & Orthognathic Surgery | Jerush',
+    description: 'Specialist oral and maxillofacial orthognathic jaw surgery improving facial symmetry, bite function, and airway balance.'
+  },
+  '/dental-care/radiology/cbct-3d': {
+    title: '3D CBCT Dental Cone-Beam Scan | Jerush Radiology',
+    description: 'High-resolution 3D Cone-Beam Computed Tomography (CBCT) imaging for dental implants, root canals, and maxillofacial planning.'
+  },
+  '/dental-care/radiology/opg': {
+    title: 'OPG Digital Panoramic Dental X-Ray | Jerush',
+    description: 'Low-dose digital Orthopantomogram (OPG) full-mouth jaw X-ray for wisdom teeth, orthodontics, and implant evaluation.'
+  },
+  '/dental-care/radiology/towen-s-view': {
+    title: "Towne's View Cranial & Condyle Dental X-Ray | Jerush",
+    description: "Specialized Towne's view maxillofacial radiography evaluating mandibular condyles and trauma assessment at Jerush."
+  },
+  '/dental-care/radiology/water-s-view': {
+    title: "Water's View Sinus & Midface Radiograph | Jerush",
+    description: "Diagnostic Water's projection radiography assessing maxillary sinuses and midfacial bones accurately."
+  },
+  '/dental-care/radiology/submentovertex-view': {
+    title: 'Submentovertex Skull Base & Zygoma View | Jerush',
+    description: 'Precision submentovertex maxillofacial imaging evaluating zygomatic arches and cranial base structures.'
+  },
+  '/dental-care/radiology/tmj-frontal-view': {
+    title: 'TMJ Frontal View Jaw Joint Radiograph | Jerush',
+    description: 'Targeted frontal temporomandibular joint (TMJ) diagnostic imaging for jaw clicking, asymmetry, and joint evaluation.'
+  },
+  '/dental-care/radiology/tmj-lateral-view': {
+    title: 'TMJ Lateral View Jaw Joint Imaging | Jerush',
+    description: 'Open and closed-mouth lateral TMJ joint radiographs diagnosing condylar translation and jaw disorders.'
+  },
+  '/dental-care/radiology/maxillary-sinus-view': {
+    title: 'Maxillary Sinus Diagnostic Dental View | Jerush',
+    description: 'Dedicated maxillary sinus imaging prior to dental implants, sinus lifts, and oral pathology care.'
+  },
   '/blog': {
     title: 'Medical Insights & Health Articles | Jerush',
     description: 'Read doctor-authored articles, procedure guides, and oral and skin health insights from Jerush specialists.'
+  },
+  '/blog/brazilian-laser-hair-removal-guide-india': {
+    title: 'Brazilian Laser Hair Removal India | Safety, Cost & Results | Jerush',
+    description: 'Explore FDA-cleared diode Brazilian and bikini laser hair reduction for Indian skin tones at Jerush Centres. Safe, private, pain-minimized care in Tamil Nadu & UAE.'
+  },
+  '/blog/clear-aligners-perfect-smile': {
+    title: 'Clear Aligners Treatment at Jerush Dentofacial | Jerushaligne',
+    description: 'Learn about invisible Jerushaligne clear aligners at Jerush Centres. Digital 3D scan planning, transparent cost factors, and comfort benefits.'
+  },
+  '/blog/fractional-co2-laser-resurfacing': {
+    title: 'Fractional CO2 Laser Resurfacing for Acne Scars | Jerush',
+    description: 'Learn how FDA-cleared Fractional CO2 laser treatments reduce deep acne scars and tighten skin texture safely at Jerush Centres.'
+  },
+  '/blog/gfc-hair-restoration-science': {
+    title: 'GFC Hair Regrowth Therapy Tamil Nadu | Jerush',
+    description: 'Learn how GFC hair restoration uses pure platelet growth factors to thicken thinning hair without surgical downtime at Jerush.'
+  },
+  '/blog/dental-implants-in-chennai-cost-benefits-procedure': {
+    title: 'Dental Implants in Chennai: Cost, Benefits & Procedure | Jerush',
+    description: 'Looking for dental implants in Chennai? Compare single tooth and full-arch implant options, materials, and transparent consultation planning at Jerush Dentofacial.'
   }
 };
 
@@ -597,6 +678,7 @@ const ADMIN_ROUTE_TITLES = {
   '/admin': 'Admin Dashboard | Jerush',
   '/admin/login': 'Admin Sign In | Jerush',
   '/admin/marquee': 'Admin Marquee News | Jerush',
+  '/admin/notifications': 'Admin Popup Notifications | Jerush',
   '/admin/events': 'Admin Events & Albums | Jerush',
   '/admin/milestones': 'Admin Milestones & Legacy | Jerush',
   '/admin/camps': 'Admin Outreach Camps | Jerush',

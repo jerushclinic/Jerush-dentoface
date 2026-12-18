@@ -7,6 +7,7 @@ import BackToTop from './layout/BackToTop.jsx';
 import FloatingActions from './layout/FloatingActions.jsx';
 import AppRoutes from './routes/AppRoutes.jsx';
 import SeoManager from './components/common/SeoManager.jsx';
+import NotificationPopup from './components/common/NotificationPopup.jsx';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext.jsx';
 
 const AdminRoutes = lazy(() => import('./admin/routes/AdminRoutes.jsx'));
@@ -86,6 +87,7 @@ function AppContent() {
       <Footer />
       <BackToTop />
       <FloatingActions />
+      <NotificationPopup />
     </div>
   );
 }

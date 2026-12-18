@@ -6,7 +6,7 @@
   "main": "index.html",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-media-manifest.mjs && vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
     "build:css": "tailwindcss -i ./src/input.css -o ./assets/css/tailwind-compiled.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./assets/css/tailwind-compiled.css --watch"

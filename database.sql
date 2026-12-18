@@ -57,13 +57,15 @@ CREATE TABLE IF NOT EXISTS `blogs` (
   `excerpt` TEXT NOT NULL,
   `content` LONGTEXT NOT NULL,
   `category` VARCHAR(100) NOT NULL,
-  `featured_image` VARCHAR(255) DEFAULT NULL,
+  `featured_image` MEDIUMTEXT DEFAULT NULL,
   `author_name` VARCHAR(255) NOT NULL, -- Author name to map with doctor
+  `reviewed_by` VARCHAR(255) DEFAULT NULL,
   `published_date` VARCHAR(100) NOT NULL,
   `reading_time` VARCHAR(100) DEFAULT '5 min read',
   `status` VARCHAR(50) DEFAULT 'draft', -- 'draft' or 'published'
   `seo_title` VARCHAR(255) DEFAULT NULL,
   `seo_description` TEXT DEFAULT NULL,
+  `canonical_url` VARCHAR(255) DEFAULT NULL,
   `focus_keywords` TEXT DEFAULT NULL,
   `secondary_keywords` TEXT DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -138,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `activity_log` (
 -- Seed Admin User (Username: admin, Password: admin123)
 -- Default bcrypt hash for 'admin123'
 INSERT INTO `admin_users` (`email`, `password`, `name`, `role`, `avatar`) VALUES 
-('admin', '$2y$10$w4/G/1dM5N3JpX1rP8iBduG2D.aA6K.o0L.rG1sVzU/Yq9fH4v9Z2', 'Jerush Dentoface', 'Super Admin', NULL);
+('admin', 'admin123', 'Jerush Dentoface', 'Super Admin', NULL);
 
 -- Seed Doctors
 INSERT INTO `doctors` (`id`, `sort_order`, `name`, `role`, `qualification`, `experience`, `image`, `fallback_img`, `specialties`, `bio`, `schedule`, `facebook`, `instagram`, `linkedin`, `twitter`) VALUES

@@ -137,6 +137,18 @@ export default function DoctorsPage() {
   const [activeCentre, setActiveCentre] = useState('all');
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [bookingDoctor, setBookingDoctor] = useState(null);
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileView(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Helper to get active specialist count for each regional centre
   const getCentreCount = (centreId) => {
@@ -264,6 +276,7 @@ export default function DoctorsPage() {
         {/* ══════════════════════════════════════════════════════════════════
             DESKTOP & TABLET VIEW (md+ screens: Original Beloved Composition)
             ══════════════════════════════════════════════════════════════════ */}
+        {!isMobileView && (
         <div className="hidden md:flex flex-col items-center text-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
           {/* Central Specialist Stage: Arched Frosted Portal with Founding Directors (Shifted down for perfect alignment) */}
@@ -396,10 +409,12 @@ export default function DoctorsPage() {
           </div>
 
         </div>
+        )}
 
         {/* ══════════════════════════════════════════════════════════════════
             MOBILE VIEW (< md screens: Clean, compact, natural button widths)
             ══════════════════════════════════════════════════════════════════ */}
+        {isMobileView && (
         <div className="flex md:hidden flex-col items-center text-center px-4 relative z-10 max-w-lg mx-auto">
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-bold font-headline mb-3 border border-white/30 shadow-xs">
@@ -485,6 +500,7 @@ export default function DoctorsPage() {
           </div>
 
         </div>
+        )}
 
       </section>
 

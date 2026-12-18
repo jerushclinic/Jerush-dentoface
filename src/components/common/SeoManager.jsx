@@ -24,7 +24,7 @@ function upsertCanonical(href) {
   link.setAttribute('href', href);
 }
 
-export function applySeoMetadata({ title, description, canonicalPath, image, noindex = false } = {}) {
+export function applySeoMetadata({ title, description, keywords, canonicalPath, image, noindex = false } = {}) {
   if (typeof document === 'undefined') return;
 
   const finalTitle = String(title || DEFAULT_SEO.title).trim();
@@ -39,7 +39,10 @@ export function applySeoMetadata({ title, description, canonicalPath, image, noi
 
   document.title = finalTitle;
   upsertMeta('name', 'description', finalDescription);
-  upsertMeta('property', 'og:locale', 'en_US');
+  if (keywords && String(keywords).trim()) {
+    upsertMeta('name', 'keywords', String(keywords).trim());
+  }
+  upsertMeta('property', 'og:locale', 'en_IN');
   upsertMeta('property', 'og:site_name', SITE_NAME);
   upsertMeta('property', 'og:type', 'website');
   upsertMeta('property', 'og:title', finalTitle);

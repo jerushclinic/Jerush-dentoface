@@ -104,6 +104,7 @@ function persistMilestoneImageBytes($bytes, $originalName = '') {
         $written = @file_put_contents($filepath, $bytes);
         if ($written !== false && $written > 0 && is_file($filepath)) {
             @chmod($filepath, 0644);
+            mirrorUploadFileToBackup('milestones', $filename, $bytes);
             return '/uploads/milestones/' . $filename;
         }
     }

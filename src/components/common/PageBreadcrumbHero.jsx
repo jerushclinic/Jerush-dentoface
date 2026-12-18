@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 export default function PageBreadcrumbHero({ title, breadcrumbs = [] }) {
   const location = useLocation();
-  const currentUrl = `https://jerushhospital.com${location.pathname}`;
+  const currentUrl = `https://www.jerushdentoface.com${location.pathname}`;
 
   // Prevent duplicate 'Home' if passed in breadcrumbs
   const normalizedCrumbs = (breadcrumbs || []).filter((crumb, idx) => {
@@ -30,30 +30,61 @@ export default function PageBreadcrumbHero({ title, breadcrumbs = [] }) {
     instagram: 'https://www.instagram.com/jerush_dentoface/'
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://www.jerushdentoface.com/'
+      },
+      ...normalizedCrumbs.map((crumb, idx) => {
+        const target = crumb.path || crumb.href || location.pathname;
+        const absItem = target.startsWith('http')
+          ? target
+          : `https://www.jerushdentoface.com${target.startsWith('/') ? target : `/${target}`}`;
+        return {
+          '@type': 'ListItem',
+          position: idx + 2,
+          name: crumb.label,
+          item: absItem
+        };
+      })
+    ]
+  };
+
   return (
     <section className="jerush-contact-hero font-body">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <div className="jerush-container">
         {/* Breadcrumb trail */}
-        <ul className="jerush-breadcrumbs">
-          <li className="jerush-breadcrumb-item">
-            <Link to="/" onClick={handleLinkClick}>Home</Link>
-          </li>
-          {normalizedCrumbs.map((crumb, idx) => {
-            const target = crumb.path || crumb.href;
-            return (
-              <React.Fragment key={idx}>
-                <li className="jerush-breadcrumb-separator">/</li>
-                <li className={`jerush-breadcrumb-item ${crumb.active ? 'active' : ''}`}>
-                  {target ? (
-                    <Link to={target} onClick={handleLinkClick}>{crumb.label}</Link>
-                  ) : (
-                    <span>{crumb.label}</span>
-                  )}
-                </li>
-              </React.Fragment>
-            );
-          })}
-        </ul>
+        <nav aria-label="Breadcrumb">
+          <ul className="jerush-breadcrumbs">
+            <li className="jerush-breadcrumb-item">
+              <Link to="/" onClick={handleLinkClick}>Home</Link>
+            </li>
+            {normalizedCrumbs.map((crumb, idx) => {
+              const target = crumb.path || crumb.href;
+              return (
+                <React.Fragment key={idx}>
+                  <li className="jerush-breadcrumb-separator">/</li>
+                  <li className={`jerush-breadcrumb-item ${crumb.active ? 'active' : ''}`}>
+                    {target ? (
+                      <Link to={target} onClick={handleLinkClick}>{crumb.label}</Link>
+                    ) : (
+                      <span>{crumb.label}</span>
+                    )}
+                  </li>
+                </React.Fragment>
+              );
+            })}
+          </ul>
+        </nav>
 
         {/* Title + Share row */}
         <div className="jerush-breadcrumb-title-row">

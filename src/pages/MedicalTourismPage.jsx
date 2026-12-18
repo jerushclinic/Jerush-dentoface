@@ -507,6 +507,208 @@ const SEC6_TREATMENT_OPTIONS = [
   { id: 'Body', label: 'Body', icon: '/images/medical-tourism/icons/human-body.webp' }
 ];
 
+// Section 3B: Clinical Medical Tourism Packages (Dental, Skin, Hair, Body)
+const CLINICAL_TOURISM_PACKAGES = [
+  {
+    id: 'Dental',
+    title: 'Dental',
+    icon: '/images/medical-tourism/icons/tooth.webp',
+    image: '/images/medical-services/home-showcase/dental/clear-aligner.webp',
+    imageAlt: 'Jerush Digital Dental and Clear Aligner Care',
+    heroHeightClass: 'h-32 sm:h-36',
+    compactCards: true,
+    headerGradient: 'from-[#064BA8] via-[#0B67DE] to-[#0095EA]',
+    pillarBg: 'from-[#EFF6FF] via-[#F7FAFF] to-white',
+    pillarBorder: 'border-sky-200/75',
+    checkColor: 'text-[#0B67DE]',
+    ctaStyle: 'bg-[#E6F1FF] hover:bg-[#0B67DE] text-[#064BA8] hover:text-white border-sky-200/90',
+    packages: [
+      {
+        id: 'dental-implant',
+        title: 'Dental Implant',
+        items: [
+          'Doctor consultation',
+          'Digital x-ray',
+          'Digital Impression',
+          'Implant Planning',
+          'Full-mouth scaling',
+          'Implant Placement',
+          'Post-treatment evaluation'
+        ]
+      },
+      {
+        id: 'aligner',
+        title: 'Aligner',
+        highlightText: '(within 2 days at an affordable price)',
+        featured: true,
+        items: [
+          'Orthodontic consultation',
+          'Digital X-rays',
+          'Scaling and Polishing',
+          'Digital Impression',
+          'Clear Aligner treatment planning',
+          'Aligner Delivery and fixation'
+        ]
+      },
+      {
+        id: 'complete-dental-health',
+        title: 'Complete Dental Health',
+        items: [
+          'Comprehensive dental consultation',
+          'Digital X-rays (as required)',
+          'Oral cancer Screening',
+          'Scaling & Polishing',
+          'Cavity assessments',
+          'Treatment recommendations',
+          'Preventive dental care instructions'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'Skin',
+    title: 'Skin',
+    icon: '/images/medical-tourism/icons/skincare-face.webp',
+    image: '/images/medical-services/home-showcase/skin/hydrafacial-1.webp',
+    imageAlt: 'Jerush Hydrafacial and Cosmetic Skin Laser Suite',
+    heroHeightClass: 'h-40 sm:h-44',
+    headerGradient: 'from-[#0776BA] via-[#1396DE] to-[#39B6F2]',
+    pillarBg: 'from-[#EDF9FF] via-[#F6FBFF] to-white',
+    pillarBorder: 'border-sky-200/75',
+    checkColor: 'text-[#0E86CC]',
+    ctaStyle: 'bg-[#E5F6FF] hover:bg-[#0E86CC] text-[#0776BA] hover:text-white border-sky-200/90',
+    bottomShowcase: {
+      title: 'Pico Laser & CO2 Resurfacing',
+      subtitle: 'Targeted pigmentation, scar & skin brightening care',
+      images: [
+        {
+          src: '/images/medical-services/home-showcase/skin/pigmentation-removal.webp',
+          alt: 'Jerush Pigmentation & Laser Skin Treatment'
+        },
+        {
+          src: '/images/medical-services/home-showcase/skin/co2-laser-therapy.webp',
+          alt: 'Jerush CO2 Laser Skin Rejuvenation'
+        }
+      ]
+    },
+    packages: [
+      {
+        id: 'advanced-aesthetic-treatments',
+        title: 'Advanced Aesthetic Treatments',
+        items: [
+          'Skin analysis',
+          'Chin Contouring',
+          'Pico Laser & Tattoo removal',
+          'Pigmentation & Scar removal',
+          'Skin Brightening'
+        ]
+      },
+      {
+        id: 'skin-rejuvenation-care',
+        title: 'Skin Rejuvenation & Care',
+        items: [
+          'Hydrafacial',
+          'Chemical Peel',
+          'Anti-ageing skin treatments',
+          'Skin rejuvenations',
+          'Acne treatments',
+          'Co2 laser treatments'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'Hair',
+    title: 'Hair',
+    icon: '/images/medical-tourism/icons/hair-follicle.webp',
+    image: '/images/medical-services/home-showcase/hair/hair-transplant.webp',
+    imageAlt: 'Jerush Hair Restoration and Trichology Care',
+    heroHeightClass: 'h-40 sm:h-44',
+    headerGradient: 'from-[#0A7784] via-[#0E929E] to-[#2CB6C2]',
+    pillarBg: 'from-[#ECF9FA] via-[#F5FCFC] to-white',
+    pillarBorder: 'border-teal-200/75',
+    checkColor: 'text-[#0E8B96]',
+    ctaStyle: 'bg-[#E4F7F8] hover:bg-[#0E8B96] text-[#0A7784] hover:text-white border-teal-200/90',
+    bottomShowcase: {
+      title: 'PRP / GFC & Scalp Therapy',
+      subtitle: 'Follicular analysis, scalp therapy & regrowth boosters',
+      images: [
+        {
+          src: '/images/medical-services/home-showcase/hair/gfc-hair-therapy.webp',
+          alt: 'Jerush GFC Hair Growth Treatment'
+        },
+        {
+          src: '/images/medical-services/home-showcase/hair/scalp-treatment.webp',
+          alt: 'Jerush Complete Hair & Scalp Care'
+        }
+      ]
+    },
+    packages: [
+      {
+        id: 'hair-restoration',
+        title: 'Hair Restoration',
+        items: [
+          'Doctor Consultation',
+          'Hair and scalp analysis',
+          'Medical Checkup (Lab)',
+          'Donor area assessment',
+          'Hair Transplant',
+          'PRP/GFC or other hair growth treatments'
+        ]
+      },
+      {
+        id: 'complete-hair-scalp-care',
+        title: 'Complete Hair & Scalp Care',
+        items: [
+          'Scalp examination',
+          'Dandruff assessment',
+          'Hair fall evaluation',
+          'Scalp treatment',
+          'Hair growth treatment'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'Body',
+    title: 'Body',
+    icon: '/images/medical-tourism/icons/human-body.webp',
+    image: '/images/medical-services/home-showcase/body/em-sculpting.webp',
+    imageAlt: 'Jerush EM Sculpting and Body Contouring Treatment',
+    heroHeightClass: 'h-44 sm:h-48',
+    headerGradient: 'from-[#3D46B5] via-[#535DD2] to-[#747EE8]',
+    pillarBg: 'from-[#F1F2FF] via-[#F8F9FF] to-white',
+    pillarBorder: 'border-indigo-200/75',
+    checkColor: 'text-[#515AD0]',
+    ctaStyle: 'bg-[#ECEEFF] hover:bg-[#515AD0] text-[#3D46B5] hover:text-white border-indigo-200/90',
+    bottomShowcase: {
+      title: 'RF Treatment & Result Analysis',
+      subtitle: 'Medical checkup, RF body sculpting & tailored nutrition guidance',
+      images: [
+        {
+          src: '/images/medical-services/home-showcase/body/rf-body-contour.webp',
+          alt: 'Jerush RF Body Contouring Treatment'
+        }
+      ]
+    },
+    packages: [
+      {
+        id: 'body-contouring',
+        title: 'Body Contouring',
+        items: [
+          'Doctor Consultation',
+          'Medical Checkup',
+          'Physical Parameter Assessment',
+          'EM Sculpting',
+          'RF treatment',
+          'Nutrition Advice',
+          'Result Analysis'
+        ]
+      }
+    ]
+  }
+];
+
 export default function MedicalTourismPage() {
   // ─── Section 1 (Hero Carousel) State ─────────────────────────────
   const heroCarouselRef = useRef(null);
@@ -539,6 +741,27 @@ export default function MedicalTourismPage() {
   });
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [submittedEnquiry, setSubmittedEnquiry] = useState(null);
+
+  const handleSelectClinicalPackage = (disciplineId, packageTitle = '') => {
+    setSubmittedEnquiry(null);
+    setEnquiryForm((prev) => {
+      const nextTreatments = prev.treatments.includes(disciplineId)
+        ? prev.treatments
+        : [...prev.treatments, disciplineId];
+      const nextMessage = packageTitle
+        ? `Interested in the ${packageTitle} (${disciplineId}) medical tourism package.`
+        : prev.message || `Interested in ${disciplineId} medical tourism packages.`;
+      return {
+        ...prev,
+        treatments: nextTreatments,
+        message: nextMessage
+      };
+    });
+    const el = document.getElementById('international-enquiry');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   // SEO Page Title and Meta updates
   useEffect(() => {
@@ -1151,8 +1374,8 @@ export default function MedicalTourismPage() {
                       type="button"
                       onClick={() => handleTabChange(tab.id)}
                       className={`relative px-4 sm:px-6 py-2 sm:py-2.5 rounded-full font-headline text-xs sm:text-sm transition-all duration-300 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${isActive
-                          ? 'bg-gradient-to-r from-[#0066FF] to-[#009CEE] text-white font-bold shadow-[0_4px_16px_rgba(0,102,255,0.35)]'
-                          : 'text-[#0B254E]/75 hover:text-[#0066FF] font-semibold hover:bg-white/50'
+                        ? 'bg-gradient-to-r from-[#0066FF] to-[#009CEE] text-white font-bold shadow-[0_4px_16px_rgba(0,102,255,0.35)]'
+                        : 'text-[#0B254E]/75 hover:text-[#0066FF] font-semibold hover:bg-white/50'
                         }`}
                     >
                       <MapPin className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#0066FF]'}`} />
@@ -1287,11 +1510,10 @@ export default function MedicalTourismPage() {
                   type="button"
                   onClick={() => scrollToSec2Index(idx)}
                   aria-label={`View ${dest.name}`}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === sec2ActiveIdx
-                      ? 'w-6 bg-[#0066FF] shadow-[0_2px_8px_rgba(0,102,255,0.4)]'
-                      : 'w-2 bg-sky-400/45 hover:bg-sky-500/70'
-                  }`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === sec2ActiveIdx
+                    ? 'w-6 bg-[#0066FF] shadow-[0_2px_8px_rgba(0,102,255,0.4)]'
+                    : 'w-2 bg-sky-400/45 hover:bg-sky-500/70'
+                    }`}
                 />
               ))}
             </div>
@@ -1428,7 +1650,7 @@ export default function MedicalTourismPage() {
                 transition={{ duration: 0.7, delay: 0.2 }}
                 className="mt-4 sm:mt-6 text-sm sm:text-base md:text-[17px] text-slate-600 leading-relaxed font-normal max-w-xl"
               >
-                Treatment, travel, stay and personalised care — all in one seamless package.
+                Treatment, travel, stay and personalised care all in one seamless package.
               </motion.p>
             </div>
 
@@ -1570,6 +1792,256 @@ export default function MedicalTourismPage() {
 
         </div>
 
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 3B: CLINICAL TREATMENT PACKAGES
+          4-Pillar Side-by-Side Architecture (Dental | Skin | Hair | Body)
+          Clean Frosted Pillars, Unobstructed Header Photos & Bottom Experience Pill
+      ────────────────────────────────────────────────────────────── */}
+      <section
+        id="clinical-tourism-packages"
+        className="relative py-16 sm:py-20 lg:py-24 overflow-hidden bg-gradient-to-b from-[#EAF5FC] via-[#F7FBFF] to-[#FFFDF6] text-slate-800 -mt-px"
+      >
+        {/* Soft Atmospheric Background Accents */}
+        <div className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
+          <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brandSky/10 blur-3xl" />
+          <div className="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-brandBlue/10 blur-3xl" />
+        </div>
+
+        <div className="relative z-10 jerush-container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 w-full max-w-[1480px]">
+
+          {/* Clean Section Headline */}
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200/90 shadow-xs mb-4"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-brandBlue" />
+              <span className="font-headline font-black text-[11px] sm:text-xs tracking-[0.18em] text-[#031B4E] uppercase">
+                MEDICAL TOURISM TREATMENT PACKAGES
+              </span>
+            </motion.div>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.6, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+              className="font-headline font-black text-3xl sm:text-4xl lg:text-[44px] text-slate-900 tracking-tight leading-[1.4]"
+              style={{ lineHeight: 1.4 }}
+            >
+              Comprehensive{' '}
+              <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+                Clinical Packages
+              </span>{' '}
+              in Jerush
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-2.5 text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed max-w-2xl mx-auto"
+            >
+              Plan your treatment and a refreshing travel experience with Jerush across Dental, Skin, Hair and Body Care.
+            </motion.p>
+          </div>
+
+          {/* 4-Column Pillar Grid: 1 Col Mobile -> 2 Cols Tablet -> 4 Side-by-Side Columns Desktop */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+            {CLINICAL_TOURISM_PACKAGES.map((pillar, pillarIdx) => (
+              <motion.div
+                key={pillar.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.5, delay: pillarIdx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5 }}
+                className={`rounded-[26px] bg-gradient-to-b ${pillar.pillarBg} border ${pillar.pillarBorder} shadow-[0_18px_45px_rgba(3,27,78,0.06)] hover:shadow-[0_24px_55px_rgba(3,27,78,0.1)] transition-all duration-300 overflow-hidden flex flex-col h-full`}
+              >
+                {/* Distinct Coloured Pillar Header Bar */}
+                <div className={`bg-gradient-to-r ${pillar.headerGradient} px-5 py-3.5 flex items-center justify-between gap-3`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white/95 shadow-xs flex items-center justify-center shrink-0">
+                      <img
+                        src={pillar.icon}
+                        alt=""
+                        className="w-5 h-5 object-contain"
+                        loading="lazy"
+                      />
+                    </div>
+                    <h3 className="font-headline font-black text-xl text-white tracking-tight truncate">
+                      {pillar.title}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-headline font-bold text-white/90 bg-white/15 px-2.5 py-1 rounded-full shrink-0">
+                    {pillar.packages.length} {pillar.packages.length === 1 ? 'Package' : 'Packages'}
+                  </span>
+                </div>
+
+                {/* Pillar Inner Body */}
+                <div className="p-3.5 sm:p-4 flex flex-col flex-1 gap-3">
+                  {/* Clean Unobstructed Treatment Photo Strip */}
+                  <div className={`${pillar.heroHeightClass || 'aspect-[16/10]'} w-full rounded-2xl overflow-hidden bg-slate-100 border border-white shadow-xs shrink-0`}>
+                    <img
+                      src={pillar.image}
+                      alt={pillar.imageAlt}
+                      className="w-full h-full object-cover object-center"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  {/* Structured White Package Sub-Cards */}
+                  <div className={`${pillar.compactCards ? 'space-y-2.5' : 'space-y-3'} flex-1 flex flex-col`}>
+                    {pillar.packages.map((pkg) => (
+                      <div
+                        key={pkg.id}
+                        className={`rounded-2xl ${pillar.compactCards ? 'p-3.5' : 'p-4'} transition-shadow ${pkg.featured
+                          ? 'bg-gradient-to-br from-[#FFF9E4] via-[#FEF3C7]/85 to-[#FDEAA8]/80 border border-amber-200/90 shadow-xs'
+                          : 'bg-white/95 border border-white shadow-[0_6px_22px_rgba(3,27,78,0.04)]'
+                          }`}
+                      >
+                        <h4 className="font-headline font-extrabold text-[15.5px] sm:text-[16px] text-[#031B4E] leading-snug">
+                          {pkg.title}
+                        </h4>
+                        {pkg.highlightText && (
+                          <p className="text-[11px] font-bold text-amber-800 mt-0.5 mb-2">
+                            {pkg.highlightText}
+                          </p>
+                        )}
+
+                        <ul className={`${pkg.highlightText ? 'mt-1.5' : 'mt-2.5'} ${pillar.compactCards ? 'space-y-1.5' : 'space-y-2'}`}>
+                          {pkg.items.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2.5 text-slate-700 text-[13px] font-medium leading-[1.4]"
+                            >
+                              <CheckCircle2
+                                className={`w-4 h-4 shrink-0 mt-0.5 ${pkg.featured ? 'text-amber-600' : pillar.checkColor
+                                  }`}
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+
+                    {pillar.bottomShowcase && (
+                      <div className="rounded-2xl bg-white/95 border border-white shadow-[0_6px_22px_rgba(3,27,78,0.04)] p-3.5 mt-auto">
+                        <div
+                          className={`grid gap-2.5 ${pillar.bottomShowcase.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                            }`}
+                        >
+                          {pillar.bottomShowcase.images.map((thumb) => (
+                            <div
+                              key={thumb.src}
+                              className={`${pillar.bottomShowcase.images.length > 1
+                                ? 'aspect-[4/3]'
+                                : 'aspect-[16/9]'
+                                } w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-100`}
+                            >
+                              <img
+                                src={thumb.src}
+                                alt={thumb.alt}
+                                className="w-full h-full object-cover object-center"
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-2.5 px-0.5">
+                          <h4 className="font-headline font-bold text-[13.5px] text-[#031B4E] leading-snug">
+                            {pillar.bottomShowcase.title}
+                          </h4>
+                          <p className="text-[11.5px] text-slate-500 mt-0.5 leading-snug">
+                            {pillar.bottomShowcase.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Clean Anchored Footer Enquire Pill */}
+                  <div className="pt-1 mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectClinicalPackage(pillar.id)}
+                      className={`w-full py-2.5 px-4 rounded-xl border font-headline font-bold text-xs sm:text-[13px] transition-all flex items-center justify-center gap-2 cursor-pointer group ${pillar.ctaStyle}`}
+                    >
+                      <span>Enquire {pillar.title} Package</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Bottom Unified Experience Banner Pill (Matches Reference Poster) */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-9 sm:mt-11 flex justify-center"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedEnquiry(null);
+                setEnquiryForm((prev) => ({
+                  ...prev,
+                  treatments: ['Dental', 'Skin', 'Hair', 'Body'],
+                  message:
+                    prev.message ||
+                    'Interested in a complete Medical Tourism experience across Dental, Skin, Hair & Body care.'
+                }));
+                document.getElementById('international-enquiry')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start'
+                });
+              }}
+              className="inline-flex items-center gap-3.5 sm:gap-5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl sm:rounded-full bg-gradient-to-r from-[#031B4E] via-[#0B479D] to-[#0077E6] text-white shadow-[0_16px_38px_rgba(3,27,78,0.22)] hover:shadow-[0_20px_46px_rgba(0,102,255,0.34)] hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer group text-left"
+            >
+              <span className="w-10 h-10 rounded-xl bg-white/95 text-[#031B4E] flex items-center justify-center shrink-0 shadow-xs">
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="7" width="18" height="14" rx="2.5" />
+                  <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <path d="M12 11v6" />
+                  <path d="M9 14h6" />
+                </svg>
+              </span>
+
+              <div>
+                <p className="font-headline font-black text-sm sm:text-base lg:text-[17px] leading-tight">
+                  A Complete Medical Tourism Experience
+                </p>
+                <p className="text-[11.5px] sm:text-xs text-sky-100 font-medium mt-0.5 tracking-wide">
+                  Dental &nbsp;|&nbsp; Skin &nbsp;|&nbsp; Hair &nbsp;|&nbsp; Body Care &nbsp;&mdash;&nbsp; All in One Journey
+                </p>
+              </div>
+
+              <span className="hidden sm:flex w-8 h-8 rounded-full bg-white text-[#031B4E] items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </button>
+          </motion.div>
+
+        </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
@@ -2139,11 +2611,10 @@ export default function MedicalTourismPage() {
                         data-sec5-thumb
                         type="button"
                         onClick={() => setActiveStoryIdx(idx)}
-                        className={`snap-center shrink-0 min-w-[225px] sm:min-w-0 text-left rounded-2xl p-2 sm:p-2.5 transition-all duration-300 flex items-center gap-2.5 sm:gap-3 cursor-pointer border-2 ${
-                          isActive
-                            ? 'bg-white border-[#0077FF] shadow-[0_12px_28px_rgba(0,102,255,0.2)] ring-2 ring-sky-300/40 scale-[1.01]'
-                            : 'bg-white/80 hover:bg-white border-white/95 hover:border-sky-200 shadow-[0_6px_18px_rgba(14,75,155,0.08)] opacity-85 hover:opacity-100'
-                        }`}
+                        className={`snap-center shrink-0 min-w-[225px] sm:min-w-0 text-left rounded-2xl p-2 sm:p-2.5 transition-all duration-300 flex items-center gap-2.5 sm:gap-3 cursor-pointer border-2 ${isActive
+                          ? 'bg-white border-[#0077FF] shadow-[0_12px_28px_rgba(0,102,255,0.2)] ring-2 ring-sky-300/40 scale-[1.01]'
+                          : 'bg-white/80 hover:bg-white border-white/95 hover:border-sky-200 shadow-[0_6px_18px_rgba(14,75,155,0.08)] opacity-85 hover:opacity-100'
+                          }`}
                       >
                         {/* Clean Cropped Portrait Square (Face Only, Zero Text Overlay) */}
                         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-b from-[#EAF4FF] to-[#D2E8FF] border border-sky-100 relative overflow-hidden shrink-0">
@@ -2174,11 +2645,10 @@ export default function MedicalTourismPage() {
 
                         {/* Status / Play Indicator */}
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                            isActive
-                              ? 'bg-[#0066FF] text-white shadow-sm'
-                              : 'bg-sky-50 text-sky-600'
-                          }`}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${isActive
+                            ? 'bg-[#0066FF] text-white shadow-sm'
+                            : 'bg-sky-50 text-sky-600'
+                            }`}
                         >
                           <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                         </div>
@@ -2207,11 +2677,10 @@ export default function MedicalTourismPage() {
                     type="button"
                     onClick={() => setActiveStoryIdx(idx)}
                     aria-label={`View story ${idx + 1}: ${story.name}`}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                      idx === activeStoryIdx
-                        ? 'w-7 bg-[#0066FF] shadow-[0_2px_8px_rgba(0,102,255,0.4)]'
-                        : 'w-2 bg-sky-400/50 hover:bg-sky-500/75'
-                    }`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === activeStoryIdx
+                      ? 'w-7 bg-[#0066FF] shadow-[0_2px_8px_rgba(0,102,255,0.4)]'
+                      : 'w-2 bg-sky-400/50 hover:bg-sky-500/75'
+                      }`}
                   />
                 ))}
               </div>
@@ -2524,9 +2993,8 @@ export default function MedicalTourismPage() {
                               <img
                                 src={item.icon}
                                 alt={item.title}
-                                className={`relative z-10 w-full h-full object-contain rounded-full transition-transform duration-300 drop-shadow-[0_8px_16px_rgba(0,102,255,0.22)] ${
-                                  isHighlighted ? 'scale-105' : 'group-hover:scale-105'
-                                }`}
+                                className={`relative z-10 w-full h-full object-contain rounded-full transition-transform duration-300 drop-shadow-[0_8px_16px_rgba(0,102,255,0.22)] ${isHighlighted ? 'scale-105' : 'group-hover:scale-105'
+                                  }`}
                                 loading="lazy"
                               />
                             </div>
@@ -2534,9 +3002,8 @@ export default function MedicalTourismPage() {
                             {/* Clean Open Editorial Typography (No Boxy White Background) */}
                             <div className="py-0.5">
                               <h3
-                                className={`font-headline font-extrabold text-[15px] xl:text-base leading-tight whitespace-nowrap transition-colors ${
-                                  isHighlighted ? 'text-brandBlue' : 'text-[#0A2240] group-hover:text-brandBlue'
-                                }`}
+                                className={`font-headline font-extrabold text-[15px] xl:text-base leading-tight whitespace-nowrap transition-colors ${isHighlighted ? 'text-brandBlue' : 'text-[#0A2240] group-hover:text-brandBlue'
+                                  }`}
                               >
                                 {item.title}
                               </h3>
@@ -2566,9 +3033,8 @@ export default function MedicalTourismPage() {
                           className="relative z-10 flex items-center gap-3.5"
                         >
                           <div
-                            className={`w-11 h-11 rounded-full shrink-0 transition-transform duration-300 ${
-                              isHighlighted ? 'scale-110 ring-2 ring-[#0077FF]/45' : ''
-                            }`}
+                            className={`w-11 h-11 rounded-full shrink-0 transition-transform duration-300 ${isHighlighted ? 'scale-110 ring-2 ring-[#0077FF]/45' : ''
+                              }`}
                           >
                             <img
                               src={item.icon}
@@ -2887,11 +3353,10 @@ export default function MedicalTourismPage() {
                                   type="button"
                                   onClick={() => toggleEnquiryTreatment(opt.id)}
                                   aria-pressed={isSelected}
-                                  className={`h-12 px-3 rounded-xl border transition-all flex items-center justify-center gap-2 cursor-pointer font-headline font-bold text-xs sm:text-[13px] ${
-                                    isSelected
-                                      ? 'bg-sky-50 border-[#0077FF] text-[#0A2240] shadow-[0_6px_16px_rgba(0,102,255,0.14)] ring-2 ring-sky-200/70'
-                                      : 'bg-white border-slate-200 hover:border-sky-300 text-slate-700 hover:bg-sky-50/40'
-                                  }`}
+                                  className={`h-12 px-3 rounded-xl border transition-all flex items-center justify-center gap-2 cursor-pointer font-headline font-bold text-xs sm:text-[13px] ${isSelected
+                                    ? 'bg-sky-50 border-[#0077FF] text-[#0A2240] shadow-[0_6px_16px_rgba(0,102,255,0.14)] ring-2 ring-sky-200/70'
+                                    : 'bg-white border-slate-200 hover:border-sky-300 text-slate-700 hover:bg-sky-50/40'
+                                    }`}
                                 >
                                   <img
                                     src={opt.icon}

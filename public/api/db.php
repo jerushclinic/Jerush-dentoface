@@ -16,41 +16,43 @@ if (!function_exists('getallheaders')) {
     }
 }
 
-// Strict Origin Allowlist (replaces unsafe Access-Control-Allow-Origin: *)
-$allowedOrigins = [
-    'https://www.jerushdentoface.com',
-    'https://jerushdentoface.com',
-    'https://dev.jerushdentoface.com',
-];
-$requestHost = $_SERVER['HTTP_HOST'] ?? '';
-if (preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $requestHost)) {
-    $allowedOrigins[] = 'http://localhost:3000';
-    $allowedOrigins[] = 'http://localhost:5173';
-    $allowedOrigins[] = 'http://127.0.0.1:3000';
-    $allowedOrigins[] = 'http://127.0.0.1:5173';
-}
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin && in_array($origin, $allowedOrigins, true)) {
-    header("Access-Control-Allow-Origin: " . $origin);
-    header("Vary: Origin");
-}
+if (!defined('JERUSH_MEDIA_RESPONDER')) {
+    // Strict Origin Allowlist (replaces unsafe Access-Control-Allow-Origin: *)
+    $allowedOrigins = [
+        'https://www.jerushdentoface.com',
+        'https://jerushdentoface.com',
+        'https://dev.jerushdentoface.com',
+    ];
+    $requestHost = $_SERVER['HTTP_HOST'] ?? '';
+    if (preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $requestHost)) {
+        $allowedOrigins[] = 'http://localhost:3000';
+        $allowedOrigins[] = 'http://localhost:5173';
+        $allowedOrigins[] = 'http://127.0.0.1:3000';
+        $allowedOrigins[] = 'http://127.0.0.1:5173';
+    }
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origin && in_array($origin, $allowedOrigins, true)) {
+        header("Access-Control-Allow-Origin: " . $origin);
+        header("Vary: Origin");
+    }
 
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Max-Age: 3600");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Admin-Token, Cache-Control, Pragma");
-header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
-header("Pragma: no-cache");
-header("Expires: 0");
-header("X-LiteSpeed-Cache-Control: no-cache");
-header("X-Content-Type-Options: nosniff");
-header("X-Frame-Options: DENY");
-header("X-Robots-Tag: noindex, nofollow");
+    header("Content-Type: application/json; charset=UTF-8");
+    header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+    header("Access-Control-Max-Age: 3600");
+    header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Admin-Token, Cache-Control, Pragma");
+    header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+    header("Pragma: no-cache");
+    header("Expires: 0");
+    header("X-LiteSpeed-Cache-Control: no-cache");
+    header("X-Content-Type-Options: nosniff");
+    header("X-Frame-Options: DENY");
+    header("X-Robots-Tag: noindex, nofollow");
 
-// Respond to OPTIONS preflight requests immediately
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-    http_response_code(200);
-    exit();
+    // Respond to OPTIONS preflight requests immediately
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        http_response_code(200);
+        exit();
+    }
 }
 
 // Load optional external DB/config credentials stored safely outside webroot
@@ -317,5 +319,61 @@ function logActivity($action, $detail, $type) {
         $stmt->execute([$action, $detail, $type]);
     } catch (Exception $e) {
         // Fail silently
+    }
+}
+
+/**
+ * Resolve persistent upload backup directory 1 level above webroot (survives full public_html deploys).
+ * Returns directory path or null if open_basedir restricts parent access.
+ */
+function getPersistentUploadBackupBaseDir() {
+    $candidates = [];
+    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+        $docParent = dirname(rtrim($_SERVER['DOCUMENT_ROOT'], '/\\'));
+        if ($docParent && $docParent !== '/' && $docParent !== '\\') {
+            $candidates[] = rtrim($docParent, '/\\') . '/jerush_uploads_backup';
+        }
+    }
+    $apiParent = dirname(__DIR__, 2);
+    if ($apiParent && $apiParent !== '/' && $apiParent !== '\\') {
+        $candidates[] = rtrim($apiParent, '/\\') . '/jerush_uploads_backup';
+    }
+
+    foreach (array_unique($candidates) as $dir) {
+        if (@is_dir($dir) && @is_writable($dir)) {
+            return $dir;
+        }
+        $parent = dirname($dir);
+        if (@is_dir($parent) && @is_writable($parent)) {
+            if (@mkdir($dir, 0755, true) || @is_dir($dir)) {
+                ensureUploadsSecurityHtaccess($dir);
+                return $dir;
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * Mirror newly uploaded binary files into persistent backup outside webroot.
+ */
+function mirrorUploadFileToBackup($subFolder, $filename, $bytes) {
+    if (empty($bytes) || empty($filename)) return;
+    $safeSub = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$subFolder);
+    $safeName = basename((string)$filename);
+    if (!$safeSub || !$safeName) return;
+
+    $backupBase = getPersistentUploadBackupBaseDir();
+    if (!$backupBase) return;
+
+    $subDir = $backupBase . '/' . $safeSub;
+    if (!@is_dir($subDir)) {
+        @mkdir($subDir, 0755, true);
+    }
+    if (@is_dir($subDir) && @is_writable($subDir)) {
+        $target = $subDir . '/' . $safeName;
+        if (@file_put_contents($target, $bytes) !== false) {
+            @chmod($target, 0644);
+        }
     }
 }

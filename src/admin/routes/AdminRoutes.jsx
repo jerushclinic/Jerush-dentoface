@@ -17,6 +17,7 @@ import AdminEvents from '../pages/AdminEvents';
 import AdminMilestones from '../pages/AdminMilestones';
 import AdminCamps from '../pages/AdminCamps';
 import AdminMarquee from '../pages/AdminMarquee';
+import AdminNotifications from '../pages/AdminNotifications';
 import AdminStaffProfiles from '../pages/AdminStaffProfiles';
 
 function ProtectedRoute({ children }) {
@@ -38,6 +39,7 @@ export default function AdminRoutes() {
       >
         <Route index element={<Dashboard />} />
         <Route path="marquee" element={<AdminMarquee />} />
+        <Route path="notifications" element={<AdminNotifications />} />
         <Route path="events" element={<AdminEvents />} />
         <Route path="milestones" element={<AdminMilestones />} />
         <Route path="camps" element={<AdminCamps />} />

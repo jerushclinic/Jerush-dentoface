@@ -12,7 +12,8 @@ import { treatmentService, normalizeTreatmentImage } from '../../services/treatm
 import {
   HOMEPAGE_TREATMENT_CATEGORIES,
   getHomepageCategoryLabel,
-  normalizeHomepageCategory
+  normalizeHomepageCategory,
+  resolveHomepageTreatmentFallbackImage
 } from '../../data/homepageTreatments';
 
 const CATEGORY_TABS = ['all', 'dental', 'cosmetic', 'hair', 'body'];
@@ -45,6 +46,7 @@ export default function AdminTreatments() {
   const [editingHomeCard, setEditingHomeCard] = useState(null);
   const [busyHomeId, setBusyHomeId] = useState(null);
   const [resettingHome, setResettingHome] = useState(false);
+  const [hasMissingUploads, setHasMissingUploads] = useState(false);
 
   const showToast = (type, text) => {
     setFeedback({ type, text });
@@ -304,12 +306,21 @@ export default function AdminTreatments() {
         <div className="w-12 h-9 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 shadow-sm">
           {row.image ? (
             <img
-              src={row.image}
+              src={normalizeTreatmentImage(row.image)}
               alt={row.title}
               className="w-full h-full object-cover"
               onError={(e) => {
-                e.target.onerror = null;
-                e.target.style.display = 'none';
+                const el = e.currentTarget;
+                if (String(row.image || '').includes('/uploads/')) {
+                  setHasMissingUploads(true);
+                }
+                if (el.dataset.fallbackApplied === '1') {
+                  el.onerror = null;
+                  el.style.display = 'none';
+                  return;
+                }
+                el.dataset.fallbackApplied = '1';
+                el.src = resolveHomepageTreatmentFallbackImage(row);
               }}
             />
           ) : (
@@ -457,6 +468,17 @@ export default function AdminTreatments() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {hasMissingUploads && (
+        <div className="p-3.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <span>
+              Uploaded treatment images in <code className="font-mono font-bold">/uploads/</code> returned HTTP 404 on the server. Displaying matching local showcase photos as fallback — restore your server <code className="font-mono font-bold">uploads/</code> folder or re-upload images to restore custom uploads.
+            </span>
+          </div>
         </div>
       )}
 
@@ -739,9 +761,22 @@ export default function AdminTreatments() {
                         <div className="w-full h-full rounded-[100px] overflow-hidden bg-slate-100 dark:bg-slate-950 flex items-center justify-center">
                           {imgSrc ? (
                             <img
+                              key={`${card.id}-${imgSrc}`}
                               src={imgSrc}
                               alt={card.title}
                               loading="lazy"
+                              onError={(e) => {
+                                const el = e.currentTarget;
+                                if (String(card.image || '').includes('/uploads/')) {
+                                  setHasMissingUploads(true);
+                                }
+                                if (el.dataset.fallbackApplied === '1') {
+                                  el.onerror = null;
+                                  return;
+                                }
+                                el.dataset.fallbackApplied = '1';
+                                el.src = resolveHomepageTreatmentFallbackImage(card);
+                              }}
                               className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                             />
                           ) : (

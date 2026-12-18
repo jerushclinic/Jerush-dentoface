@@ -101,7 +101,7 @@ export default function WelcomeSection() {
                 </span>
               </div>
 
-              <h2
+              <h1
                 style={{ lineHeight: 1.4 }}
                 className="font-headline font-extrabold text-3xl sm:text-4xl lg:text-5xl text-primary leading-[1.4]"
               >
@@ -109,7 +109,7 @@ export default function WelcomeSection() {
                 <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
                   Dentistry, Skin &amp; Facial Aesthetics
                 </span>
-              </h2>
+              </h1>
 
               <div className="border-l-4 border-brandSky pl-4 py-1.5">
                 <p className="text-base sm:text-lg font-bold text-slate-700 font-headline leading-snug">
@@ -124,7 +124,7 @@ export default function WelcomeSection() {
 
             {/* Clean Vertical Timeline Track */}
             <div className="space-y-4 sm:space-y-5 pt-2 sm:pt-3 text-left">
-              <motion.h4
+              <motion.h2
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={REVEAL_VIEWPORT}
@@ -132,7 +132,7 @@ export default function WelcomeSection() {
                 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-headline"
               >
                 Key Milestones in Our Journey
-              </motion.h4>
+              </motion.h2>
 
               <div className="relative pl-7 space-y-5 sm:space-y-6">
                 {/* Gradient Vertical Timeline Connector */}

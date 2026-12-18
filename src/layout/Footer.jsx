@@ -134,6 +134,7 @@ export default function Footer() {
               <li><a href="#" onClick={(e) => handleScrollToSection('jerush-doctors', e)} className="hover:text-brandSky transition-colors">Meet Our Specialists</a></li>
               <li><Link to="/technologies" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Advanced Technologies</Link></li>
               <li><Link to="/smile-transformations" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Smile Transformations</Link></li>
+              <li><Link to="/blog" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Medical Insights (Blog)</Link></li>
               <li><Link to="/editorial-standards" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Editorial Standards</Link></li>
               <li><Link to="/contact" onClick={handleLinkClick} className="hover:text-brandSky transition-colors">Contact & Locations</Link></li>
             </ul>

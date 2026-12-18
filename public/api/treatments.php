@@ -119,6 +119,7 @@ function persistTreatmentImageBytes($bytes, $originalName = '') {
         $written = @file_put_contents($filepath, $bytes);
         if ($written !== false && $written > 0 && is_file($filepath)) {
             @chmod($filepath, 0644);
+            mirrorUploadFileToBackup('treatments', $filename, $bytes);
             return '/uploads/treatments/' . $filename;
         }
     }

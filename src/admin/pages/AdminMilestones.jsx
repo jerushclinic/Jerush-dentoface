@@ -1,12 +1,62 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Plus, Pencil, Trash2, Image as ImageIcon, ArrowUp, ArrowDown,
+  Plus, Pencil, Trash2, Image as ImageIcon, ImageOff, ArrowUp, ArrowDown,
   AlertCircle, CheckCircle2, ExternalLink, RefreshCw
 } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import MilestoneFormModal from '../components/MilestoneFormModal';
 import { milestoneService } from '../../services/milestoneService';
 import { normalizeImageUrl } from '../../services/galleryService';
+import { resolveMilestoneFallbackImage } from '../../data/milestonesData';
+
+function MilestonePreviewThumb({ row, onMissingUpload }) {
+  const [fallbackMode, setFallbackMode] = useState(false);
+  const [hardFailed, setHardFailed] = useState(false);
+  const primarySrc = normalizeImageUrl(row.cover_image);
+
+  useEffect(() => {
+    setFallbackMode(false);
+    setHardFailed(false);
+  }, [primarySrc]);
+
+  if (!primarySrc || hardFailed) {
+    return (
+      <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-xs flex flex-col items-center justify-center text-slate-400">
+        {hardFailed ? <ImageOff className="w-3.5 h-3.5 text-amber-500" /> : <span className="text-[9px] font-bold">NO IMG</span>}
+      </div>
+    );
+  }
+
+  const activeSrc = fallbackMode ? resolveMilestoneFallbackImage(row, 0) : primarySrc;
+
+  return (
+    <div
+      className="relative w-14 h-10 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-xs"
+      title={fallbackMode ? 'Server upload missing (404) — showing bundled archive photo' : row.title}
+    >
+      <img
+        src={activeSrc}
+        alt={row.title}
+        onError={() => {
+          if (!fallbackMode) {
+            if (primarySrc.includes('/uploads/') && onMissingUpload) {
+              onMissingUpload();
+            }
+            setFallbackMode(true);
+          } else {
+            setHardFailed(true);
+          }
+        }}
+        className="w-full h-full object-cover"
+      />
+      {fallbackMode && (
+        <span className="absolute bottom-0.5 right-0.5 px-1 py-px rounded bg-amber-500/90 text-white text-[7px] font-extrabold tracking-wide">
+          404
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function AdminMilestones() {
   const [milestones, setMilestones] = useState([]);
@@ -17,6 +67,7 @@ export default function AdminMilestones() {
   const [editingItem, setEditingItem] = useState(null);
   const [seeding, setSeeding] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [hasMissingUploads, setHasMissingUploads] = useState(false);
 
   const showToast = (type, text) => {
     setFeedback({ type, text });
@@ -254,19 +305,7 @@ export default function AdminMilestones() {
       sortable: false,
       width: '74px',
       render: (row) => (
-        <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 shadow-xs">
-          {row.cover_image ? (
-            <img
-              src={normalizeImageUrl(row.cover_image)}
-              alt={row.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[9px] font-bold text-slate-400">
-              NO IMG
-            </div>
-          )}
-        </div>
+        <MilestonePreviewThumb row={row} onMissingUpload={() => setHasMissingUploads(true)} />
       )
     },
     {
@@ -408,6 +447,15 @@ export default function AdminMilestones() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {hasMissingUploads && (
+        <div className="p-3.5 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <span>
+            Milestone image files in <code className="font-mono font-bold">/uploads/milestones/</code> returned HTTP 404 on the server. Showing local archive fallbacks where available — restore your server <code className="font-mono font-bold">uploads/</code> folder or re-upload covers/photos.
+          </span>
         </div>
       )}
 

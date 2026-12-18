@@ -16,9 +16,8 @@ const GfcHairPage = lazy(() => import('../pages/GfcHairPage.jsx'));
 const HairTransplantPage = lazy(() => import('../pages/HairTransplantPage.jsx'));
 const MedicalTourismPage = lazy(() => import('../pages/MedicalTourismPage.jsx'));
 const EventsPage = lazy(() => import('../pages/EventsPage.jsx'));
-// Temporarily disabled Medical Insights routes for future re-enable
-// const BlogsPage = lazy(() => import('../pages/BlogsPage.jsx'));
-// const BlogDetailsPage = lazy(() => import('../pages/BlogDetailsPage.jsx'));
+const BlogsPage = lazy(() => import('../pages/BlogsPage.jsx'));
+const BlogDetailsPage = lazy(() => import('../pages/BlogDetailsPage.jsx'));
 const ReviewsPage = lazy(() => import('../pages/ReviewsPage.jsx'));
 const VideoTestimonialsPage = lazy(() => import('../pages/VideoTestimonialsPage.jsx'));
 const CareersPage = lazy(() => import('../pages/CareersPage.jsx'));
@@ -26,6 +25,7 @@ const ContactPage = lazy(() => import('../pages/ContactPage.jsx'));
 const DrBladbinPage = lazy(() => import('../pages/leadership/DrBladbinPage.jsx'));
 const DrBinilaPage = lazy(() => import('../pages/leadership/DrBinilaPage.jsx'));
 const DrPrabinPage = lazy(() => import('../pages/leadership/DrPrabinPage.jsx'));
+const MrRajeshKumarPage = lazy(() => import('../pages/leadership/MrRajeshKumarPage.jsx'));
 const TreatmentDetailPage = lazy(() => import('../pages/TreatmentDetailPage.jsx'));
 const DentalImplantsPage = lazy(() => import('../pages/DentalImplantsPage.jsx'));
 const RootCanalTreatmentPage = lazy(() => import('../pages/RootCanalTreatmentPage.jsx'));
@@ -963,6 +963,7 @@ export default function AppRoutes() {
         <Route path="/leadership/dr-a-bladbin-chairman-founder" element={<DrBladbinPage />} />
         <Route path="/leadership/dr-c-binila-bladbin-managing-director" element={<DrBinilaPage />} />
         <Route path="/leadership/dr-a-prabin-chief-executive-officer" element={<DrPrabinPage />} />
+        <Route path="/leadership/mr-rajesh-kumar-pious-manager-jerush-groups" element={<MrRajeshKumarPage />} />
 
         {/* Dedicated Transformations Pages */}
         <Route path="/smile-transformations" element={<SmileTransformationsPage />} />
@@ -991,10 +992,9 @@ export default function AppRoutes() {
         <Route path="/medical-tourism" element={<MedicalTourismPage />} />
         <Route path="/medical-tourism/" element={<MedicalTourismPage />} />
         <Route path="/video-testimonials" element={<VideoTestimonialsPage />} />
-        {/* Temporarily hidden Medical Insights routes for future re-enable
-      <Route path="/blog" element={<BlogsPage />} />
-      <Route path="/blog/:slug" element={<BlogDetailsPage />} />
-      */}
+        <Route path="/blog" element={<BlogsPage />} />
+        <Route path="/blog/" element={<BlogsPage />} />
+        <Route path="/blog/:slug" element={<BlogDetailsPage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/careers" element={<CareersPage />} />
         <Route path="/contact" element={<ContactPage />} />

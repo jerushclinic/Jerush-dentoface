@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Play, X, Star, Sparkles, Smile, Activity, ShieldCheck,
+  Play, PlayCircle, Users, X, Star, Sparkles, Smile, Activity, ShieldCheck,
   Search, Filter, CheckCircle2, Clock, MapPin, Calendar,
   Phone, ArrowRight, Share2, Youtube, Instagram, Eye,
   ChevronLeft, ChevronRight, Pause
@@ -244,7 +245,7 @@ export default function VideoTestimonialsPage() {
               rating: r.rating || 5,
               treatment: r.treatment || 'Specialist Treatment',
               procedure: r.procedure || 'Clinical Care',
-              video_thumbnail: r.video_thumbnail || r.image || '/images/placeholder-video.webp',
+              video_thumbnail: String(r.video_thumbnail || r.image || '/images/placeholder-video.webp').replace(/\\/g, '/'),
               text: r.text,
               video_url: r.video_url,
               duration: r.duration || '2:00 min',
@@ -336,49 +337,265 @@ export default function VideoTestimonialsPage() {
     }
   };
 
+  // Curated 5-tile Hero Mosaic — guarantees 5 distinct patients & thumbnails
+  const heroMosaic = useMemo(() => {
+    const usedThumbs = new Set();
+    const pickUnique = (staticFallback) => {
+      const normalizedTargetName = staticFallback.name.toLowerCase();
+      const found = videos.find((v) => {
+        const vName = String(v?.name || '').toLowerCase();
+        const vThumb = String(v?.video_thumbnail || '').replace(/\\/g, '/');
+        if (vThumb && usedThumbs.has(vThumb)) return false;
+        return vName === normalizedTargetName;
+      });
+      const chosen = found
+        ? {
+            ...staticFallback,
+            ...found,
+            video_thumbnail:
+              found.video_thumbnail && !found.video_thumbnail.includes('placeholder')
+                ? String(found.video_thumbnail).replace(/\\/g, '/')
+                : staticFallback.video_thumbnail
+          }
+        : staticFallback;
+      usedThumbs.add(chosen.video_thumbnail);
+      return chosen;
+    };
+    return {
+      center: pickUnique(STATIC_VIDEOS[0]),      // Ms. Lajona (Clear Aligners)
+      topLeft: pickUnique(STATIC_VIDEOS[1]),     // Mr. Arul (Hair Transplant)
+      bottomLeft: pickUnique(STATIC_VIDEOS[5]),  // Mrs. Jeba Priya (Root Canal)
+      topRight: pickUnique(STATIC_VIDEOS[3]),    // Brylin Shijo (Dental Crowns)
+      bottomRight: pickUnique(STATIC_VIDEOS[2])  // Mr. Austin (CO2 Laser Skin)
+    };
+  }, [videos]);
+
+  const HERO_EASE = [0.22, 1, 0.36, 1];
+
+  const renderHeroVideoTile = (
+    video,
+    fallbackThumb,
+    className = '',
+    delay = 0.08,
+    playSize = 'sm'
+  ) => (
+    <motion.button
+      type="button"
+      onClick={() => openPlayer(video)}
+      aria-label={`Play patient story by ${video?.name || 'Jerush patient'}`}
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.65, delay, ease: HERO_EASE }}
+      whileHover={{ y: -5, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      className={`group relative text-left cursor-pointer focus:outline-none bg-white p-1.5 sm:p-2 rounded-2xl sm:rounded-[22px] shadow-[0_18px_40px_-14px_rgba(12,91,198,0.22)] hover:shadow-[0_24px_48px_-12px_rgba(30,151,212,0.34)] border border-sky-100/95 transition-shadow duration-300 ${className}`}
+    >
+      <div className="relative w-full h-full rounded-[12px] sm:rounded-[15px] overflow-hidden bg-slate-200">
+        <img
+          src={video?.video_thumbnail || fallbackThumb}
+          alt={`${video?.name || 'Jerush patient'} - ${video?.treatment || 'Video Testimonial'}`}
+          loading="eager"
+          decoding="async"
+          onError={(e) => {
+            const el = e.currentTarget;
+            if (el.dataset.fallbackApplied === '1') {
+              el.onerror = null;
+              return;
+            }
+            el.dataset.fallbackApplied = '1';
+            el.src = fallbackThumb;
+          }}
+          className="w-full h-full object-cover object-top md:skew-x-[4deg] scale-[1.12] group-hover:scale-[1.17] transition-transform duration-500 ease-out"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent group-hover:from-brandBlue/25 transition-colors duration-300 pointer-events-none"
+          aria-hidden="true"
+        />
+        <span
+          className={`absolute inset-x-0 bottom-3 sm:bottom-4 mx-auto rounded-full bg-slate-900/35 group-hover:bg-brandBlue/90 backdrop-blur-[3px] border-2 border-white/95 text-white flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110 ${
+            playSize === 'lg' ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-9 h-9 sm:w-10 sm:h-10'
+          }`}
+        >
+          <Play
+            className={`${
+              playSize === 'lg' ? 'w-5 h-5 sm:w-6 sm:h-6' : 'w-4 h-4'
+            } fill-current ml-0.5`}
+          />
+        </span>
+      </div>
+    </motion.button>
+  );
+
   return (
     <div className="w-full bg-slate-50 text-slate-800 font-body text-left relative pt-0 pb-24 min-h-screen overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-20 left-10 w-[500px] h-[500px] bg-brandBlue/5 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute top-1/3 right-10 w-[600px] h-[600px] bg-brandSky/5 rounded-full blur-[140px] pointer-events-none"></div>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
+      {/* ══════════════════════════════════════════════════════════════════════
+          1. FULL-BLEED LUMINOUS VIDEO TESTIMONIALS HERO (Transparent Navbar Ready)
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#F9FCFF] via-[#EFF6FF] to-[#DFEEFF] pt-24 sm:pt-28 min-[1281px]:pt-36 pb-12 sm:pb-16 lg:pb-20 border-b border-sky-100/80">
+        {/* Clean Radiant Top Clearance Behind Light-Hero Navbar */}
+        <div
+          className="absolute inset-x-0 top-0 h-28 sm:h-32 pointer-events-none z-10"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(244,249,255,0.5) 60%, rgba(244,249,255,0) 100%)'
+          }}
+        />
 
-        {/* ─── 2. HERO INTRO & STATS ─── */}
-        <section className="text-center space-y-6 pt-16 pb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-brandSky/10 border border-brandSky/25 rounded-full text-xs font-bold font-headline uppercase tracking-widest text-brandBlue shadow-xs">
-            <Sparkles className="w-4 h-4 text-brandBlue" />
-            Unfiltered Patient Experience
+        {/* Subtle Geometric Sky Accents Matching Clinic Design Language */}
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute left-0 top-28 w-16 lg:w-24 h-64 -translate-x-4 rounded-r-3xl bg-gradient-to-b from-sky-200/35 to-brandSky/10 -skew-x-[12deg] pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 right-1/4 w-[520px] h-[520px] rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(30,151,212,0.04) 60%, transparent 75%)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-24 -left-24 w-[460px] h-[460px] rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(40,83,164,0.08) 0%, transparent 70%)' }}
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+            {/* LEFT COLUMN: Editorial Eyebrow, Two-Color 1.40 Title, Copy & 3 KPI Blocks */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: HERO_EASE }}
+              className="lg:col-span-5 space-y-5 sm:space-y-6 text-left"
+            >
+              {/* Clean Play Eyebrow */}
+              <div className="inline-flex items-center gap-2 text-brandBlue text-[11px] sm:text-xs font-headline font-extrabold uppercase tracking-[0.18em]">
+                <span className="w-6 h-6 rounded-full border border-brandBlue/25 bg-white/85 flex items-center justify-center text-brandBlue shadow-xs shrink-0">
+                  <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
+                </span>
+                <span>Patient Video Testimonials</span>
+              </div>
+
+              {/* Bold Two-Color Headline (1.40 Line-Height Standard) with Curved Sky Underline */}
+              <h1
+                style={{ lineHeight: 1.4 }}
+                className="font-headline font-black text-[2.25rem] sm:text-[3.1rem] lg:text-[3.25rem] xl:text-[3.65rem] text-slate-900 tracking-tight leading-[1.4]"
+              >
+                Real Patient{' '}
+                <span className="block">
+                  <span className="relative inline-block bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent pb-1">
+                    Stories
+                    <svg
+                      viewBox="0 0 220 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="absolute -bottom-0.5 left-0 w-full h-3 sm:h-3.5 text-brandSky/85 pointer-events-none"
+                    >
+                      <path
+                        d="M4 11.5C58 3.5 148 2.5 216 9.5"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </span>
+              </h1>
+
+              {/* Concise Editorial Intro */}
+              <p className="text-slate-600 text-sm sm:text-[15.5px] leading-relaxed max-w-md font-medium">
+                Hear directly from our patients about their treatment experience, journey and results at Jerush.
+              </p>
+
+              {/* 3 Signature Bottom Metrics (Outline Icons + Clean Typography) */}
+              <div className="pt-2 grid grid-cols-3 gap-3 sm:gap-5 max-w-lg border-t border-sky-200/70">
+                <div className="pt-4 flex items-start gap-2 sm:gap-2.5">
+                  <Users className="w-5 h-5 sm:w-6 sm:h-6 text-brandBlue shrink-0 mt-0.5 stroke-[1.9]" />
+                  <div>
+                    <span className="font-headline font-black text-base sm:text-xl lg:text-[22px] text-slate-900 leading-none block">
+                      80K+
+                    </span>
+                    <span className="text-[10.5px] sm:text-xs font-medium text-slate-600 block mt-1 leading-tight">
+                      Happy Patients
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-4 flex items-start gap-2 sm:gap-2.5">
+                  <PlayCircle className="w-5 h-5 sm:w-6 sm:h-6 text-brandBlue shrink-0 mt-0.5 stroke-[1.9]" />
+                  <div>
+                    <span className="font-headline font-black text-base sm:text-xl lg:text-[22px] text-slate-900 leading-none block">
+                      100+
+                    </span>
+                    <span className="text-[10.5px] sm:text-xs font-medium text-slate-600 block mt-1 leading-tight">
+                      Video Stories
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-4 flex items-start gap-2 sm:gap-2.5">
+                  <Star className="w-5 h-5 sm:w-6 sm:h-6 text-brandBlue shrink-0 mt-0.5 stroke-[1.9]" />
+                  <div>
+                    <span className="font-headline font-black text-base sm:text-xl lg:text-[22px] text-slate-900 leading-none block">
+                      4.9/5
+                    </span>
+                    <span className="text-[10.5px] sm:text-xs font-medium text-slate-600 block mt-1 leading-tight">
+                      Google Reviews
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* RIGHT COLUMN: Animated 5-Card Slanted Architectural Video Collage */}
+            <div className="lg:col-span-7 relative py-2 sm:py-4">
+              {/* Tilted Sky-Blue Geometric Backing Plates */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-0 left-[25%] w-24 h-28 rounded-2xl bg-gradient-to-br from-brandSky/35 to-sky-300/20 -skew-x-[6deg] pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute bottom-0 right-[17%] w-32 h-24 rounded-2xl bg-gradient-to-tr from-brandBlue/15 to-brandSky/30 -skew-x-[6deg] pointer-events-none"
+              />
+
+              {/* Mobile Layout (< md): Prominent Top Story + Balanced 2x2 Thumbnail Grid */}
+              <div className="md:hidden space-y-3 relative z-10">
+                {renderHeroVideoTile(heroMosaic.center, '/images/testimonials/lajona-clear-aligner-jerushaligne.webp', 'w-full aspect-[16/10]', 0.05, 'lg')}
+                <div className="grid grid-cols-2 gap-3">
+                  {renderHeroVideoTile(heroMosaic.topLeft, '/images/testimonials/arul-hair-transplant.webp', 'w-full aspect-[4/3]', 0.1, 'sm')}
+                  {renderHeroVideoTile(heroMosaic.topRight, '/images/testimonials/brylin-shijo-tooth-crown.webp', 'w-full aspect-[4/3]', 0.14, 'sm')}
+                  {renderHeroVideoTile(heroMosaic.bottomLeft, '/images/testimonials/jeba-priya-root-canal.webp', 'w-full aspect-[4/3]', 0.18, 'sm')}
+                  {renderHeroVideoTile(heroMosaic.bottomRight, '/images/testimonials/austin-skin-treatment.webp', 'w-full aspect-[4/3]', 0.22, 'sm')}
+                </div>
+              </div>
+
+              {/* Tablet & Desktop Layout (md+): True 3-Column Slanted Video Mosaic */}
+              <div className="hidden md:grid grid-cols-12 gap-3.5 lg:gap-4 items-center relative z-10">
+                {/* Left Stacked Pair */}
+                <div className="col-span-3 flex flex-col gap-3.5 lg:gap-4 -mt-2">
+                  {renderHeroVideoTile(heroMosaic.topLeft, '/images/testimonials/arul-hair-transplant.webp', 'w-full aspect-[5/4] -skew-x-[4deg]', 0.1, 'sm')}
+                  {renderHeroVideoTile(heroMosaic.bottomLeft, '/images/testimonials/jeba-priya-root-canal.webp', 'w-full aspect-[5/4] -skew-x-[4deg]', 0.18, 'sm')}
+                </div>
+
+                {/* Tall Focal Center Video Frame */}
+                <div className="col-span-6">
+                  {renderHeroVideoTile(heroMosaic.center, '/images/testimonials/lajona-clear-aligner-jerushaligne.webp', 'w-full aspect-[4/3.85] -skew-x-[4deg]', 0.06, 'lg')}
+                </div>
+
+                {/* Right Stacked Pair */}
+                <div className="col-span-3 flex flex-col gap-3.5 lg:gap-4 mt-2">
+                  {renderHeroVideoTile(heroMosaic.topRight, '/images/testimonials/brylin-shijo-tooth-crown.webp', 'w-full aspect-[5/4] -skew-x-[4deg]', 0.14, 'sm')}
+                  {renderHeroVideoTile(heroMosaic.bottomRight, '/images/testimonials/austin-skin-treatment.webp', 'w-full aspect-[5/4] -skew-x-[4deg]', 0.22, 'sm')}
+                </div>
+              </div>
+            </div>
+
           </div>
+        </div>
+      </section>
 
-          <h1 className="font-headline font-black text-3xl sm:text-5xl lg:text-6xl text-slate-900 tracking-tight leading-[1.4] max-w-4xl mx-auto" style={{ lineHeight: 1.4 }}>
-            Hear Real Stories from <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">Real Patients</span>
-          </h1>
-
-          <p className="text-slate-600 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Watch candid recorded reviews from patients who experienced transformative treatments across Dental Implants, Root Canals, Laser Dermatology and Hair Restoration at Jerush.
-          </p>
-
-          {/* Social Proof Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-2">
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-brandBlue block">80K+ Happy Patients</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">In Video Stories</span>
-            </div>
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-amber-500 block">4.9 Google Reviews</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Patient Ratings</span>
-            </div>
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-emerald-600 block">100% Feedbacks</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Genuine Reviews</span>
-            </div>
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 text-center shadow-sm">
-              <span className="font-headline font-black text-2xl sm:text-3xl text-brandBlue block">4+ Centres</span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">Tamil Nadu & Global</span>
-            </div>
-          </div>
-        </section>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 pt-10 sm:pt-14">
 
         {/* ─── 3. FEATURED SPOTLIGHT AUTO-SLIDING CAROUSEL (8-SEC INTERVAL) ─── */}
         {featuredVideos.length > 0 && currentFeatured && (
@@ -465,7 +682,10 @@ export default function VideoTestimonialsPage() {
                         </div>
                       </div>
 
-                      <h2 className="font-headline font-black text-xl sm:text-3xl text-slate-900 leading-snug">
+                      <h2
+                        style={{ lineHeight: 1.4 }}
+                        className="font-headline font-black text-xl sm:text-3xl text-slate-900 leading-[1.4]"
+                      >
                         "{currentFeatured.text}"
                       </h2>
 
@@ -540,8 +760,16 @@ export default function VideoTestimonialsPage() {
                 <span className="w-1.5 h-1.5 rounded-full bg-brandSky animate-pulse" />
                 Verified Patient Stories
               </div>
-              <h2 className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight flex items-baseline gap-2.5">
-                <span>All Patient Video Stories</span>
+              <h2
+                style={{ lineHeight: 1.4 }}
+                className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-[1.4] flex flex-wrap items-baseline gap-2.5"
+              >
+                <span>
+                  All Patient{' '}
+                  <span className="bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
+                    Video Stories
+                  </span>
+                </span>
                 <span className="text-xs font-semibold text-slate-500 font-body">
                   ({filteredVideos.length} {filteredVideos.length === 1 ? 'review' : 'reviews'})
                 </span>
@@ -690,75 +918,79 @@ export default function VideoTestimonialsPage() {
         </section>
 
         {/* ─── 6. VIDEO MODAL PLAYER (Smartphone / Cinema Frame) ─── */}
-        <AnimatePresence>
-          {activeVideo && (
-            <div
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
-                  setActiveVideo(null);
-                }
-              }}
-              onMouseEnter={() => window.focus()}
-              onMouseMove={() => {
-                if (document.activeElement?.tagName === 'IFRAME') {
-                  window.focus();
-                }
-              }}
-              className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl focus:outline-none"
-            >
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 cursor-pointer"
-                onClick={() => setActiveVideo(null)}
-              />
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 20 }}
-                transition={{ duration: 0.25 }}
-                className="bg-slate-900 w-full max-w-[380px] sm:w-[400px] aspect-[9/16] max-h-[88vh] relative border-[6px] border-slate-800 rounded-[2.5rem] shadow-2xl z-10 flex flex-col justify-between overflow-hidden"
-              >
-                {/* Close Button */}
-                <button
-                  onClick={() => setActiveVideo(null)}
-                  className="absolute top-4 right-4 z-50 w-9 h-9 rounded-full bg-black/80 border border-white/20 text-white hover:text-brandSky hover:scale-110 flex items-center justify-center shadow-lg transition-all cursor-pointer"
-                  aria-label="Close video player"
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {activeVideo && (
+                <div
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+                      setActiveVideo(null);
+                    }
+                  }}
+                  onMouseEnter={() => window.focus()}
+                  onMouseMove={() => {
+                    if (document.activeElement?.tagName === 'IFRAME') {
+                      window.focus();
+                    }
+                  }}
+                  className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl focus:outline-none"
                 >
-                  <X className="w-5 h-5" />
-                </button>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="absolute inset-0 cursor-pointer"
+                    onClick={() => setActiveVideo(null)}
+                  />
 
-                {/* Video Stream Area */}
-                <div className="w-full h-full rounded-[2rem] overflow-hidden bg-black relative">
-                  {activeVideo.type === 'video' ? (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${activeVideo.parsedId}?autoplay=1&rel=0`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      title="YouTube video player"
-                    ></iframe>
-                  ) : (
-                    <iframe
-                      src={`https://www.instagram.com/reel/${activeVideo.parsedId}/embed/`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                      title="Instagram Reel Player"
-                    ></iframe>
-                  )}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: 20 }}
+                    transition={{ duration: 0.25 }}
+                    className="bg-slate-900 w-full max-w-[380px] sm:w-[400px] aspect-[9/16] max-h-[88vh] relative border-[6px] border-slate-800 rounded-[2.5rem] shadow-2xl z-10 flex flex-col justify-between overflow-hidden"
+                  >
+                    {/* Close Button */}
+                    <button
+                      onClick={() => setActiveVideo(null)}
+                      className="absolute top-4 right-4 z-50 w-9 h-9 rounded-full bg-black/80 border border-white/20 text-white hover:text-brandSky hover:scale-110 flex items-center justify-center shadow-lg transition-all cursor-pointer"
+                      aria-label="Close video player"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+
+                    {/* Video Stream Area */}
+                    <div className="w-full h-full rounded-[2rem] overflow-hidden bg-black relative">
+                      {activeVideo.type === 'video' ? (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${activeVideo.parsedId}?autoplay=1&rel=0`}
+                          width="100%"
+                          height="100%"
+                          style={{ border: 0 }}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          title="YouTube video player"
+                        ></iframe>
+                      ) : (
+                        <iframe
+                          src={`https://www.instagram.com/reel/${activeVideo.parsedId}/embed/`}
+                          width="100%"
+                          height="100%"
+                          style={{ border: 0 }}
+                          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                          allowFullScreen
+                          title="Instagram Reel Player"
+                        ></iframe>
+                      )}
+                    </div>
+                  </motion.div>
                 </div>
-              </motion.div>
-            </div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
 
         {/* ─── 7. BOTTOM CTA BANNER (New Dark Navy Aesthetic) ─── */}
         <TreatmentCtaBanner

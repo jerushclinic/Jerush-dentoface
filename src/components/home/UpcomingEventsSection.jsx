@@ -10,7 +10,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { upcomingEvents as defaultEvents } from '../../data/upcomingEvents';
-import { galleryService, normalizeImageUrl, toEventSlug } from '../../services/galleryService';
+import { galleryService, normalizeImageUrl, toEventSlug, resolveEventFallbackCover } from '../../services/galleryService';
 
 // Match each curated editorial book chapter to its corresponding live Admin event album
 const matchesChapterByTitle = (chapterId, adminTitle = '') => {
@@ -133,7 +133,7 @@ export default function UpcomingEventsSection() {
                 date: adm.event_date || '',
                 location: 'Jerush Dentofacial & Cosmetic Laser Centre',
                 coverImage: getLiveEventBanner(adm),
-                fallbackImage: '',
+                fallbackImage: resolveEventFallbackCover(adm),
                 galleryEventId: adm.id,
                 galleryEventSlug: toEventSlug(adm),
                 description:

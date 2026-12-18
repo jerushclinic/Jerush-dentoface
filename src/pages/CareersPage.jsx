@@ -115,9 +115,9 @@ export default function CareersPage() {
                 </span>
               </div>
 
-              <h2 className="font-headline font-black text-2xl sm:text-4xl md:text-5xl text-white leading-tight">
+              <h1 style={{ lineHeight: 1.4 }} className="font-headline font-black text-2xl sm:text-4xl md:text-5xl text-white leading-[1.4]">
                 {HERO_SLIDES[activeSlide].heading}
-              </h2>
+              </h1>
 
               <p className="text-slate-300 text-xs sm:text-base leading-relaxed max-w-2xl font-body">
                 {HERO_SLIDES[activeSlide].subtext}

@@ -8,7 +8,8 @@ import {
   galleryService,
   TECHNOLOGY_UNITS,
   getTechnologyUnitLabel,
-  normalizeImageUrl
+  normalizeImageUrl,
+  resolveTechnologyFallbackImage
 } from '../services/galleryService';
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
@@ -61,19 +62,27 @@ const getTechPhotoName = (photo, index = 0) => {
 };
 
 // Cached-image-safe clean photograph tile (100% unobstructed photo + crisp name right underneath)
-function GalleryPhoto({ src, name, alt, eager = false, onClick }) {
+function GalleryPhoto({ src, photo, name, alt, eager = false, onClick }) {
   const cleanSrc = normalizeImageUrl(src);
   const imgRef = useRef(null);
   const [failed, setFailed] = useState(false);
+  const [fallbackSrc, setFallbackSrc] = useState('');
 
   useEffect(() => {
     setFailed(false);
+    setFallbackSrc('');
     if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth === 0 && cleanSrc) {
-      setFailed(true);
+      const fb = resolveTechnologyFallbackImage(photo || cleanSrc);
+      if (fb && fb !== cleanSrc) {
+        setFallbackSrc(fb);
+      } else {
+        setFailed(true);
+      }
     }
-  }, [cleanSrc]);
+  }, [cleanSrc, photo]);
 
-  if (!cleanSrc || failed) return null;
+  const activeSrc = fallbackSrc || cleanSrc;
+  if (!activeSrc || failed) return null;
 
   return (
     <div
@@ -84,11 +93,20 @@ function GalleryPhoto({ src, name, alt, eager = false, onClick }) {
       <div className="overflow-hidden bg-slate-100">
         <img
           ref={imgRef}
-          src={cleanSrc}
+          src={activeSrc}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (!fallbackSrc) {
+              const fb = resolveTechnologyFallbackImage(photo || cleanSrc);
+              if (fb && fb !== cleanSrc) {
+                setFallbackSrc(fb);
+                return;
+              }
+            }
+            setFailed(true);
+          }}
           className="w-full h-auto block object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </div>
@@ -329,6 +347,7 @@ export default function TechnologiesPage() {
                   <GalleryPhoto
                     key={photo.id || `${photo.image_url}-${idx}`}
                     src={photo.image_url}
+                    photo={photo}
                     name={displayName}
                     alt={`${displayName} - ${getTechnologyUnitLabel(photo.unit)} - Jerush Dentofacial`}
                     eager={idx < 15}
@@ -437,6 +456,15 @@ export default function TechnologiesPage() {
                 onClick={(e) => e.stopPropagation()}
                 src={normalizeImageUrl(activeLightboxPhoto.image_url)}
                 alt={activeLightboxName}
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.dataset.fallbackApplied === '1') {
+                    el.onerror = null;
+                    return;
+                  }
+                  el.dataset.fallbackApplied = '1';
+                  el.src = resolveTechnologyFallbackImage(activeLightboxPhoto);
+                }}
                 className="max-w-[92vw] sm:max-w-[82vw] max-h-[68vh] sm:max-h-[75vh] object-contain rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.85)] ring-1 ring-white/15 bg-slate-900 select-none"
               />
 
