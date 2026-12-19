@@ -94,11 +94,6 @@ export default function HomePage() {
       {/* Hero section rendered at true 100% viewport height with zero vertical offset */}
       <HeroSection />
 
-      {/* Upcoming Events Book Journal Banner Showcase */}
-      <SectionReveal variant="riseScale">
-        <UpcomingEventsSection />
-      </SectionReveal>
-
       {/* Internal staggered reveal: portrait + intro + 3 timeline milestones */}
       <WelcomeSection />
 
@@ -120,6 +115,11 @@ export default function HomePage() {
 
       {/* Internal staggered reveal: header + 3 technology unit cards + CTA */}
       <AdvancedTechnologiesSection />
+
+      {/* Upcoming Events & Celebrations Book Journal Showcase (placed right after Advanced Clinical Infrastructure) */}
+      <SectionReveal variant="riseScale">
+        <UpcomingEventsSection />
+      </SectionReveal>
 
       {/* Temporarily hidden Medical Insights / Clinical Journal section for future re-enable
       <SectionReveal variant="rise">

@@ -100,18 +100,21 @@ export default function AdminTreatments() {
   const handleSave = async (formData) => {
     try {
       if (editingItem) {
+        const res = await treatmentService.updateTreatment(editingItem.id, formData);
+        const savedPatch = { ...formData, ...(res?.image ? { image: res.image } : {}) };
+        delete savedPatch.blob;
         setTreatments((prev) =>
           prev.map((t) =>
-            String(t.id).toLowerCase() === String(editingItem.id).toLowerCase() ? { ...t, ...formData } : t
+            String(t.id).toLowerCase() === String(editingItem.id).toLowerCase() ? { ...t, ...savedPatch } : t
           )
         );
-        await treatmentService.updateTreatment(editingItem.id, formData);
         showToast('success', `Updated "${formData.title}".`);
       } else {
         const slug = formData.id || formData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-        const newTreatment = { ...formData, id: slug };
+        const res = await treatmentService.addTreatment(formData);
+        const newTreatment = res?.item || { ...formData, id: slug };
+        delete newTreatment.blob;
         setTreatments((prev) => [newTreatment, ...prev.filter((t) => t.id !== slug)]);
-        await treatmentService.addTreatment(formData);
         showToast('success', `Added "${formData.title}" to catalogue.`);
       }
     } catch (err) {

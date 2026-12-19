@@ -4,22 +4,21 @@ import {
   Calendar, Check, ChevronDown, Phone,
   Smile, Award, Layers, MapPin, AlertCircle
 } from 'lucide-react';
+import { enquiryService } from '../../services/enquiryService';
+import { useFormSecurity, HoneypotField } from '../../utils/formSecurity';
+import RecaptchaWidget from './RecaptchaWidget';
+import {
+  COUNTRY_PHONE_RULES,
+  getPhoneRuleByDialCode,
+  sanitizePhoneForCountry,
+  validatePhoneForCountry
+} from '../../utils/phoneCountryRules';
 
-const COUNTRY_CODES = [
-  { code: '+91', country: 'India', flag: '🇮🇳' },
-  { code: '+971', country: 'UAE', flag: '🇦🇪' },
-  { code: '+44', country: 'UK', flag: '🇬🇧' },
-  { code: '+61', country: 'Australia', flag: '🇦🇺' },
-  { code: '+1', country: 'USA / Canada', flag: '🇺🇸' },
-  { code: '+65', country: 'Singapore', flag: '🇸🇬' },
-  { code: '+60', country: 'Malaysia', flag: '🇲🇾' },
-  { code: '+966', country: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: '+968', country: 'Oman', flag: '🇴🇲' },
-  { code: '+974', country: 'Qatar', flag: '🇶🇦' },
-  { code: '+965', country: 'Kuwait', flag: '🇰🇼' },
-  { code: '+49', country: 'Germany', flag: '🇩🇪' },
-  { code: '+64', country: 'New Zealand', flag: '🇳🇿' }
-];
+const COUNTRY_CODES = COUNTRY_PHONE_RULES.slice(0, 15).map((r) => ({
+  code: r.code,
+  country: r.country,
+  flag: r.flag
+}));
 
 const CENTRES = [
   { id: 'thuckalay', name: 'Thuckalay Centre (Kanyakumari)' },
@@ -73,6 +72,17 @@ export default function TreatmentAppointmentForm({
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const {
+    honeypot,
+    setHoneypot,
+    setRecaptchaToken,
+    recaptchaResetSignal,
+    resetRecaptcha,
+    ensureChallengeFresh,
+    validateBeforeSubmit,
+    getSecurityPayload,
+    resetFormGuard
+  } = useFormSecurity('/enquiries.php?action=challenge');
 
   const validate = () => {
     const newErrors = {};
@@ -90,38 +100,88 @@ export default function TreatmentAppointmentForm({
       newErrors.location = 'Please enter your city/location';
     }
 
-    const cleanPhone = formData.phone.replace(/[\s-]/g, '');
-    if (!cleanPhone) {
-      newErrors.phone = 'Please enter mobile number';
-    } else if (!/^\d{7,15}$/.test(cleanPhone)) {
-      newErrors.phone = 'Enter valid mobile number (7-15 digits)';
+    const phoneError = validatePhoneForCountry(formData.phone, formData.countryCode);
+    if (phoneError) {
+      newErrors.phone = phoneError;
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  const phoneRule = getPhoneRuleByDialCode(formData.countryCode);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: null }));
+    setFormData(prev => {
+      if (name === 'countryCode') {
+        return {
+          ...prev,
+          countryCode: value,
+          phone: sanitizePhoneForCountry(prev.phone, value)
+        };
+      }
+      if (name === 'phone') {
+        return {
+          ...prev,
+          phone: sanitizePhoneForCountry(value, prev.countryCode)
+        };
+      }
+      return { ...prev, [name]: value };
+    });
+    if (errors[name] || errors.submit) {
+      setErrors(prev => ({ ...prev, [name]: null, submit: null }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    const guard = validateBeforeSubmit({
+      fullName: formData.name,
+      location: formData.location,
+      message: treatmentName
+    });
+    if (guard.silentBotDrop) {
       setIsSuccess(true);
-    }, 800);
+      return;
+    }
+    if (guard.error) {
+      setErrors(prev => ({ ...prev, submit: guard.error }));
+      return;
+    }
+
+    const centreObj = CENTRES.find(c => c.id === formData.centre) || CENTRES[0];
+    setIsSubmitting(true);
+    try {
+      await enquiryService.submitEnquiry({
+        formType: 'treatment',
+        sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+        fullName: formData.name.trim(),
+        centre: centreObj.name,
+        location: formData.location.trim(),
+        countryCode: formData.countryCode,
+        phone: formData.phone.trim(),
+        treatment: treatmentName,
+        ...getSecurityPayload()
+      });
+      setIsSuccess(true);
+      resetFormGuard();
+    } catch (err) {
+      resetRecaptcha();
+      setErrors(prev => ({
+        ...prev,
+        submit: err?.message || 'Unable to reserve consultation right now. Please try again.'
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setIsSuccess(false);
+    resetFormGuard();
     setFormData({
       name: '',
       centre: 'thuckalay',
@@ -189,7 +249,7 @@ export default function TreatmentAppointmentForm({
 
           {/* Right Column: Clean Gradient Form Card */}
           <div className="lg:col-span-5 relative">
-            <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#071324] via-[#0E2752] to-[#071324] text-white border border-white/15 shadow-2xl shadow-slate-900/25 overflow-hidden">
+            <div className="relative rounded-3xl p-4 sm:p-8 bg-gradient-to-br from-[#071324] via-[#0E2752] to-[#071324] text-white border border-white/15 shadow-2xl shadow-slate-900/25 overflow-hidden">
               {/* Ambient Glows (zero-blur radial gradients) */}
               <div
                 className="absolute -top-16 -right-16 w-60 h-60 rounded-full pointer-events-none"
@@ -249,9 +309,11 @@ export default function TreatmentAppointmentForm({
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       onSubmit={handleSubmit}
-                      className="space-y-3.5"
+                      onFocus={ensureChallengeFresh}
+                      className="space-y-3.5 relative"
                       noValidate
                     >
+                      <HoneypotField value={honeypot} onChange={setHoneypot} />
                       {/* Name Field */}
                       <div>
                         <input
@@ -338,10 +400,12 @@ export default function TreatmentAppointmentForm({
                           <div className="relative flex-1">
                             <input
                               type="tel"
+                              inputMode="numeric"
                               name="phone"
+                              maxLength={phoneRule.maxDigits}
                               value={formData.phone}
                               onChange={handleChange}
-                              placeholder="Enter Mobile Number *"
+                              placeholder={phoneRule.placeholder}
                               className={`w-full px-4 py-3 rounded-xl bg-white/[0.08] border text-white placeholder:text-slate-400 focus:bg-white/[0.12] focus:border-brandSky focus:outline-none transition-colors duration-150 text-sm font-medium caret-brandSky ${
                                 errors.phone
                                   ? 'border-rose-400'
@@ -357,6 +421,27 @@ export default function TreatmentAppointmentForm({
                           </p>
                         )}
                       </div>
+
+                      {/* Google reCAPTCHA v2 ("I'm not a robot") */}
+                      <div className="pt-0.5">
+                        <RecaptchaWidget
+                          theme="dark"
+                          resetSignal={recaptchaResetSignal}
+                          onVerify={(token) => {
+                            setRecaptchaToken(token);
+                            if (errors.submit) setErrors(prev => ({ ...prev, submit: null }));
+                          }}
+                          onExpire={() => setRecaptchaToken('')}
+                          onError={() => setRecaptchaToken('')}
+                        />
+                      </div>
+
+                      {errors.submit && (
+                        <div role="alert" className="rounded-xl bg-rose-500/15 border border-rose-400/40 px-3.5 py-2.5 text-[11px] font-semibold text-rose-200 flex items-center gap-2">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{errors.submit}</span>
+                        </div>
+                      )}
 
                       {/* Submit Button with Sky Blue / Brand Blue Gradient */}
                       <button

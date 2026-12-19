@@ -1089,16 +1089,13 @@ export default function MilestonesLegacyPage() {
                 <span className="h-[1.5px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#1D67B8]" />
               </div>
 
-              {/* Two-Color H2 with Strict 1.40 Line-Height & Playfair Italic Flourish */}
+              {/* Two-Color H2 with Strict 1.40 Line-Height */}
               <h2
                 style={{ lineHeight: 1.4 }}
                 className="font-headline font-black text-3xl sm:text-4xl lg:text-[42px] text-[#17263C] tracking-tight leading-[1.4]"
               >
                 The Journey of{' '}
-                <span
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  className="italic bg-gradient-to-r from-[#0C5BC6] via-[#198BC8] to-brandSky bg-clip-text text-transparent pr-1"
-                >
+                <span className="bg-gradient-to-r from-[#0C5BC6] via-[#198BC8] to-brandSky bg-clip-text text-transparent pr-1">
                   Jerush
                 </span>
               </h2>
@@ -1369,10 +1366,7 @@ export default function MilestonesLegacyPage() {
 
                         {/* Photo Caption Beneath Frame */}
                         <div className="mt-2.5 px-1 flex items-center gap-2 text-[11px] sm:text-xs text-[#6B5A41]">
-                          <span
-                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                            className="italic font-semibold truncate"
-                          >
+                          <span className="font-body font-semibold truncate">
                             {item.year} • {heroPhoto?.caption || item.title}
                           </span>
                         </div>

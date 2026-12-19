@@ -11,8 +11,8 @@ export const defaultNotificationItems = [
     id: 1,
     category: 'Upcoming Event',
     layoutMode: 'portrait-card', // 'portrait-card' | 'portrait-poster'
-    title: 'LUMINA 2K26',
-    accentTitle: 'Is Coming',
+    title: "Lumina'26 X'mas Event",
+    accentTitle: 'is Coming — Stay Tuned',
     eventDate: '24th Dec 2026',
     venue: 'Jerush Dentofacial & Cosmetic Laser Centre',
     description:

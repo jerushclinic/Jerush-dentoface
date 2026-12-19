@@ -899,9 +899,9 @@ export default function Header() {
           <div className="jerush-container">
             <div className="jerush-navbar jerush-split-navbar">
               {/* Mobile & Tablet Navigation Header (<= 1280px including Nest Hub Max) */}
-              <div className="flex min-[1281px]:hidden items-center justify-between gap-3 w-full h-full">
+              <div className="flex min-[1281px]:hidden items-center justify-between gap-2.5 sm:gap-3 w-full h-full">
                 {/* Brand Logo */}
-                <div className="jerush-logo shrink-0">
+                <div className="jerush-logo min-w-0 shrink">
                   <Link to="/" onClick={handleLinkClick} rel="home">
                     <img
                       src={navLogoSrc}
@@ -933,7 +933,8 @@ export default function Header() {
                       <line x1="8" y1="2" x2="8" y2="6"></line>
                       <line x1="3" y1="10" x2="21" y2="10"></line>
                     </svg>
-                    <span className="hidden sm:inline">Book Appt</span>
+                    <span className="hidden sm:inline lg:hidden">Book Appt</span>
+                    <span className="hidden lg:inline">Book Appointment</span>
                   </Link>
 
                   {/* Mobile Language Selector Dropdown */}

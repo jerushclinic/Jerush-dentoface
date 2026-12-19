@@ -390,7 +390,7 @@ export default function UpcomingEventsSection() {
                               </span>
                             </div>
 
-                            {/* Bold Main Headline + Subtle Cursive 2nd Subtext */}
+                            {/* Bold Main Headline + Brand Headline Subtext */}
                             <div className="space-y-1.5 pt-1">
                               <h3
                                 style={{ lineHeight: 1.35 }}
@@ -402,7 +402,7 @@ export default function UpcomingEventsSection() {
                                   {currentEvent.title}
                                 </span>
                               </h3>
-                              <p className="font-script font-semibold text-lg sm:text-xl xl:text-[22px] text-brandBlue/90 leading-snug">
+                              <p className="font-headline font-bold text-sm sm:text-base xl:text-[17px] text-brandBlue/90 leading-snug tracking-wide">
                                 {currentEvent.tagline}
                               </p>
                             </div>

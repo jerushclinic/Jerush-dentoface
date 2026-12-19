@@ -1,6 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { enquiryService } from '../services/enquiryService';
+import { useFormSecurity, HoneypotField } from '../utils/formSecurity';
+import RecaptchaWidget from '../components/common/RecaptchaWidget';
+import {
+  getPhoneRuleByDialCode,
+  sanitizePhoneForCountry,
+  validatePhoneForCountry
+} from '../utils/phoneCountryRules';
 import {
   Calendar,
   ArrowRight,
@@ -310,7 +318,9 @@ const PACKAGE_INCLUSIONS = [
   }
 ];
 
-// Section 4: Jerushaligne Clear Aligners Features
+// Section 4: Jerushaligne Clear Aligners Website & Features
+const JERUSHALIGNE_WEBSITE_URL = 'https://jerushaligne.com/best-invisible-aligners';
+
 const JERUSHALIGNE_FEATURES = [
   {
     line1: 'Virtually',
@@ -740,7 +750,19 @@ export default function MedicalTourismPage() {
     message: ''
   });
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
+  const [enquiryError, setEnquiryError] = useState('');
   const [submittedEnquiry, setSubmittedEnquiry] = useState(null);
+  const {
+    honeypot,
+    setHoneypot,
+    setRecaptchaToken,
+    recaptchaResetSignal,
+    resetRecaptcha,
+    ensureChallengeFresh,
+    validateBeforeSubmit,
+    getSecurityPayload,
+    resetFormGuard
+  } = useFormSecurity('/enquiries.php?action=challenge');
 
   const handleSelectClinicalPackage = (disciplineId, packageTitle = '') => {
     setSubmittedEnquiry(null);
@@ -761,6 +783,13 @@ export default function MedicalTourismPage() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  /** Redirect clicks anywhere in the Jerushaligne promotion section to jerushaligne.com (ignoring text-selection drags). */
+  const handleOpenJerushaligneWebsite = () => {
+    const selectedText = window.getSelection?.()?.toString?.() || '';
+    if (selectedText.trim().length > 0) return;
+    window.open(JERUSHALIGNE_WEBSITE_URL, '_blank', 'noopener,noreferrer');
   };
 
   // SEO Page Title and Meta updates
@@ -925,14 +954,34 @@ export default function MedicalTourismPage() {
 
   const todayISO = new Date().toISOString().split('T')[0];
 
+  const activeEnquiryPhoneRule = getPhoneRuleByDialCode(enquiryForm.dialCode);
+
   const handleEnquiryFieldChange = (e) => {
     const { name, value } = e.target;
+    if (enquiryError) setEnquiryError('');
     if (name === 'country') {
       const matched = SEC6_COUNTRIES.find((c) => c.name === value);
+      const nextDial = matched ? matched.dial : enquiryForm.dialCode;
       setEnquiryForm((prev) => ({
         ...prev,
         country: value,
-        dialCode: matched ? matched.dial : prev.dialCode
+        dialCode: nextDial,
+        phone: sanitizePhoneForCountry(prev.phone, nextDial)
+      }));
+      return;
+    }
+    if (name === 'dialCode') {
+      setEnquiryForm((prev) => ({
+        ...prev,
+        dialCode: value,
+        phone: sanitizePhoneForCountry(prev.phone, value)
+      }));
+      return;
+    }
+    if (name === 'phone') {
+      setEnquiryForm((prev) => ({
+        ...prev,
+        phone: sanitizePhoneForCountry(value, prev.dialCode)
       }));
       return;
     }
@@ -952,18 +1001,69 @@ export default function MedicalTourismPage() {
     });
   };
 
-  const handleEnquirySubmit = (e) => {
+  const handleEnquirySubmit = async (e) => {
     e.preventDefault();
+    if (enquiryForm.fullName.trim().length < 2) {
+      setEnquiryError('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiryForm.email.trim())) {
+      setEnquiryError('Please enter a valid email address.');
+      return;
+    }
+    const phoneErr = validatePhoneForCountry(enquiryForm.phone, enquiryForm.dialCode);
+    if (phoneErr) {
+      setEnquiryError(phoneErr);
+      return;
+    }
+
+    const guard = validateBeforeSubmit({
+      fullName: enquiryForm.fullName,
+      email: enquiryForm.email,
+      location: enquiryForm.country,
+      message: enquiryForm.message
+    });
+    if (guard.silentBotDrop) {
+      setSubmittedEnquiry({ ...enquiryForm });
+      return;
+    }
+    if (guard.error) {
+      setEnquiryError(guard.error);
+      return;
+    }
+
+    setEnquiryError('');
     setEnquirySubmitting(true);
     const snapshot = { ...enquiryForm };
-    setTimeout(() => {
-      setEnquirySubmitting(false);
+
+    try {
+      await enquiryService.submitEnquiry({
+        formType: 'medical-tourism',
+        sourcePage: '/medical-tourism',
+        fullName: enquiryForm.fullName.trim(),
+        email: enquiryForm.email.trim(),
+        countryCode: enquiryForm.dialCode,
+        phone: enquiryForm.phone.trim(),
+        country: enquiryForm.country,
+        preferredDate: enquiryForm.arrivalDate,
+        arrivalTime: enquiryForm.arrivalTime,
+        treatments: enquiryForm.treatments,
+        message: enquiryForm.message.trim(),
+        ...getSecurityPayload()
+      });
       setSubmittedEnquiry(snapshot);
-    }, 900);
+      resetFormGuard();
+    } catch (err) {
+      resetRecaptcha();
+      setEnquiryError(err?.message || 'Unable to submit enquiry right now. Please try again or reach our desk directly.');
+    } finally {
+      setEnquirySubmitting(false);
+    }
   };
 
   const handleResetEnquiry = () => {
     setSubmittedEnquiry(null);
+    resetFormGuard();
     setEnquiryForm({
       fullName: '',
       email: '',
@@ -978,7 +1078,7 @@ export default function MedicalTourismPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#071324] text-slate-100 flex flex-col selection:bg-brandSky selection:text-white">
+    <div className="min-h-screen bg-[#071324] font-body text-slate-100 flex flex-col selection:bg-brandSky selection:text-white">
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 1: HERO BANNER (International Patient Care)
@@ -1616,7 +1716,7 @@ export default function MedicalTourismPage() {
               >
                 Your Complete<br />
                 Medical Tourism<br />
-                <span className="font-serif italic font-normal bg-gradient-to-r from-[#0062E6] via-[#009CEE] to-[#00D2FF] bg-clip-text text-transparent relative inline-block pr-2">
+                <span className="font-headline font-black bg-gradient-to-r from-[#0062E6] via-[#009CEE] to-[#00D2FF] bg-clip-text text-transparent relative inline-block pr-2">
                   Package
                   {/* Curved Accent Underline (starts blue, warms into golden-amber tip) */}
                   <svg
@@ -2050,7 +2150,11 @@ export default function MedicalTourismPage() {
           Left Column: Eyebrow + 2-line Headline + Description + 4 Feature Cards + 2 Action Buttons
           Right Column: Model Thumbs Up & Jerushaligne Aligner Kit Showcase
       ────────────────────────────────────────────────────────────── */}
-      <section id="jerushaligne-aligners" className="relative py-16 sm:py-20 lg:py-24 overflow-hidden text-slate-800 bg-[#FEEB9A] -mt-1 sm:-mt-1.5">
+      <section
+        id="jerushaligne-aligners"
+        onClick={handleOpenJerushaligneWebsite}
+        className="relative py-16 sm:py-20 lg:py-24 overflow-hidden text-slate-800 bg-[#FEEB9A] -mt-1 sm:-mt-1.5 cursor-pointer"
+      >
 
         {/* Yellow Wave Background */}
         <div className="absolute -inset-0.5 pointer-events-none select-none z-0">
@@ -2170,11 +2274,13 @@ export default function MedicalTourismPage() {
                 transition={{ duration: 0.7, delay: 0.3 }}
                 className="flex flex-wrap items-center gap-3.5 sm:gap-5 mt-6 sm:mt-8"
               >
-                {/* Primary Button */}
-                <a
-                  href="https://jerushaligne.com/best-invisible-aligners"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                {/* Primary Button: Internal Clear Aligners Page (excluded from external Jerushaligne redirect) */}
+                <Link
+                  to="/dental-care/orthodontic-care/clear-aligners-jerushaligne"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   className="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#0A2240] hover:bg-[#061830] text-white font-headline font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(10,34,64,0.3)] hover:shadow-[0_8px_25px_rgba(10,34,64,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all group"
                 >
                   <svg className="w-4 h-4 text-amber-400 group-hover:rotate-6 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2182,18 +2288,21 @@ export default function MedicalTourismPage() {
                   </svg>
                   <span>Explore Clear Aligners</span>
                   <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-                </a>
+                </Link>
 
-                {/* Secondary Button */}
-                <Link
-                  to="/contact?inquiry=jerushaligne"
+                {/* Secondary Button: External Jerushaligne Website */}
+                <a
+                  href={JERUSHALIGNE_WEBSITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white/70 hover:bg-white/95 border-2 border-[#0A2240]/80 hover:border-[#0A2240] text-[#0A2240] font-headline font-bold text-xs sm:text-sm backdrop-blur-md shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all group cursor-pointer"
                 >
                   <span className="w-5 h-5 rounded-full bg-[#0A2240] flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform shadow-xs">
                     <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
                   </span>
                   <span>Watch How It Works</span>
-                </Link>
+                </a>
               </motion.div>
 
             </div>
@@ -3099,7 +3208,7 @@ export default function MedicalTourismPage() {
                 </div>
 
                 {/* Form Body / Submission Confirmation View */}
-                <div className="p-5 sm:p-7 lg:p-8">
+                <div className="p-4 sm:p-7 lg:p-8">
                   <AnimatePresence mode="wait">
                     {submittedEnquiry ? (
                       <motion.div
@@ -3164,8 +3273,11 @@ export default function MedicalTourismPage() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onSubmit={handleEnquirySubmit}
-                        className="space-y-4"
+                        onFocus={ensureChallengeFresh}
+                        className="space-y-4 relative"
+                        noValidate
                       >
+                        <HoneypotField value={honeypot} onChange={setHoneypot} />
 
                         {/* Row 1: Full Name & Email Address */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -3243,11 +3355,13 @@ export default function MedicalTourismPage() {
                               <input
                                 id="sec6-phone"
                                 type="tel"
+                                inputMode="numeric"
                                 name="phone"
                                 required
+                                maxLength={activeEnquiryPhoneRule.maxDigits}
                                 value={enquiryForm.phone}
                                 onChange={handleEnquiryFieldChange}
-                                placeholder="Phone / WhatsApp *"
+                                placeholder={activeEnquiryPhoneRule.placeholder}
                                 className="w-full min-w-0 bg-transparent text-sm text-[#0A2240] placeholder:text-slate-400 focus:outline-none font-medium"
                               />
                             </div>
@@ -3392,6 +3506,26 @@ export default function MedicalTourismPage() {
                             />
                           </div>
                         </div>
+
+                        {/* Google reCAPTCHA v2 ("I'm not a robot") */}
+                        <div className="pt-0.5">
+                          <RecaptchaWidget
+                            theme="light"
+                            resetSignal={recaptchaResetSignal}
+                            onVerify={(token) => {
+                              setRecaptchaToken(token);
+                              if (enquiryError) setEnquiryError('');
+                            }}
+                            onExpire={() => setRecaptchaToken('')}
+                            onError={() => setRecaptchaToken('')}
+                          />
+                        </div>
+
+                        {enquiryError && (
+                          <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                            {enquiryError}
+                          </div>
+                        )}
 
                         {/* Row 6: Send Enquiry Submit Capsule Button */}
                         <div className="pt-1">

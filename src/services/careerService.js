@@ -117,10 +117,11 @@ export const careerService = {
     }
 
     try {
-      return await apiClient.post('/career_applications.php', payload);
+      const res = await apiClient.post('/career_applications.php', payload);
+      return res;
     } catch (e) {
-      console.warn("API submission fallback to localStorage:", e);
-      return { success: true, message: "Application stored locally" };
+      console.error("Career application submission failed:", e);
+      throw e;
     }
   },
 

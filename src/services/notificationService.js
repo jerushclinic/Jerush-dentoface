@@ -106,6 +106,28 @@ const shouldSurfaceApiError = (err) => {
   return false;
 };
 
+const stripDataUriPrefix = (url = '') => {
+  const clean = String(url || '').trim();
+  const match = clean.match(/^data:[^;]+;base64,(.*)$/s);
+  return match && match[1] ? match[1] : '';
+};
+
+const buildNotificationFormData = (clean, mediaBlob, mediaName = 'poster.jpg') => {
+  const fd = new FormData();
+  Object.entries(clean).forEach(([k, v]) => {
+    if (k === 'mediaUrl' && mediaBlob) return;
+    if (k === 'isActive') {
+      fd.append('isActive', v ? '1' : '0');
+      return;
+    }
+    fd.append(k, String(v ?? ''));
+  });
+  if (mediaBlob && typeof Blob !== 'undefined' && mediaBlob instanceof Blob) {
+    fd.append('image_file', mediaBlob, mediaName);
+  }
+  return fd;
+};
+
 export const notificationService = {
   getAll: async () => {
     try {
@@ -124,7 +146,7 @@ export const notificationService = {
   updateSettings: async (newSettings) => {
     const clean = normalizeNotificationSettings(newSettings);
     try {
-      const res = await apiClient.put('/notifications.php?action=settings', clean);
+      const res = await apiClient.post('/notifications.php?action=settings', clean);
       const saved = normalizeNotificationSettings(res?.settings || clean);
       saveLocalSettings(saved, true);
       return saved;
@@ -136,9 +158,27 @@ export const notificationService = {
   },
 
   createItem: async (payload) => {
-    const clean = normalizeNotificationItem(payload);
+    const { mediaBlob, mediaName, ...rest } = payload || {};
+    const clean = normalizeNotificationItem(rest);
+    const hasBlob = mediaBlob && typeof Blob !== 'undefined' && mediaBlob instanceof Blob;
+    const rawB64 = stripDataUriPrefix(clean.mediaUrl);
     try {
-      const res = await apiClient.post('/notifications.php', clean);
+      let res;
+      if (hasBlob) {
+        try {
+          res = await apiClient.postForm('/notifications.php', buildNotificationFormData(clean, mediaBlob, mediaName));
+        } catch (mpErr) {
+          if (rawB64 && [400, 403, 413, 415].includes(mpErr?.status)) {
+            res = await apiClient.post('/notifications.php', { ...clean, mediaUrl: '', media_b64: rawB64 });
+          } else {
+            throw mpErr;
+          }
+        }
+      } else if (rawB64) {
+        res = await apiClient.post('/notifications.php', { ...clean, mediaUrl: '', media_b64: rawB64 });
+      } else {
+        res = await apiClient.post('/notifications.php', clean);
+      }
       const item = normalizeNotificationItem(res?.item || clean);
       const local = getLocalData();
       const updated = [item, ...local.items.filter((x) => x.id !== item.id)];
@@ -154,9 +194,38 @@ export const notificationService = {
   },
 
   updateItem: async (id, payload) => {
-    const clean = normalizeNotificationItem(payload);
+    const { mediaBlob, mediaName, ...rest } = payload || {};
+    const clean = normalizeNotificationItem(rest);
+    const hasBlob = mediaBlob && typeof Blob !== 'undefined' && mediaBlob instanceof Blob;
+    const rawB64 = stripDataUriPrefix(clean.mediaUrl);
     try {
-      const res = await apiClient.put(`/notifications.php?id=${id}`, clean);
+      let res;
+      if (hasBlob) {
+        try {
+          res = await apiClient.postForm(
+            `/notifications.php?action=update&id=${id}`,
+            buildNotificationFormData(clean, mediaBlob, mediaName)
+          );
+        } catch (mpErr) {
+          if (rawB64 && [400, 403, 413, 415].includes(mpErr?.status)) {
+            res = await apiClient.post(`/notifications.php?action=update&id=${id}`, {
+              ...clean,
+              mediaUrl: '',
+              media_b64: rawB64
+            });
+          } else {
+            throw mpErr;
+          }
+        }
+      } else if (rawB64) {
+        res = await apiClient.post(`/notifications.php?action=update&id=${id}`, {
+          ...clean,
+          mediaUrl: '',
+          media_b64: rawB64
+        });
+      } else {
+        res = await apiClient.post(`/notifications.php?action=update&id=${id}`, clean);
+      }
       const item = normalizeNotificationItem(res?.item || { ...clean, id });
       const local = getLocalData();
       const updated = local.items.map((x) => (String(x.id) === String(id) ? item : x));
@@ -174,7 +243,7 @@ export const notificationService = {
 
   deleteItem: async (id) => {
     try {
-      await apiClient.delete(`/notifications.php?id=${id}`);
+      await apiClient.post(`/notifications.php?action=delete&id=${id}`, { id });
       const local = getLocalData();
       saveLocalItems(local.items.filter((x) => String(x.id) !== String(id)), true);
       return { success: true };
@@ -186,16 +255,30 @@ export const notificationService = {
     }
   },
 
-  uploadMediaFile: async (file, kind = 'image') => {
+  uploadMediaFile: async (file, kind = 'image', fallbackDataUrl = '') => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('image_file', file, file?.name || (kind === 'video' ? 'video.mp4' : 'poster.jpg'));
+    const rawB64 = stripDataUriPrefix(fallbackDataUrl);
     try {
       const res = await apiClient.postForm(`/notifications.php?action=upload_media&kind=${kind}`, formData);
       if (res?.url) return res.url;
       throw new Error(res?.message || 'Upload failed');
     } catch (err) {
+      if (kind === 'image' && rawB64 && [400, 403, 413, 415].includes(err?.status)) {
+        try {
+          const b64Res = await apiClient.post('/notifications.php?action=upload_media&kind=image', {
+            media_b64: rawB64
+          });
+          if (b64Res?.url) return b64Res.url;
+        } catch {
+          // continue to error/fallback handling below
+        }
+      }
       if (shouldSurfaceApiError(err)) throw err;
       // Offline / Vite dev fallback for small images
+      if (kind === 'image' && fallbackDataUrl) {
+        return fallbackDataUrl;
+      }
       if (kind === 'image' && file.size <= 3 * 1024 * 1024) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();

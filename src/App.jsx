@@ -65,7 +65,7 @@ function AppContent() {
   }
 
   return (
-    <div className="boxed_wrapper relative">
+    <div className="boxed_wrapper relative font-body">
       <AnimatePresence>
         {pageLoading && (
           <motion.div 

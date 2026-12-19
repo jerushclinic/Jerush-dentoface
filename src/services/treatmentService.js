@@ -145,6 +145,12 @@ const buildHomepageFormData = (data) => {
   return fd;
 };
 
+const stripDataUriPrefix = (url = '') => {
+  const clean = String(url || '').trim();
+  const m = clean.match(/^data:[^;]+;base64,(.*)$/s);
+  return m && m[1] ? m[1] : '';
+};
+
 const TREATMENTS_STORAGE_KEY = 'jerush_treatments_catalogue_v8';
 const TREATMENTS_SIGNATURE_KEY = 'jerush_treatments_catalogue_sig_v8';
 const LEGACY_STORAGE_KEYS = [
@@ -186,14 +192,23 @@ function mergeWithCanonical(sourceList) {
       sourceMap.get(canon.id) ||
       (canon.id === 'single-visit-root-canal-treatment' ? sourceMap.get('root-canal') : null);
     if (!remoteItem) return canon;
+    const remoteImg = String(remoteItem.image || '').trim();
+    const isLegacySeedImg =
+      /^\/images\/medical-services\/[^/]+\.png$/i.test(remoteImg) ||
+      remoteImg.includes('/images/treatments/');
     return {
       ...remoteItem,
       ...canon,
       id: canon.id,
-      title: canon.title,
+      title: remoteItem.title || canon.title,
+      desc: remoteItem.desc || canon.desc,
+      details: remoteItem.details || canon.details,
+      subtitle: remoteItem.subtitle !== undefined ? remoteItem.subtitle : canon.subtitle,
+      backDesc: remoteItem.backDesc !== undefined ? remoteItem.backDesc : canon.backDesc,
+      benefits: Array.isArray(remoteItem.benefits) && remoteItem.benefits.length > 0 ? remoteItem.benefits : canon.benefits,
       subcategory: canon.subcategory || remoteItem.subcategory,
       iconFile: canon.iconFile !== undefined ? canon.iconFile : remoteItem.iconFile,
-      image: canon.image || remoteItem.image,
+      image: (!isLegacySeedImg && remoteImg) ? remoteImg : (canon.image || remoteImg),
     };
   });
 
@@ -365,33 +380,89 @@ export const treatmentService = {
   addTreatment: async (data) => {
     const list = getLocalTreatments();
     const slug = data.id || data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const newTreatment = {
-      ...data,
-      id: slug
-    };
-    const updated = [newTreatment, ...list.filter(t => t.id !== slug)];
-    saveLocalTreatments(updated);
+    const cleanPayload = { ...data, id: slug };
+    delete cleanPayload.blob;
+    delete cleanPayload.imageName;
 
     try {
-      const res = await apiClient.post('/treatments.php', newTreatment);
-      return res || newTreatment;
+      let res;
+      if (data.blob && typeof Blob !== 'undefined' && data.blob instanceof Blob) {
+        const fd = new FormData();
+        Object.entries(cleanPayload).forEach(([k, v]) => {
+          fd.append(k, Array.isArray(v) ? JSON.stringify(v) : String(v ?? ''));
+        });
+        fd.append('image_name', data.imageName || `${slug}.jpg`);
+        fd.append('image_file', data.blob, data.imageName || `${slug}.jpg`);
+        try {
+          res = await apiClient.postForm('/treatments.php', fd);
+        } catch (mpErr) {
+          if ([400, 403, 413, 415].includes(mpErr?.status) && cleanPayload.image) {
+            const rawB64 = stripDataUriPrefix(cleanPayload.image);
+            res = await apiClient.post(
+              '/treatments.php',
+              rawB64 ? { ...cleanPayload, image: '', image_b64: rawB64, image_name: data.imageName || `${slug}.jpg` } : cleanPayload
+            );
+          } else {
+            throw mpErr;
+          }
+        }
+      } else {
+        res = await apiClient.post('/treatments.php', cleanPayload);
+      }
+
+      const finalItem = res?.image ? { ...cleanPayload, image: res.image } : cleanPayload;
+      const updated = [finalItem, ...list.filter(t => t.id !== slug)];
+      saveLocalTreatments(updated);
+      return res ? { ...res, item: finalItem } : finalItem;
     } catch (e) {
-      console.warn("API addTreatment failed, saved to local cache:", e);
-      return newTreatment;
+      if (!shouldFallbackHomeToLocal(e)) throw e;
+      const updated = [cleanPayload, ...list.filter(t => t.id !== slug)];
+      saveLocalTreatments(updated);
+      return cleanPayload;
     }
   },
 
   updateTreatment: async (id, data) => {
     const list = getLocalTreatments();
-    const updated = list.map(t => String(t.id).toLowerCase() === String(id).toLowerCase() ? { ...t, ...data } : t);
-    saveLocalTreatments(updated);
+    const cleanPayload = { ...data };
+    delete cleanPayload.blob;
+    delete cleanPayload.imageName;
 
     try {
-      const res = await apiClient.put(`/treatments.php?id=${id}`, data);
-      return res || { success: true };
+      let res;
+      if (data.blob && typeof Blob !== 'undefined' && data.blob instanceof Blob) {
+        const fd = new FormData();
+        Object.entries(cleanPayload).forEach(([k, v]) => {
+          fd.append(k, Array.isArray(v) ? JSON.stringify(v) : String(v ?? ''));
+        });
+        fd.append('image_name', data.imageName || `${id}.jpg`);
+        fd.append('image_file', data.blob, data.imageName || `${id}.jpg`);
+        try {
+          res = await apiClient.postForm(`/treatments.php?action=update&id=${encodeURIComponent(id)}`, fd);
+        } catch (mpErr) {
+          if ([400, 403, 413, 415].includes(mpErr?.status) && cleanPayload.image) {
+            const rawB64 = stripDataUriPrefix(cleanPayload.image);
+            res = await apiClient.post(
+              `/treatments.php?action=update&id=${encodeURIComponent(id)}`,
+              rawB64 ? { ...cleanPayload, image: '', image_b64: rawB64, image_name: data.imageName || `${id}.jpg` } : cleanPayload
+            );
+          } else {
+            throw mpErr;
+          }
+        }
+      } else {
+        res = await apiClient.post(`/treatments.php?action=update&id=${encodeURIComponent(id)}`, cleanPayload);
+      }
+
+      const patched = res?.image ? { ...cleanPayload, image: res.image } : cleanPayload;
+      const updated = list.map(t => String(t.id).toLowerCase() === String(id).toLowerCase() ? { ...t, ...patched } : t);
+      saveLocalTreatments(updated);
+      return res ? { ...res, image: patched.image } : { success: true, image: patched.image };
     } catch (e) {
-      console.warn("API updateTreatment failed, updated in local cache:", e);
-      return { success: true };
+      if (!shouldFallbackHomeToLocal(e)) throw e;
+      const updated = list.map(t => String(t.id).toLowerCase() === String(id).toLowerCase() ? { ...t, ...cleanPayload } : t);
+      saveLocalTreatments(updated);
+      return { success: true, offline: true };
     }
   },
 
@@ -483,8 +554,14 @@ export const treatmentService = {
         try {
           res = await apiClient.postForm('/treatments.php?scope=homepage', buildHomepageFormData({ ...cleanPayload, blob: data.blob }));
         } catch (mpErr) {
-          if ([400, 413, 415].includes(mpErr?.status) && cleanPayload.image) {
-            res = await apiClient.post('/treatments.php?scope=homepage', { ...cleanPayload, is_visible: cleanPayload.is_visible ? 1 : 0 });
+          if ([400, 403, 413, 415].includes(mpErr?.status) && cleanPayload.image) {
+            const rawB64 = stripDataUriPrefix(cleanPayload.image);
+            res = await apiClient.post(
+              '/treatments.php?scope=homepage',
+              rawB64
+                ? { ...cleanPayload, image: '', image_b64: rawB64, is_visible: cleanPayload.is_visible ? 1 : 0 }
+                : { ...cleanPayload, is_visible: cleanPayload.is_visible ? 1 : 0 }
+            );
           } else {
             throw mpErr;
           }
@@ -548,8 +625,12 @@ export const treatmentService = {
         try {
           res = await apiClient.postForm(`/treatments.php?scope=homepage&action=update&id=${targetId}`, buildHomepageFormData(data));
         } catch (mpErr) {
-          if ([400, 413, 415].includes(mpErr?.status) && jsonBody.image) {
-            res = await apiClient.post(`/treatments.php?scope=homepage&action=update&id=${targetId}`, jsonBody);
+          if ([400, 403, 413, 415].includes(mpErr?.status) && jsonBody.image) {
+            const rawB64 = stripDataUriPrefix(jsonBody.image);
+            res = await apiClient.post(
+              `/treatments.php?scope=homepage&action=update&id=${targetId}`,
+              rawB64 ? { ...jsonBody, image: '', image_b64: rawB64 } : jsonBody
+            );
           } else {
             throw mpErr;
           }

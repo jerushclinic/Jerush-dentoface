@@ -32,6 +32,7 @@ export default function HomepageTreatmentModal({
   const [selectedImageName, setSelectedImageName] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [processingImg, setProcessingImg] = useState(false);
+  const [imgBroken, setImgBroken] = useState(false);
   const [saving, setSaving] = useState(false);
   const [localError, setLocalError] = useState('');
   const [pickerValue, setPickerValue] = useState('');
@@ -44,6 +45,7 @@ export default function HomepageTreatmentModal({
     setLocalError('');
     setSelectedBlob(null);
     setSelectedImageName('');
+    setImgBroken(false);
     setPickerValue('');
     setSaving(false);
 
@@ -109,6 +111,7 @@ export default function HomepageTreatmentModal({
       if (compressed?.blob || compressed?.url) {
         setSelectedBlob(compressed.blob || null);
         setSelectedImageName(compressed.name || file.name);
+        setImgBroken(false);
         const dataOrPreview = compressed.url || (compressed.blob ? URL.createObjectURL(compressed.blob) : '');
         setPreviewUrl(dataOrPreview);
         setForm((prev) => ({ ...prev, image: compressed.url || prev.image }));
@@ -125,6 +128,7 @@ export default function HomepageTreatmentModal({
   const handleUrlChange = (val) => {
     setSelectedBlob(null);
     setSelectedImageName('');
+    setImgBroken(false);
     setForm((prev) => ({ ...prev, image: val }));
     setPreviewUrl(normalizeTreatmentImage(val));
   };
@@ -226,15 +230,13 @@ export default function HomepageTreatmentModal({
             <span className={labelCls}>Live Oval Preview</span>
             <div className="w-36 aspect-[3.4/5.1] rounded-[110px] bg-gradient-to-b from-[#f8fafc] via-[#f0f7ff] to-[#e0f2fe] dark:from-slate-800 dark:to-slate-900 border border-sky-200/80 dark:border-slate-700 p-1.5 shadow-sm flex items-center justify-center overflow-hidden">
               <div className="w-full h-full rounded-[100px] overflow-hidden bg-slate-100 dark:bg-slate-950 flex items-center justify-center">
-                {previewUrl ? (
+                {previewUrl && !imgBroken ? (
                   <img
                     key={previewUrl}
                     src={previewUrl}
                     alt={form.title || 'Preview'}
                     className="w-full h-full object-cover object-top"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
+                    onError={() => setImgBroken(true)}
                   />
                 ) : (
                   <ImageIcon className="w-7 h-7 text-slate-300 dark:text-slate-600" />

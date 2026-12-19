@@ -20,6 +20,15 @@ import {
 } from 'lucide-react';
 import PageBreadcrumbHero from '../components/common/PageBreadcrumbHero';
 import FaqSection from '../components/common/FaqSection';
+import { enquiryService } from '../services/enquiryService';
+import { useFormSecurity, HoneypotField } from '../utils/formSecurity';
+import RecaptchaWidget from '../components/common/RecaptchaWidget';
+import {
+  COUNTRY_PHONE_RULES,
+  getPhoneRuleByDialCode,
+  sanitizePhoneForCountry,
+  validatePhoneForCountry
+} from '../utils/phoneCountryRules';
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
@@ -130,23 +139,10 @@ const TREATMENTS_LIST = [
   'General Consultation'
 ];
 
-const COUNTRY_CODES = [
-  { code: '+91', label: 'IN +91' },
-  { code: '+971', label: 'AE +971' },
-  { code: '+1', label: 'US/CA +1' },
-  { code: '+44', label: 'UK +44' },
-  { code: '+966', label: 'SA +966' },
-  { code: '+968', label: 'OM +968' },
-  { code: '+974', label: 'QA +974' },
-  { code: '+965', label: 'KW +965' },
-  { code: '+973', label: 'BH +973' },
-  { code: '+65', label: 'SG +65' },
-  { code: '+60', label: 'MY +60' },
-  { code: '+61', label: 'AU +61' },
-  { code: '+94', label: 'LK +94' },
-  { code: '+960', label: 'MV +960' },
-  { code: '+49', label: 'DE +49' }
-];
+const COUNTRY_CODES = COUNTRY_PHONE_RULES.slice(0, 15).map((r) => ({
+  code: r.code,
+  label: r.shortLabel
+}));
 
 const getTodayIso = () => {
   const now = new Date();
@@ -187,9 +183,19 @@ export default function ContactPage() {
   const [copiedKey, setCopiedKey] = useState('');
 
   const nameInputRef = useRef(null);
-  const submitTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
   const copyTimerRef = useRef(null);
+  const {
+    honeypot,
+    setHoneypot,
+    setRecaptchaToken,
+    recaptchaResetSignal,
+    resetRecaptcha,
+    ensureChallengeFresh,
+    validateBeforeSubmit,
+    getSecurityPayload,
+    resetFormGuard
+  } = useFormSecurity('/enquiries.php?action=challenge');
 
   useEffect(() => {
     let hashTimer = null;
@@ -201,7 +207,6 @@ export default function ContactPage() {
     }
     return () => {
       if (hashTimer) clearTimeout(hashTimer);
-      if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -257,10 +262,25 @@ export default function ContactPage() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormError('');
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === 'phoneNumber' ? value.replace(/[^\d\s-]/g, '') : value
-    }));
+    setFormData((prev) => {
+      if (name === 'countryCode') {
+        return {
+          ...prev,
+          countryCode: value,
+          phoneNumber: sanitizePhoneForCountry(prev.phoneNumber, value)
+        };
+      }
+      if (name === 'phoneNumber') {
+        return {
+          ...prev,
+          phoneNumber: sanitizePhoneForCountry(value, prev.countryCode)
+        };
+      }
+      return {
+        ...prev,
+        [name]: value
+      };
+    });
   };
 
   const buildWhatsAppUrl = (record) => {
@@ -277,19 +297,40 @@ export default function ContactPage() {
     return `https://wa.me/${centre.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
-  const handleFormSubmit = (e) => {
+  const activePhoneRule = getPhoneRuleByDialCode(formData.countryCode);
+
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    const digitsOnly = formData.phoneNumber.replace(/\D/g, '');
     if (formData.fullName.trim().length < 2) {
       setFormError('Please enter your name.');
       return;
     }
-    if (digitsOnly.length < 7 || digitsOnly.length > 13) {
-      setFormError('Please enter a valid WhatsApp / phone number (7–13 digits).');
+    const phoneErr = validatePhoneForCountry(formData.phoneNumber, formData.countryCode);
+    if (phoneErr) {
+      setFormError(phoneErr);
       return;
     }
     if (formData.yourMessage.trim().length < 5) {
       setFormError('Please tell us briefly how we can help you.');
+      return;
+    }
+
+    const guard = validateBeforeSubmit({
+      fullName: formData.fullName,
+      location: selectedFormCentre.name,
+      message: formData.yourMessage
+    });
+    if (guard.silentBotDrop) {
+      setSubmittedRecord({
+        ...formData,
+        centreName: selectedFormCentre.name,
+        centrePhone: selectedFormCentre.primaryPhone,
+        submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      return;
+    }
+    if (guard.error) {
+      setFormError(guard.error);
       return;
     }
 
@@ -303,16 +344,35 @@ export default function ContactPage() {
       submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    submitTimerRef.current = setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await enquiryService.submitEnquiry({
+        formType: 'contact-page',
+        sourcePage: '/contact',
+        fullName: formData.fullName.trim(),
+        countryCode: formData.countryCode,
+        phone: formData.phoneNumber.trim(),
+        centre: selectedFormCentre.name,
+        treatment: formData.treatment,
+        preferredDate: formData.preferredDate,
+        message: formData.yourMessage.trim(),
+        ...getSecurityPayload()
+      });
+
       setSubmittedRecord(snapshot);
+      resetFormGuard();
       showToast(`Thank you, ${snapshot.fullName.trim()}! Our patient care desk will contact you shortly.`);
-    }, 900);
+    } catch (err) {
+      resetRecaptcha();
+      setFormError(err?.message || 'Unable to send your message right now. Please try again or reach us on WhatsApp.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetForm = () => {
     setSubmittedRecord(null);
     setFormError('');
+    resetFormGuard();
     setFormData((prev) => ({
       ...prev,
       fullName: '',
@@ -336,14 +396,14 @@ export default function ContactPage() {
           id="contact-booking-form"
           className="w-full py-10 sm:py-14 lg:py-20 bg-[#F4F7FB] relative overflow-hidden scroll-mt-20"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
               {/* LEFT (7 Cols): Clean Elevated Appointment Form Card */}
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: SMOOTH_EASE }}
-                className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] p-5 sm:p-8 lg:p-9"
+                className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] p-4 sm:p-8 lg:p-9"
               >
                 {/* Header */}
                 <div className="mb-6">
@@ -441,9 +501,11 @@ export default function ContactPage() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.25 }}
                       onSubmit={handleFormSubmit}
-                      className="space-y-4 sm:space-y-5"
+                      onFocus={ensureChallengeFresh}
+                      className="space-y-4 sm:space-y-5 relative"
                       noValidate
                     >
+                      <HoneypotField value={honeypot} onChange={setHoneypot} />
                       {/* Row 1: Name & WhatsApp / Phone No */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -493,11 +555,13 @@ export default function ContactPage() {
                             </select>
                             <input
                               type="tel"
+                              inputMode="numeric"
                               id="contact-phoneNumber"
                               name="phoneNumber"
                               value={formData.phoneNumber}
                               onChange={handleInputChange}
-                              placeholder="WhatsApp or phone no."
+                              maxLength={activePhoneRule.maxDigits}
+                              placeholder={activePhoneRule.placeholder}
                               required
                               className="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200/90 focus:border-brandSky focus:outline-none focus:ring-4 focus:ring-brandSky/10 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-400 transition-all"
                             />
@@ -568,6 +632,20 @@ export default function ContactPage() {
                           placeholder="Tell us briefly about your dental, skin, hair, or body concern..."
                           required
                           className="w-full px-3.5 py-3 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200/90 focus:border-brandSky focus:outline-none focus:ring-4 focus:ring-brandSky/10 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-400 resize-none transition-all"
+                        />
+                      </div>
+
+                      {/* Google reCAPTCHA v2 ("I'm not a robot") */}
+                      <div className="pt-0.5">
+                        <RecaptchaWidget
+                          theme="light"
+                          resetSignal={recaptchaResetSignal}
+                          onVerify={(token) => {
+                            setRecaptchaToken(token);
+                            if (formError) setFormError('');
+                          }}
+                          onExpire={() => setRecaptchaToken('')}
+                          onError={() => setRecaptchaToken('')}
                         />
                       </div>
 

@@ -127,7 +127,7 @@ function persistTreatmentImageBytes($bytes, $originalName = '') {
     return 'data:' . $mime . ';base64,' . base64_encode($bytes);
 }
 
-function saveTreatmentImageInput($rawValue, $originalName = '') {
+function saveTreatmentImageInput($rawValue, $originalName = '', $rawBase64Fallback = '') {
     // Prefer multipart binary upload if present
     foreach (['image_file', 'file', 'image', 'photo'] as $field) {
         if (isset($_FILES[$field]) && is_array($_FILES[$field]) && isset($_FILES[$field]['tmp_name'])) {
@@ -139,6 +139,16 @@ function saveTreatmentImageInput($rawValue, $originalName = '') {
                     return persistTreatmentImageBytes($bytes, $name);
                 }
             }
+        }
+    }
+
+    if (is_string($rawBase64Fallback) && trim($rawBase64Fallback) !== '') {
+        $bytes = base64_decode(trim($rawBase64Fallback), true);
+        if ($bytes === false) {
+            $bytes = base64_decode(trim($rawBase64Fallback));
+        }
+        if ($bytes !== false && strlen($bytes) > 0) {
+            return persistTreatmentImageBytes($bytes, $originalName);
         }
     }
 
@@ -411,7 +421,8 @@ if ($scope === 'homepage') {
             $isVisible = ($rawVisible === false || $rawVisible === 0 || $rawVisible === '0' || $rawVisible === 'false') ? 0 : 1;
             $imageName = isset($input['image_name']) ? (string)$input['image_name'] : $slug;
             $rawImage = isset($input['image']) && is_string($input['image']) ? $input['image'] : '';
-            $savedImage = saveTreatmentImageInput($rawImage, $imageName);
+            $rawImageB64 = isset($input['image_b64']) && is_string($input['image_b64']) ? $input['image_b64'] : '';
+            $savedImage = saveTreatmentImageInput($rawImage, $imageName, $rawImageB64);
 
             try {
                 $maxStmt = $db->prepare("SELECT COALESCE(MAX(`sort_order`), 0) FROM `homepage_treatments` WHERE `category` = ?");
@@ -497,8 +508,14 @@ if ($scope === 'homepage') {
                     }
                 }
                 $imageName = isset($input['image_name']) ? (string)$input['image_name'] : ($newSlug ?: $newTitle);
+                $rawImageB64 = isset($input['image_b64']) && is_string($input['image_b64']) ? trim($input['image_b64']) : '';
                 if ($hasUploadedFile) {
                     $uploaded = saveTreatmentImageInput('', $imageName);
+                    if ($uploaded !== '') {
+                        $newImage = $uploaded;
+                    }
+                } elseif ($rawImageB64 !== '') {
+                    $uploaded = saveTreatmentImageInput('', $imageName, $rawImageB64);
                     if ($uploaded !== '') {
                         $newImage = $uploaded;
                     }
@@ -610,18 +627,27 @@ switch ($catalogueMethod) {
 
     case 'POST':
         verifyAdminToken(); // Secure endpoint
-        $input = json_decode(file_get_contents('php://input'), true);
+        $input = getTreatmentRequestPayload();
 
-        $id = isset($input['id']) ? trim($input['id']) : '';
-        $title = isset($input['title']) ? trim($input['title']) : '';
-        $category = isset($input['category']) ? trim($input['category']) : '';
-        $desc = isset($input['desc']) ? trim($input['desc']) : '';
-        $details = isset($input['details']) ? trim($input['details']) : '';
-        $benefits = isset($input['benefits']) ? $input['benefits'] : [];
-        $image = isset($input['image']) ? trim($input['image']) : '';
-        $iconName = isset($input['iconName']) ? trim($input['iconName']) : '';
-        $subtitle = isset($input['subtitle']) ? trim($input['subtitle']) : '';
-        $backDesc = isset($input['backDesc']) ? trim($input['backDesc']) : '';
+        $id = isset($input['id']) ? trim((string)$input['id']) : '';
+        $title = isset($input['title']) ? trim((string)$input['title']) : '';
+        $category = isset($input['category']) ? trim((string)$input['category']) : '';
+        $desc = isset($input['desc']) ? trim((string)$input['desc']) : '';
+        $details = isset($input['details']) ? trim((string)$input['details']) : '';
+        $rawBenefits = isset($input['benefits']) ? $input['benefits'] : [];
+        if (is_string($rawBenefits)) {
+            $decodedB = json_decode($rawBenefits, true);
+            $benefits = is_array($decodedB) ? $decodedB : [];
+        } else {
+            $benefits = is_array($rawBenefits) ? $rawBenefits : [];
+        }
+        $imageName = isset($input['image_name']) ? (string)$input['image_name'] : ($id ?: $title);
+        $rawImage = isset($input['image']) && is_string($input['image']) ? trim($input['image']) : '';
+        $rawImageB64 = isset($input['image_b64']) && is_string($input['image_b64']) ? trim($input['image_b64']) : '';
+        $image = saveTreatmentImageInput($rawImage, $imageName, $rawImageB64);
+        $iconName = isset($input['iconName']) ? trim((string)$input['iconName']) : '';
+        $subtitle = isset($input['subtitle']) ? trim((string)$input['subtitle']) : '';
+        $backDesc = isset($input['backDesc']) ? trim((string)$input['backDesc']) : '';
 
         if (empty($id) || empty($title) || empty($category)) {
             http_response_code(400);
@@ -637,7 +663,7 @@ switch ($catalogueMethod) {
             $stmt->execute([$id, $title, $category, $desc, $details, $benefitsJson, $image, $iconName, $subtitle, $backDesc]);
 
             logActivity("Treatment added", "Added " . $title . " under " . $category, "treatment");
-            echo json_encode(["success" => true, "id" => $id]);
+            echo json_encode(["success" => true, "id" => $id, "image" => $image]);
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(["message" => "Failed to add treatment: " . $e->getMessage()]);
@@ -651,18 +677,27 @@ switch ($catalogueMethod) {
             echo json_encode(["message" => "Treatment ID is required for update."]);
             exit();
         }
-        $targetId = trim($_GET['id']);
-        $input = json_decode(file_get_contents('php://input'), true);
+        $targetId = trim((string)$_GET['id']);
+        $input = getTreatmentRequestPayload();
 
-        $title = isset($input['title']) ? trim($input['title']) : '';
-        $category = isset($input['category']) ? trim($input['category']) : '';
-        $desc = isset($input['desc']) ? trim($input['desc']) : '';
-        $details = isset($input['details']) ? trim($input['details']) : '';
-        $benefits = isset($input['benefits']) ? $input['benefits'] : [];
-        $image = isset($input['image']) ? trim($input['image']) : '';
-        $iconName = isset($input['iconName']) ? trim($input['iconName']) : '';
-        $subtitle = isset($input['subtitle']) ? trim($input['subtitle']) : '';
-        $backDesc = isset($input['backDesc']) ? trim($input['backDesc']) : '';
+        $title = isset($input['title']) ? trim((string)$input['title']) : '';
+        $category = isset($input['category']) ? trim((string)$input['category']) : '';
+        $desc = isset($input['desc']) ? trim((string)$input['desc']) : '';
+        $details = isset($input['details']) ? trim((string)$input['details']) : '';
+        $rawBenefits = isset($input['benefits']) ? $input['benefits'] : [];
+        if (is_string($rawBenefits)) {
+            $decodedB = json_decode($rawBenefits, true);
+            $benefits = is_array($decodedB) ? $decodedB : [];
+        } else {
+            $benefits = is_array($rawBenefits) ? $rawBenefits : [];
+        }
+        $imageName = isset($input['image_name']) ? (string)$input['image_name'] : $targetId;
+        $rawImage = isset($input['image']) && is_string($input['image']) ? trim($input['image']) : '';
+        $rawImageB64 = isset($input['image_b64']) && is_string($input['image_b64']) ? trim($input['image_b64']) : '';
+        $image = saveTreatmentImageInput($rawImage, $imageName, $rawImageB64);
+        $iconName = isset($input['iconName']) ? trim((string)$input['iconName']) : '';
+        $subtitle = isset($input['subtitle']) ? trim((string)$input['subtitle']) : '';
+        $backDesc = isset($input['backDesc']) ? trim((string)$input['backDesc']) : '';
 
         if (empty($title) || empty($category)) {
             http_response_code(400);
@@ -672,12 +707,21 @@ switch ($catalogueMethod) {
 
         try {
             $benefitsJson = json_encode($benefits);
-            $sql = "UPDATE treatments SET title = ?, category = ?, `desc` = ?, details = ?, benefits = ?, image = ?, iconName = ?, subtitle = ?, backDesc = ? WHERE id = ?";
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$title, $category, $desc, $details, $benefitsJson, $image, $iconName, $subtitle, $backDesc, $targetId]);
+            $chk = $db->prepare("SELECT id FROM treatments WHERE id = ? LIMIT 1");
+            $chk->execute([$targetId]);
+            if ($chk->fetch()) {
+                $sql = "UPDATE treatments SET title = ?, category = ?, `desc` = ?, details = ?, benefits = ?, image = ?, iconName = ?, subtitle = ?, backDesc = ? WHERE id = ?";
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$title, $category, $desc, $details, $benefitsJson, $image, $iconName, $subtitle, $backDesc, $targetId]);
+            } else {
+                $sql = "INSERT INTO treatments (id, title, category, `desc`, details, benefits, image, iconName, subtitle, backDesc)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$targetId, $title, $category, $desc, $details, $benefitsJson, $image, $iconName, $subtitle, $backDesc]);
+            }
 
             logActivity("Treatment updated", "Updated " . $title . " details", "treatment");
-            echo json_encode(["success" => true, "message" => "Treatment updated successfully."]);
+            echo json_encode(["success" => true, "id" => $targetId, "image" => $image, "message" => "Treatment updated successfully."]);
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(["message" => "Failed to update treatment: " . $e->getMessage()]);

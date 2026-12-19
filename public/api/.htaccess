@@ -1,4 +1,4 @@
-<Files "images-stem-manifest.json">
+<FilesMatch "^(images-stem-manifest\.json|mailer\.php|jerush-config\.php)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -6,4 +6,4 @@
     Order allow,deny
     Deny from all
   </IfModule>
-</Files>
+</FilesMatch>

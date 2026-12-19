@@ -415,6 +415,42 @@ CREATE TABLE IF NOT EXISTS `milestones_meta` (
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 18. PATIENT ENQUIRIES & HOSTINGER MAILER SETTINGS
+CREATE TABLE IF NOT EXISTS `enquiries` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `form_type` VARCHAR(60) NOT NULL DEFAULT 'contact',
+  `source_page` VARCHAR(255) DEFAULT '/',
+  `full_name` VARCHAR(160) NOT NULL,
+  `email` VARCHAR(180) DEFAULT NULL,
+  `phone` VARCHAR(60) NOT NULL,
+  `country` VARCHAR(120) DEFAULT NULL,
+  `centre` VARCHAR(150) DEFAULT NULL,
+  `treatment` VARCHAR(255) DEFAULT NULL,
+  `preferred_date` VARCHAR(80) DEFAULT NULL,
+  `arrival_time` VARCHAR(80) DEFAULT NULL,
+  `location` VARCHAR(180) DEFAULT NULL,
+  `message` TEXT DEFAULT NULL,
+  `mail_sent` TINYINT(1) NOT NULL DEFAULT 0,
+  `mail_method` VARCHAR(40) DEFAULT NULL,
+  `mail_error` TEXT DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_enquiries_created` (`created_at`),
+  INDEX `idx_enquiries_type` (`form_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `mailer_settings` (
+  `id` TINYINT PRIMARY KEY,
+  `smtp_host` VARCHAR(255) NOT NULL DEFAULT 'smtp.hostinger.com',
+  `smtp_port` INT NOT NULL DEFAULT 465,
+  `smtp_encryption` VARCHAR(16) NOT NULL DEFAULT 'ssl',
+  `enquiry_email` VARCHAR(255) NOT NULL DEFAULT 'enquiry@jerushdentoface.com',
+  `enquiry_password` TEXT DEFAULT NULL,
+  `careers_email` VARCHAR(255) NOT NULL DEFAULT 'careers@jerushdentoface.com',
+  `careers_password` TEXT DEFAULT NULL,
+  `recaptcha_secret` TEXT DEFAULT NULL,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 
 

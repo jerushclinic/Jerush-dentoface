@@ -21,6 +21,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { notificationService } from '../../services/notificationService';
+import { compressImageFile } from '../components/EventFormModal';
 import { AppleNotificationModal } from '../../components/common/NotificationPopup';
 
 const CATEGORY_OPTIONS = [
@@ -74,6 +75,9 @@ export default function AdminNotifications() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [mediaBlob, setMediaBlob] = useState(null);
+  const [mediaName, setMediaName] = useState('');
+  const [modalError, setModalError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const fileInputRef = useRef(null);
@@ -121,6 +125,9 @@ export default function AdminNotifications() {
 
   const openCreateModal = () => {
     setEditingItem(null);
+    setMediaBlob(null);
+    setMediaName('');
+    setModalError('');
     setFormData({
       ...EMPTY_FORM,
       priority: items.length + 1
@@ -130,6 +137,9 @@ export default function AdminNotifications() {
 
   const openEditModal = (item) => {
     setEditingItem(item);
+    setMediaBlob(null);
+    setMediaName('');
+    setModalError('');
     setFormData({
       category: item.category || 'Upcoming Event',
       layoutMode: item.layoutMode || 'portrait-card',
@@ -151,18 +161,49 @@ export default function AdminNotifications() {
   const handleMediaFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const isVideo = formData.mediaType === 'video' || file.type.startsWith('video/');
+    const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name || '');
+    setModalError('');
     setUploadingMedia(true);
     try {
-      const uploadedUrl = await notificationService.uploadMediaFile(file, isVideo ? 'video' : 'image');
-      setFormData((prev) => ({
-        ...prev,
-        mediaType: isVideo ? 'video' : 'image',
-        mediaUrl: uploadedUrl
-      }));
-      flashStatus('success', isVideo ? 'Video uploaded cleanly.' : 'Banner image uploaded cleanly.');
+      if (!isVideo) {
+        const compressed = await compressImageFile(file, 1400, 0.88);
+        const previewSrc = compressed?.url || (compressed?.blob ? URL.createObjectURL(compressed.blob) : '');
+        if (!previewSrc && !compressed?.blob) {
+          setModalError('Could not read the selected image file. Please try another JPG, PNG, or WebP.');
+          return;
+        }
+        setMediaBlob(compressed?.blob || file);
+        setMediaName(compressed?.name || file.name || 'poster.jpg');
+        if (previewSrc) {
+          setBrokenMediaUrls((prev) => {
+            if (!prev[previewSrc]) return prev;
+            const next = { ...prev };
+            delete next[previewSrc];
+            return next;
+          });
+        }
+        setFormData((prev) => ({
+          ...prev,
+          mediaType: 'image',
+          mediaUrl: previewSrc || prev.mediaUrl
+        }));
+      } else {
+        const uploadedUrl = await notificationService.uploadMediaFile(file, 'video');
+        setMediaBlob(null);
+        setMediaName('');
+        setFormData((prev) => ({
+          ...prev,
+          mediaType: 'video',
+          mediaUrl: uploadedUrl
+        }));
+        flashStatus('success', 'Video uploaded cleanly.');
+      }
     } catch (err) {
-      flashStatus('error', err.message || 'Upload failed.');
+      const msg = err?.status === 403
+        ? 'Upload blocked by server firewall (403). Please upload the latest api/notifications.php and dist/ files to your live server or retry directly on your live Admin panel.'
+        : (err.message || 'Upload failed.');
+      setModalError(msg);
+      flashStatus('error', msg);
     } finally {
       setUploadingMedia(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -171,23 +212,31 @@ export default function AdminNotifications() {
 
   const handleSubmitForm = async (e) => {
     e.preventDefault();
+    setModalError('');
     if (!formData.title.trim()) {
-      flashStatus('error', 'Headline title is required.');
+      setModalError('Headline title is required.');
       return;
     }
     setSubmitting(true);
     try {
+      const payload = mediaBlob ? { ...formData, mediaBlob, mediaName } : formData;
       if (editingItem) {
-        await notificationService.updateItem(editingItem.id, formData);
+        await notificationService.updateItem(editingItem.id, payload);
         flashStatus('success', 'Notification updated.');
       } else {
-        await notificationService.createItem(formData);
+        await notificationService.createItem(payload);
         flashStatus('success', 'New popup notification published.');
       }
+      setMediaBlob(null);
+      setMediaName('');
       setModalOpen(false);
       await loadData();
     } catch (err) {
-      flashStatus('error', err.message || 'Failed to save notification.');
+      const msg = err?.status === 403
+        ? 'Server blocked this request (403). Upload the latest dist/api/notifications.php to Hostinger or try again directly on your live domain.'
+        : (err.message || 'Failed to save notification.');
+      setModalError(msg);
+      flashStatus('error', msg);
     } finally {
       setSubmitting(false);
     }
@@ -530,6 +579,13 @@ export default function AdminNotifications() {
             </div>
 
             <form onSubmit={handleSubmitForm} className="p-6 space-y-5 overflow-y-auto flex-1">
+              {modalError && (
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{modalError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className={labelCls}>Popup Design Layout</label>
@@ -656,10 +712,23 @@ export default function AdminNotifications() {
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                       <input
                         type="text"
-                        value={formData.mediaUrl}
-                        onChange={(e) => setFormData({ ...formData, mediaUrl: e.target.value })}
+                        value={mediaBlob ? '' : formData.mediaUrl}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setMediaBlob(null);
+                          setMediaName('');
+                          setBrokenMediaUrls((prev) => {
+                            if (!prev[val]) return prev;
+                            const next = { ...prev };
+                            delete next[val];
+                            return next;
+                          });
+                          setFormData({ ...formData, mediaUrl: val });
+                        }}
                         placeholder={
-                          formData.mediaType === 'video'
+                          mediaBlob
+                            ? 'Using selected image file (type URL here to override)'
+                            : formData.mediaType === 'video'
                             ? 'Paste YouTube URL or upload MP4/WebM video...'
                             : 'Paste /images/... path or upload poster image...'
                         }
@@ -669,7 +738,7 @@ export default function AdminNotifications() {
                       <input
                         ref={fileInputRef}
                         type="file"
-                        accept={formData.mediaType === 'video' ? 'video/mp4,video/webm' : 'image/*'}
+                        accept={formData.mediaType === 'video' ? 'video/mp4,video/webm' : 'image/*,.webp,.jpg,.jpeg,.png'}
                         onChange={handleMediaFileUpload}
                         className="hidden"
                       />
@@ -678,28 +747,52 @@ export default function AdminNotifications() {
                         type="button"
                         disabled={uploadingMedia}
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold shrink-0 hover:bg-brandBlue transition-colors disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold shrink-0 hover:bg-brandBlue transition-colors disabled:opacity-60 cursor-pointer"
                       >
                         {uploadingMedia ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                        <span>{uploadingMedia ? 'Uploading...' : 'Upload'}</span>
+                        <span>{uploadingMedia ? 'Processing...' : formData.mediaUrl ? 'Replace' : 'Upload'}</span>
                       </button>
+
+                      {formData.mediaUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMediaBlob(null);
+                            setMediaName('');
+                            setFormData({ ...formData, mediaUrl: '' });
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-rose-500 text-xs font-bold shrink-0 transition-colors cursor-pointer"
+                          title="Clear media"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
 
+                    {mediaBlob && (
+                      <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        New image prepared ({mediaName || 'poster.jpg'}) — click {editingItem ? 'Update Notification' : 'Publish Notification'} below to save.
+                      </p>
+                    )}
+
                     {formData.mediaType === 'image' && formData.mediaUrl && (
-                      <div className="w-48 aspect-video rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center">
-                        {!brokenMediaUrls[formData.mediaUrl] ? (
-                          <img
-                            src={formData.mediaUrl}
-                            alt="Preview"
-                            onError={() => setBrokenMediaUrls((prev) => ({ ...prev, [formData.mediaUrl]: true }))}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center text-amber-600 gap-1 p-2 text-center">
-                            <ImageOff className="w-5 h-5" />
-                            <span className="text-[10px] font-bold">File missing (404)</span>
-                          </div>
-                        )}
+                      <div className="flex items-center gap-4">
+                        <div className="w-36 sm:w-40 max-h-52 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-1">
+                          {!brokenMediaUrls[formData.mediaUrl] ? (
+                            <img
+                              key={formData.mediaUrl}
+                              src={formData.mediaUrl}
+                              alt="Preview"
+                              onError={() => setBrokenMediaUrls((prev) => ({ ...prev, [formData.mediaUrl]: true }))}
+                              className="w-full h-auto max-h-48 object-contain rounded-lg"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-amber-600 gap-1 p-3 text-center">
+                              <ImageOff className="w-5 h-5" />
+                              <span className="text-[10px] font-bold">Image missing (404) — click Replace</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

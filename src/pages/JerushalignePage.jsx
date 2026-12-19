@@ -118,14 +118,14 @@ const PROCEDURE_STEPS = [
   {
     step: '03',
     title: 'In-House 3D Printing & Laser Finishing',
-    desc: 'Your custom Jerushaligne trays are 3D-printed and laser-finished in our dedicated digital lab—ready in just 2 days!',
+    desc: 'Your custom Jerushaligne trays are 3D-printed and laser-finished in our dedicated digital labâ€”ready in just 2 days!',
     img: '/images/medical-services/dental-care/jerushaligne/3d-printing-thermoform.webp',
     badge: 'Ready in 2 Days'
   },
   {
     step: '04',
     title: 'Wear & Smile Transformation',
-    desc: 'Wear your trays 20–22 hours daily, switching sets as guided while tracking your progress via www.jerushaligne.com.',
+    desc: 'Wear your trays 20â€“22 hours daily, switching sets as guided while tracking your progress via www.jerushaligne.com.',
     img: '/images/medical-services/dental-care/jerushaligne/wear-smile.webp',
     badge: '20-22 Hours Daily'
   }
@@ -224,7 +224,7 @@ export default function JerushalignePage() {
         ]}
       />
 
-      {/* ─── Hero Intro Section ─── */}
+      {/* â”€â”€â”€ Hero Intro Section â”€â”€â”€ */}
       <section className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
           <motion.div
@@ -240,7 +240,7 @@ export default function JerushalignePage() {
               style={{ lineHeight: 1.4 }}
               className="font-headline font-black text-3xl sm:text-4xl text-slate-900 leading-[1.4]"
             >
-              Jerushaligne — Top-Quality{' '}
+              Jerushaligne â€” Top-Quality{' '}
               <span className="text-gradient bg-gradient-to-r from-brandBlue to-brandSky bg-clip-text text-transparent">
                 Invisible Clear Aligners
               </span>
@@ -314,7 +314,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── Top Appointment Consultation Section ─── */}
+      {/* â”€â”€â”€ Top Appointment Consultation Section â”€â”€â”€ */}
       <TreatmentAppointmentForm
         treatmentName="Jerushaligne Clear Aligners"
         treatmentCategory="dental"
@@ -345,7 +345,7 @@ export default function JerushalignePage() {
         ]}
       />
 
-      {/* ─── Key Stats Bar ─── */}
+      {/* â”€â”€â”€ Key Stats Bar â”€â”€â”€ */}
       <section className="bg-gradient-to-r from-[#0F172A] via-[#2852A3] to-[#0F172A] py-10 sm:py-12 px-4 sm:px-6 text-white shadow-inner relative overflow-hidden">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center text-white relative z-10">
           {STATS.map((s, i) => (
@@ -368,14 +368,14 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── Sticky Tab Navigation ─── */}
+      {/* â”€â”€â”€ Sticky Tab Navigation â”€â”€â”€ */}
       <TreatmentSectionNav
         tabs={TABS}
         activeSection={activeSection}
         onTabClick={scrollToSection}
       />
 
-      {/* ─── SECTION 1: OVERVIEW & IN-HOUSE ADVANTAGE ─── */}
+      {/* â”€â”€â”€ SECTION 1: OVERVIEW & IN-HOUSE ADVANTAGE â”€â”€â”€ */}
       <section id="overview" className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Text */}
@@ -402,7 +402,7 @@ export default function JerushalignePage() {
                 <div>
                   <h4 className="font-headline font-bold text-base text-slate-900">The In-House Advantage: Ready Within 2 Days!</h4>
                   <p className="text-slate-600 text-sm mt-1 leading-relaxed">
-                    Unlike clinics that take physical molds and send them to outside providers—causing weeks of delay—Jerush Dentofacial operates its own advanced AI Technology lab. <strong>Just a digital impression, and your clear aligners are ready in 2 days!</strong>
+                    Unlike clinics that take physical molds and send them to outside providersâ€”causing weeks of delayâ€”Jerush Dentofacial operates its own advanced AI Technology lab. <strong>Just a digital impression, and your clear aligners are ready in 2 days!</strong>
                   </p>
                 </div>
               </div>
@@ -434,7 +434,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 2: VIDEO SHOWCASE ─── */}
+      {/* â”€â”€â”€ SECTION 2: VIDEO SHOWCASE â”€â”€â”€ */}
       <section id="video-demo" className="max-w-7xl mx-auto px-6 py-10">
         <div className="bg-white text-slate-800 rounded-3xl p-8 lg:p-14 border border-slate-200/90 shadow-lg relative overflow-hidden">
           <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
@@ -452,20 +452,36 @@ export default function JerushalignePage() {
           <div className="max-w-4xl mx-auto">
             <div className="relative rounded-2xl overflow-hidden bg-slate-900 shadow-xl border border-slate-200">
               <video
+                ref={(el) => {
+                  if (el) {
+                    el.muted = true;
+                    el.defaultMuted = true;
+                  }
+                }}
+                poster="/videos/jerushaligne-poster.webp"
                 controls
                 autoPlay
                 muted
                 loop
                 playsInline
-                src="/videos/jerushaligne-video.mp4"
+                preload="metadata"
+                onCanPlay={(e) => {
+                  const vid = e.currentTarget;
+                  if (vid.paused && !document.hidden) {
+                    vid.muted = true;
+                    vid.play().catch(() => {});
+                  }
+                }}
                 className="w-full h-auto max-h-[560px] object-cover rounded-2xl"
-              />
+              >
+                <source src="/videos/jerushaligne-video.mp4" type="video/mp4" />
+              </video>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 3: BENEFITS FEATURE GRID ─── */}
+      {/* â”€â”€â”€ SECTION 3: BENEFITS FEATURE GRID â”€â”€â”€ */}
       <section id="benefits" className="max-w-7xl mx-auto px-6 py-16">
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
           <span className="inline-block text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/8 px-3.5 py-1.5 rounded-full border border-brandSky/15">
@@ -525,7 +541,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 4: SYMPTOMS & 8 BITE CONDITIONS ─── */}
+      {/* â”€â”€â”€ SECTION 4: SYMPTOMS & 8 BITE CONDITIONS â”€â”€â”€ */}
       <section id="conditions" className="bg-slate-100/70 border-y border-slate-200/70 py-16">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
@@ -565,7 +581,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 5: 4-STEP PROCEDURE FLOW (ALL 4 STEPS SHOWN TOGETHER IN A GRID) ─── */}
+      {/* â”€â”€â”€ SECTION 5: 4-STEP PROCEDURE FLOW (ALL 4 STEPS SHOWN TOGETHER IN A GRID) â”€â”€â”€ */}
       <section id="procedure" className="max-w-7xl mx-auto px-6 py-16">
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
           <span className="inline-block text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/8 px-3.5 py-1.5 rounded-full border border-brandSky/15">
@@ -615,7 +631,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 6: GLOBAL & REMOTE PATIENT SUPPORT ─── */}
+      {/* â”€â”€â”€ SECTION 6: GLOBAL & REMOTE PATIENT SUPPORT â”€â”€â”€ */}
       <section id="remote-care" className="bg-slate-100/70 border-y border-slate-200/70 py-16">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
@@ -651,7 +667,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 7: FREQUENTLY ASKED QUESTIONS (FAQS) ─── */}
+      {/* â”€â”€â”€ SECTION 7: FREQUENTLY ASKED QUESTIONS (FAQS) â”€â”€â”€ */}
       <section id="faqs" className="max-w-4xl mx-auto px-6 py-16">
         <div className="text-center mb-14 space-y-3">
           <span className="inline-block text-[10px] font-bold text-brandSky uppercase tracking-widest bg-brandSky/8 px-3.5 py-1.5 rounded-full border border-brandSky/15">
@@ -704,7 +720,7 @@ export default function JerushalignePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 8: BOTTOM CTA BANNER (New Dark Navy Aesthetic) ─── */}
+      {/* â”€â”€â”€ SECTION 8: BOTTOM CTA BANNER (New Dark Navy Aesthetic) â”€â”€â”€ */}
       <TreatmentCtaBanner
         badgeText="Clear Aligner Specialist"
         titlePrefix="Ready to Straighten Your Teeth in Just"

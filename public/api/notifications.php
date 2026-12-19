@@ -218,14 +218,27 @@ if ($method === 'POST' && $action === 'upload_media') {
 
     $kind = isset($_GET['kind']) && $_GET['kind'] === 'video' ? 'video' : 'image';
     $bytes = null;
-    if (!empty($_FILES['file']['tmp_name'])) {
-        $bytes = @file_get_contents($_FILES['file']['tmp_name']);
-    } elseif (!empty($_FILES['image']['tmp_name'])) {
-        $bytes = @file_get_contents($_FILES['image']['tmp_name']);
-    } else {
+    foreach (['image_file', 'media_file', 'file', 'image'] as $field) {
+        if (!empty($_FILES[$field]['tmp_name']) && is_file($_FILES[$field]['tmp_name'])) {
+            $bytes = @file_get_contents($_FILES[$field]['tmp_name']);
+            break;
+        }
+    }
+    if (!$bytes) {
         $raw = file_get_contents('php://input');
-        $input = json_decode($raw, true);
-        if (!empty($input['dataUrl']) && preg_match('/^data:(image|video)\/[a-zA-Z0-9.+-]+;base64,(.*)$/s', (string)$input['dataUrl'], $m)) {
+        $input = $raw ? json_decode($raw, true) : null;
+        if (!is_array($input) && !empty($_POST)) {
+            $input = $_POST;
+        }
+        if (!empty($input['media_b64']) && is_string($input['media_b64'])) {
+            $decodedB64 = base64_decode($input['media_b64'], true);
+            if ($decodedB64 === false) {
+                $decodedB64 = base64_decode($input['media_b64']);
+            }
+            if ($decodedB64 !== false && strlen($decodedB64) > 0) {
+                $bytes = $decodedB64;
+            }
+        } elseif (!empty($input['dataUrl']) && preg_match('/^data:(image|video)\/[a-zA-Z0-9.+-]+;base64,(.*)$/s', (string)$input['dataUrl'], $m)) {
             $kind = strtolower($m[1]) === 'video' ? 'video' : 'image';
             $bytes = base64_decode($m[2], true);
         }
@@ -269,11 +282,32 @@ if ($method === 'GET') {
     exit();
 }
 
+// Delete action alias (WAF-safe POST alternative to HTTP DELETE for shared hosting)
+if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
+    verifyAdminToken();
+    $id = intval($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "message" => "Valid notification ID is required."]);
+        exit();
+    }
+    try {
+        $stmt = $db->prepare("DELETE FROM `popup_notifications` WHERE `id` = ?");
+        $stmt->execute([$id]);
+        logActivity("Popup notification deleted", "Deleted notification ID #" . $id, "system");
+        echo json_encode(["success" => true]);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(["success" => false, "message" => "Failed to delete notification: " . $e->getMessage()]);
+    }
+    exit();
+}
+
 if ($method === 'POST' || $method === 'PUT') {
     verifyAdminToken();
     $raw = file_get_contents('php://input');
-    $input = $raw ? json_decode($raw, true) : [];
-    if (!is_array($input)) $input = [];
+    $decoded = $raw ? json_decode($raw, true) : null;
+    $input = is_array($decoded) ? $decoded : (!empty($_POST) ? $_POST : []);
 
     // Update Global Settings
     if ($action === 'settings') {
@@ -330,8 +364,31 @@ if ($method === 'POST' || $method === 'PUT') {
     $isActive = parseNotifBool($input['isActive'] ?? true, 1);
     $priority = max(1, intval($input['priority'] ?? 1));
 
-    // Resolve incoming base64 image cleanly if passed directly
-    if ($mediaType === 'image' && preg_match('/^data:image\/[a-zA-Z0-9.+-]+;base64,(.*)$/s', $mediaUrl, $m)) {
+    // Resolve uploaded binary file or base64 image cleanly (supports multipart $_FILES, pure media_b64, or data URI)
+    $uploadedMediaBytes = null;
+    foreach (['image_file', 'media_file', 'file', 'image'] as $field) {
+        if (isset($_FILES[$field]['error']) && intval($_FILES[$field]['error']) === UPLOAD_ERR_OK && !empty($_FILES[$field]['tmp_name']) && is_file($_FILES[$field]['tmp_name'])) {
+            $uploadedMediaBytes = @file_get_contents($_FILES[$field]['tmp_name']);
+            break;
+        }
+    }
+    if ($uploadedMediaBytes !== null && $uploadedMediaBytes !== false && strlen($uploadedMediaBytes) > 0) {
+        $saved = saveNotificationMediaBytes($uploadedMediaBytes, $mediaType === 'video' ? 'video' : 'image');
+        if ($saved) {
+            $mediaUrl = $saved;
+        }
+    } elseif (!empty($input['media_b64']) && is_string($input['media_b64'])) {
+        $b64Bytes = base64_decode($input['media_b64'], true);
+        if ($b64Bytes === false) {
+            $b64Bytes = base64_decode($input['media_b64']);
+        }
+        if ($b64Bytes !== false && strlen($b64Bytes) > 0) {
+            $saved = saveNotificationMediaBytes($b64Bytes, $mediaType === 'video' ? 'video' : 'image');
+            if ($saved) {
+                $mediaUrl = $saved;
+            }
+        }
+    } elseif ($mediaType === 'image' && preg_match('/^data:image\/[a-zA-Z0-9.+-]+;base64,(.*)$/s', $mediaUrl, $m)) {
         $bytes = base64_decode($m[1], true);
         if ($bytes !== false) {
             $saved = saveNotificationMediaBytes($bytes, 'image');
@@ -385,26 +442,6 @@ if ($method === 'POST' || $method === 'PUT') {
     } catch (Exception $e) {
         http_response_code(500);
         echo json_encode(["success" => false, "message" => "Failed to create notification: " . $e->getMessage()]);
-    }
-    exit();
-}
-
-if ($method === 'DELETE') {
-    verifyAdminToken();
-    $id = intval($_GET['id'] ?? 0);
-    if ($id <= 0) {
-        http_response_code(400);
-        echo json_encode(["success" => false, "message" => "Valid notification ID is required."]);
-        exit();
-    }
-    try {
-        $stmt = $db->prepare("DELETE FROM `popup_notifications` WHERE `id` = ?");
-        $stmt->execute([$id]);
-        logActivity("Popup notification deleted", "Deleted notification ID #" . $id, "system");
-        echo json_encode(["success" => true]);
-    } catch (Exception $e) {
-        http_response_code(500);
-        echo json_encode(["success" => false, "message" => "Failed to delete notification: " . $e->getMessage()]);
     }
     exit();
 }

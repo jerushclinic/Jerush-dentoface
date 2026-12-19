@@ -1,8 +1,10 @@
-﻿import React from 'react';
-import { Undo, Redo } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Undo, Redo, Upload, RefreshCw, Image as ImageIcon } from 'lucide-react';
 import FormModal from './FormModal';
 import TagInput from './TagInput';
 import useUndoRedo from '../hooks/useUndoRedo';
+import { compressImageFile } from './EventFormModal';
+import { normalizeTreatmentImage } from '../../services/treatmentService';
 
 const CATEGORIES = ['dental', 'cosmetic', 'hair', 'body'];
 const ICON_NAMES = ['Smile', 'Flame', 'Activity', 'ShieldCheck', 'Sparkles', 'Heart', 'TrendingUp', 'Scissors', 'UserCheck'];
@@ -22,9 +24,36 @@ export default function TreatmentFormModal({ open, onClose, onSave, treatment })
     reset
   } = useUndoRedo(treatment || EMPTY);
 
+  const [selectedBlob, setSelectedBlob] = useState(null);
+  const [selectedImageName, setSelectedImageName] = useState('');
+  const [processingImg, setProcessingImg] = useState(false);
+  const [imgBroken, setImgBroken] = useState(false);
+  const fileInputRef = useRef(null);
+
   React.useEffect(() => {
     reset(treatment || EMPTY);
+    setSelectedBlob(null);
+    setSelectedImageName('');
+    setImgBroken(false);
   }, [treatment, open, reset]);
+
+  const handleImageFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setProcessingImg(true);
+    setImgBroken(false);
+    try {
+      const compressed = await compressImageFile(file, 1200, 0.85);
+      if (compressed?.url || compressed?.blob) {
+        setSelectedBlob(compressed.blob || null);
+        setSelectedImageName(compressed.name || file.name);
+        setForm({ ...form, image: compressed.url || form.image }, true);
+      }
+    } finally {
+      setProcessingImg(false);
+    }
+  };
 
   // Handle keyboard shortcuts for Undo/Redo
   React.useEffect(() => {
@@ -48,6 +77,11 @@ export default function TreatmentFormModal({ open, onClose, onSave, treatment })
   }, [open, undo, redo]);
 
   const handleChange = (e) => {
+    if (e.target.name === 'image') {
+      setSelectedBlob(null);
+      setSelectedImageName('');
+      setImgBroken(false);
+    }
     setForm({ ...form, [e.target.name]: e.target.value }, false); // false = debounced
   };
 
@@ -56,6 +90,10 @@ export default function TreatmentFormModal({ open, onClose, onSave, treatment })
     const finalForm = { ...form };
     if (!finalForm.id) {
       finalForm.id = finalForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+    if (selectedBlob) {
+      finalForm.blob = selectedBlob;
+      finalForm.imageName = selectedImageName || `${finalForm.id}.jpg`;
     }
     onSave(finalForm);
     onClose();
@@ -80,7 +118,7 @@ export default function TreatmentFormModal({ open, onClose, onSave, treatment })
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label className={labelCls}>Icon Name</label>
             <select name="iconName" value={form.iconName || 'Smile'} onChange={handleChange} className={inputCls}>
@@ -91,9 +129,62 @@ export default function TreatmentFormModal({ open, onClose, onSave, treatment })
             <label className={labelCls}>Slug / ID</label>
             <input name="id" value={form.id || ''} onChange={handleChange} placeholder="auto-generated-from-title" className={inputCls} />
           </div>
-          <div>
-            <label className={labelCls}>Image URL</label>
-            <input name="image" value={form.image || ''} onChange={handleChange} placeholder="/images/medical-services/dental_implants.png" className={inputCls} />
+        </div>
+
+        <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className={`${labelCls} mb-0`}>Treatment Photo (Upload or Paste Path)</label>
+            {selectedBlob && (
+              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                New image ready
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="w-24 h-20 rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0">
+              {form.image && !imgBroken ? (
+                <img
+                  key={form.image}
+                  src={normalizeTreatmentImage(form.image)}
+                  alt={form.title || 'Treatment preview'}
+                  onError={() => setImgBroken(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ImageIcon className="w-6 h-6 text-slate-300 dark:text-slate-600" />
+              )}
+            </div>
+
+            <div className="flex-1 w-full space-y-2">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input
+                  name="image"
+                  value={selectedBlob ? '' : (form.image || '')}
+                  onChange={handleChange}
+                  placeholder={selectedBlob ? 'Using uploaded file (type here to switch to URL)' : '/images/medical-services/...'}
+                  className={inputCls}
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*,.webp,.jpg,.jpeg,.png,.avif"
+                  onChange={handleImageFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={processingImg}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brandBlue text-white text-xs font-bold shrink-0 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {processingImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>{processingImg ? 'Processing...' : form.image ? 'Replace Photo' : 'Upload Photo'}</span>
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400">
+                Upload a crisp JPG/PNG/WebP photo or keep/edit the <code className="font-mono">/images/...</code> path.
+              </p>
+            </div>
           </div>
         </div>
 

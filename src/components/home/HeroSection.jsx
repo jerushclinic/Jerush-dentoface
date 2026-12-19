@@ -7,6 +7,8 @@ export default function HeroSection() {
   const isStickyRef = useRef(false);
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
     let ticking = false;
@@ -32,10 +34,18 @@ export default function HeroSection() {
     const vidEl = videoRef.current;
     if (!heroEl || !vidEl) return;
 
+    // Ensure DOM muted/playsInline attributes exist before play() across all browsers (React muted quirk fix)
+    vidEl.muted = true;
+    vidEl.defaultMuted = true;
+    vidEl.setAttribute('muted', '');
+    vidEl.setAttribute('playsinline', '');
+    vidEl.setAttribute('webkit-playsinline', '');
+
     let isIntersectingHero = true;
 
     const syncPlayback = () => {
       if (isIntersectingHero && !document.hidden) {
+        vidEl.muted = true;
         const playPromise = vidEl.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {});
@@ -44,6 +54,8 @@ export default function HeroSection() {
         vidEl.pause();
       }
     };
+
+    syncPlayback();
 
     const observer =
       typeof IntersectionObserver !== 'undefined'
@@ -79,20 +91,42 @@ export default function HeroSection() {
       id="jerush-hero"
       className="w-full relative overflow-hidden font-body bg-slate-950 text-left"
     >
-      {/* HTML5 Background Video */}
+      {/* HTML5 Background Video + Instant WebP Poster Fallback */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none" style={{ transform: 'translate3d(0, 0, 0)' }}>
-        <video
-          ref={videoRef}
-          className="absolute top-1/2 left-1/2 min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover opacity-100"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          style={{ transform: 'translate3d(-50%, -50%, 0)', backfaceVisibility: 'hidden' }}
-        >
-          <source src="/videos/jerush-hero-video.mp4" type="video/mp4" />
-        </video>
+        <img
+          src="/videos/jerush-hero-poster.webp"
+          alt="Jerush Dentofacial & Cosmetic Laser Centre Reception"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+          fetchPriority="high"
+        />
+        {!videoError && (
+          <video
+            ref={videoRef}
+            poster="/videos/jerush-hero-poster.webp"
+            className={`absolute top-1/2 left-1/2 min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => {
+              setVideoReady(true);
+              if (videoRef.current && videoRef.current.paused && !document.hidden) {
+                videoRef.current.muted = true;
+                videoRef.current.play().catch(() => {});
+              }
+            }}
+            onPlaying={() => setVideoReady(true)}
+            onError={() => setVideoError(true)}
+            style={{ transform: 'translate3d(-50%, -50%, 0)', backfaceVisibility: 'hidden' }}
+          >
+            <source src="/videos/jerush-hero-video.mp4" type="video/mp4" />
+          </video>
+        )}
         {/* Focused top gradient strictly behind transparent navbar for crisp white link visibility */}
         <div
           className="absolute inset-x-0 top-0 h-28 sm:h-32 xl:h-36 pointer-events-none"

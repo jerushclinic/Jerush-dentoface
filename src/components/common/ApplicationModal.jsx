@@ -2,12 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Upload, CheckCircle2, Briefcase, User, Mail, Phone, FileText } from 'lucide-react';
 import { careerService } from '../../services/careerService';
-
+import { useFormSecurity, HoneypotField } from '../../utils/formSecurity';
+import RecaptchaWidget from './RecaptchaWidget';
+import {
+  COUNTRY_PHONE_RULES,
+  getPhoneRuleByDialCode,
+  sanitizePhoneForCountry,
+  validatePhoneForCountry
+} from '../../utils/phoneCountryRules';
 
 export default function ApplicationModal({ open, onClose, defaultPosition = '' }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
+    countryCode: '+91',
     phone: '',
     position: defaultPosition || '',
     experience: '',
@@ -17,6 +25,30 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const {
+    honeypot,
+    setHoneypot,
+    setRecaptchaToken,
+    recaptchaResetSignal,
+    resetRecaptcha,
+    ensureChallengeFresh,
+    validateBeforeSubmit,
+    getSecurityPayload,
+    resetFormGuard
+  } = useFormSecurity('/career_applications.php?action=challenge');
+
+  // Keep position prefilled whenever modal opens for a specific job card
+  useEffect(() => {
+    if (open) {
+      setForm(prev => ({
+        ...prev,
+        position: defaultPosition || prev.position
+      }));
+      setError('');
+      resetFormGuard();
+    }
+  }, [open, defaultPosition, resetFormGuard]);
 
   // Enable Escape key to close modal
   useEffect(() => {
@@ -30,20 +62,40 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open]);
 
+  const activePhoneRule = getPhoneRuleByDialCode(form.countryCode);
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    if (error) setError('');
+    const { name, value } = e.target;
+    if (name === 'countryCode') {
+      setForm(prev => ({
+        ...prev,
+        countryCode: value,
+        phone: sanitizePhoneForCountry(prev.phone, value)
+      }));
+      return;
+    }
+    setForm(prev => ({ ...prev, [name]: value }));
   };
 
   const handlePhoneChange = (e) => {
-    // Restrict input to digits only, maximum 10 digits
-    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
-    setForm(prev => ({ ...prev, phone: digitsOnly }));
+    if (error) setError('');
+    setForm(prev => ({
+      ...prev,
+      phone: sanitizePhoneForCountry(e.target.value, prev.countryCode)
+    }));
   };
 
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        setError('Resume file must be 5 MB or smaller (PDF, DOC, or DOCX).');
+        e.target.value = '';
+        return;
+      }
+      setError('');
       const reader = new FileReader();
       reader.onload = (event) => {
         setForm(prev => ({ 
@@ -58,21 +110,51 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const phoneErr = validatePhoneForCountry(form.phone, form.countryCode);
+    if (phoneErr) {
+      setError(phoneErr);
+      return;
+    }
+
+    const guard = validateBeforeSubmit({
+      fullName: form.name,
+      email: form.email,
+      message: `${form.position} ${form.notes}`,
+      allowUrlsInMessage: true
+    });
+    if (guard.silentBotDrop) {
+      setSubmitted(true);
+      return;
+    }
+    if (guard.error) {
+      setError(guard.error);
+      return;
+    }
+
+    setError('');
     setLoading(true);
     try {
-      await careerService.submitApplication(form);
-      setLoading(false);
+      await careerService.submitApplication({
+        ...form,
+        phone: `${form.countryCode} ${form.phone}`.trim(),
+        ...getSecurityPayload()
+      });
       setSubmitted(true);
+      resetFormGuard();
     } catch (err) {
+      resetRecaptcha();
       console.error("Error submitting job application:", err);
+      setError(err?.message || 'Unable to submit application right now. Please email careers@jerushdentoface.com directly.');
+    } finally {
       setLoading(false);
-      setSubmitted(true);
     }
   };
 
   const handleReset = () => {
     setSubmitted(false);
-    setForm({ name: '', email: '', phone: '', position: defaultPosition || '', experience: '', resumeName: '', resumeData: '', notes: '' });
+    setError('');
+    resetFormGuard();
+    setForm({ name: '', email: '', countryCode: '+91', phone: '', position: defaultPosition || '', experience: '', resumeName: '', resumeData: '', notes: '' });
     onClose();
   };
 
@@ -135,7 +217,8 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+            <form onSubmit={handleSubmit} onFocus={ensureChallengeFresh} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 relative">
+              <HoneypotField value={honeypot} onChange={setHoneypot} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={labelCls}>Full Name</label>
@@ -164,19 +247,35 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={labelCls}>Phone Number (10 Digits)</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={form.phone}
-                    onChange={handlePhoneChange}
-                    placeholder="e.g. 9876543210"
-                    maxLength={10}
-                    pattern="[0-9]{10}"
-                    title="Please enter a 10-digit phone number"
-                    required
-                    className={inputCls}
-                  />
+                  <label className={labelCls}>
+                    Phone Number ({activePhoneRule.minDigits === activePhoneRule.maxDigits ? `${activePhoneRule.maxDigits} Digits` : `${activePhoneRule.minDigits}–${activePhoneRule.maxDigits} Digits`})
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      name="countryCode"
+                      aria-label="Country Dial Code"
+                      value={form.countryCode}
+                      onChange={handleChange}
+                      className="w-[96px] shrink-0 px-2 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-bold outline-none focus:border-brandSky focus:bg-white cursor-pointer"
+                    >
+                      {COUNTRY_PHONE_RULES.slice(0, 15).map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.flag} {c.code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      name="phone"
+                      value={form.phone}
+                      onChange={handlePhoneChange}
+                      placeholder={activePhoneRule.placeholder}
+                      maxLength={activePhoneRule.maxDigits}
+                      required
+                      className={`${inputCls} flex-1 min-w-0`}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className={labelCls}>Position / Specialty</label>
@@ -233,6 +332,26 @@ export default function ApplicationModal({ open, onClose, defaultPosition = '' }
                   className={`${inputCls} resize-none`}
                 />
               </div>
+
+              {/* Google reCAPTCHA v2 ("I'm not a robot") */}
+              <div className="pt-0.5">
+                <RecaptchaWidget
+                  theme="light"
+                  resetSignal={recaptchaResetSignal}
+                  onVerify={(token) => {
+                    setRecaptchaToken(token);
+                    if (error) setError('');
+                  }}
+                  onExpire={() => setRecaptchaToken('')}
+                  onError={() => setRecaptchaToken('')}
+                />
+              </div>
+
+              {error && (
+                <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                  {error}
+                </div>
+              )}
 
               <div className="pt-3 border-t border-slate-100 flex justify-end gap-3">
                 <button

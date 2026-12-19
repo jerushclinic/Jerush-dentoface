@@ -377,3 +377,213 @@ function mirrorUploadFileToBackup($subFolder, $filename, $bytes) {
         }
     }
 }
+
+/**
+ * Derive an internal HMAC key for stateless form submission challenges.
+ */
+function getFormSecuritySecret() {
+    $seed = (defined('DB_NAME') ? DB_NAME : '') . '|' . (defined('DB_USER') ? DB_USER : '') . '|' . (defined('DB_PASS') ? DB_PASS : '') . '|' . __FILE__ . '|jerush_form_shield_v2';
+    return hash('sha256', $seed, true);
+}
+
+/**
+ * Issue a stateless HMAC-signed form timing challenge token.
+ */
+function issueFormChallengeToken() {
+    $issuedAt = (string)time();
+    $nonce = bin2hex(random_bytes(8));
+    $payload = $issuedAt . '.' . $nonce;
+    $sig = hash_hmac('sha256', $payload, getFormSecuritySecret());
+    return rtrim(strtr(base64_encode($payload . '.' . $sig), '+/', '-_'), '=');
+}
+
+/**
+ * Verify a stateless signed form challenge token and ensure a minimum human interaction delay.
+ */
+function verifyFormChallengeToken($token, $minSeconds = 1, $maxSeconds = 86400) {
+    $raw = trim((string)$token);
+    if ($raw === '' || strlen($raw) > 256) {
+        return false;
+    }
+    $padded = strtr($raw, '-_', '+/');
+    $rem = strlen($padded) % 4;
+    if ($rem !== 0) {
+        $padded .= str_repeat('=', 4 - $rem);
+    }
+    $decoded = base64_decode($padded, true);
+    if ($decoded === false) {
+        return false;
+    }
+    $parts = explode('.', $decoded);
+    if (count($parts) !== 3) {
+        return false;
+    }
+    [$issuedStr, $nonce, $sig] = $parts;
+    if (!ctype_digit($issuedStr) || !preg_match('/^[a-f0-9]{16}$/i', $nonce)) {
+        return false;
+    }
+    $expectedSig = hash_hmac('sha256', $issuedStr . '.' . $nonce, getFormSecuritySecret());
+    if (!hash_equals($expectedSig, $sig)) {
+        return false;
+    }
+    $issuedAt = intval($issuedStr);
+    $age = time() - $issuedAt;
+    return ($age >= $minSeconds && $age <= $maxSeconds);
+}
+
+function isFormHoneypotTripped($input) {
+    if (!is_array($input)) return false;
+    foreach (['_gotcha', 'website', 'companyWebsite', 'fax'] as $trapKey) {
+        if (!empty($input[$trapKey])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function inspectFormSubmissionSpam($fields, $allowUrlsInNotes = false) {
+    $name = trim((string)($fields['name'] ?? ''));
+    $email = strtolower(trim((string)($fields['email'] ?? '')));
+    $location = trim((string)($fields['location'] ?? ''));
+    $message = trim((string)($fields['message'] ?? ''));
+
+    if ($name !== '' && preg_match('/\d{3,}|https?:|www\.|@/i', $name)) {
+        return 'Please enter a valid person name without links or numbers.';
+    }
+
+    if ($email !== '' && strpos($email, '@') !== false) {
+        $parts = explode('@', $email);
+        $domain = end($parts);
+        $disposable = [
+            'mailinator.com', 'guerrillamail.com', 'guerrillamail.net', '10minutemail.com',
+            'tempmail.com', 'temp-mail.org', 'yopmail.com', 'sharklasers.com',
+            'trashmail.com', 'fakeinbox.com', 'maildrop.cc', 'getnada.com',
+            'dispostable.com', 'mohmal.com'
+        ];
+        if (in_array($domain, $disposable, true)) {
+            return 'Disposable email addresses are not accepted. Please use a valid email address.';
+        }
+    }
+
+    $allCombined = $name . ' ' . $location . ' ' . $message;
+    if (preg_match('/<\s*(script|iframe|a|object|embed)\b|\[url=|\[link=/i', $allCombined)) {
+        return 'HTML tags and markup links are not permitted in form submissions.';
+    }
+
+    $urlPattern = '/(https?:\/\/|ftp:\/\/|\bwww\.|\b(bit\.ly|tinyurl\.com|t\.co|t\.me)\/)/i';
+    if (preg_match($urlPattern, $name . ' ' . $location)) {
+        return 'Links and URLs are not permitted in form fields.';
+    }
+    if (!$allowUrlsInNotes && preg_match($urlPattern, $message)) {
+        return 'External links or URLs are not permitted in consultation messages for security reasons.';
+    }
+
+    if (preg_match('/\b(viagra|cialis|casino|baccarat|slot\s*gacor|crypto\s*(investment|profit|signal)|bitcoin\s*profit|forex\s*(trading|signal)|seo\s*(service|ranking|agency)|buy\s*backlinks?|guest\s*post\s*offer|bulk\s*sms|whatsapp\s*group\s*join|telegram\s*@|onlyfans)\b/i', $allCombined)) {
+        return 'Your submission was blocked by our automated spam filter.';
+    }
+
+    if (preg_match('/(.)\1{8,}/u', $name . ' ' . $message)) {
+        return 'Please enter a genuine message without repeated filler characters.';
+    }
+
+    return null;
+}
+
+function checkDuplicateSubmission($dedupKey, $windowSeconds = 600) {
+    try {
+        $db = getDB();
+        ensureRateLimitTable($db);
+        $hashed = hash('sha256', 'dup:' . $dedupKey);
+        $now = time();
+        $stmt = $db->prepare("SELECT window_start FROM `api_rate_limits` WHERE `rate_key` = ? LIMIT 1");
+        $stmt->execute([$hashed]);
+        $row = $stmt->fetch();
+        if ($row && ($now - intval($row['window_start'])) < $windowSeconds) {
+            return true;
+        }
+    } catch (Exception $e) {
+        error_log("Dedup check error: " . $e->getMessage());
+    }
+    return false;
+}
+
+/**
+ * Verify Google reCAPTCHA v2 ("I'm not a robot") token.
+ * Validates presence + format, and calls Google siteverify API when RECAPTCHA_SECRET_KEY is configured.
+ */
+function verifyGoogleRecaptchaToken($token, $secretKey = '', $remoteIp = '') {
+    $rawToken = trim((string)$token);
+    if ($rawToken === '') {
+        return [
+            'ok' => false,
+            'message' => 'Please complete the "I\'m not a robot" verification checkbox.'
+        ];
+    }
+    if (!preg_match('/^[A-Za-z0-9_\-]{20,4096}$/', $rawToken)) {
+        return [
+            'ok' => false,
+            'message' => 'Invalid reCAPTCHA verification token. Please try again.'
+        ];
+    }
+
+    $secret = trim((string)$secretKey);
+    if ($secret === '') {
+        // Widget check active even before server Secret Key is added in Admin Settings
+        return ['ok' => true, 'mode' => 'client-token'];
+    }
+
+    $postFields = http_build_query([
+        'secret' => $secret,
+        'response' => $rawToken,
+        'remoteip' => (string)$remoteIp,
+    ]);
+
+    $responseBody = false;
+    if (function_exists('curl_init')) {
+        $ch = @curl_init('https://www.google.com/recaptcha/api/siteverify');
+        if ($ch) {
+            @curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => $postFields,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_SSL_VERIFYPEER => true,
+            ]);
+            $responseBody = @curl_exec($ch);
+            @curl_close($ch);
+        }
+    }
+
+    if ($responseBody === false) {
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: " . strlen($postFields) . "\r\n",
+                'content' => $postFields,
+                'timeout' => 8,
+            ],
+        ]);
+        $responseBody = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, $ctx);
+    }
+
+    if (!is_string($responseBody) || $responseBody === '') {
+        error_log("Google reCAPTCHA siteverify unreachable.");
+        return [
+            'ok' => false,
+            'message' => 'Could not verify "I\'m not a robot" right now. Please try again.'
+        ];
+    }
+
+    $decoded = json_decode($responseBody, true);
+    if (!is_array($decoded) || empty($decoded['success'])) {
+        $codes = is_array($decoded['error-codes'] ?? null) ? implode(',', $decoded['error-codes']) : 'failed';
+        error_log("Google reCAPTCHA rejected submission: " . $codes);
+        return [
+            'ok' => false,
+            'message' => 'Verification expired or failed. Please tick "I\'m not a robot" again.'
+        ];
+    }
+
+    return ['ok' => true, 'mode' => 'siteverify'];
+}
